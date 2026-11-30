@@ -1,16 +1,38 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
+import { getAccessToken } from "@/lib/auth";
+
 const BACKEND_URL = process.env.BACKEND_API_URL || "http://127.0.0.1:8000/api/v1";
-export async function GET() {
 
-const [parentsRes, metaRes] = await Promise.all([ fetch(`${BACKEND_URL}/parents`, { cache: "no-store" }), fetch(`${BACKEND_URL}/parents/meta`, { cache: "no-store" }), ]);
-const parents = await parentsRes.json();
-const meta = metaRes.ok ? await metaRes.json() : { students: [] }
-return NextResponse.json({ parents, meta }, { status: parentsRes.status })
+function authHeaders(token: string | null): Record<string, string> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
 }
-export async function POST(req: NextRequest) {
 
-const body = await req.json();
-const res = await fetch(`${BACKEND_URL}/parents`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), });
-const data = await res.json();
-return NextResponse.json(data, { status: res.status })
-} 
+export async function GET() {
+  const token = await getAccessToken();
+  const headers = authHeaders(token);
+  try {
+    const [parentsRes, metaRes] = await Promise.all([
+      fetch(`${BACKEND_URL}/parents`, { cache: "no-store", headers }),
+      fetch(`${BACKEND_URL}/parents/meta`, { cache: "no-store", headers }),
+    ]);
+    const parents = parentsRes.ok ? await parentsRes.json().catch(() => []) : [];
+    const meta = metaRes.ok ? await metaRes.json().catch(() => ({ students: [] })) : { students: [] };
+    return NextResponse.json({ parents, meta }, { status: parentsRes.status || 200 });
+  } catch {
+    return NextResponse.json({ parents: [], meta: { students: [] } }, { status: 200 });
+  }
+}
+
+export async function POST(req: NextRequest) {
+  const token = await getAccessToken();
+  const body = await req.json();
+  const res = await fetch(`${BACKEND_URL}/parents`, {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({ message: "Invalid backend response" }));
+  return NextResponse.json(data, { status: res.status });
+}

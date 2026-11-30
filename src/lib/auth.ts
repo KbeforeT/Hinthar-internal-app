@@ -14,13 +14,12 @@ export interface SessionPayload {
   role?: string;
   exp?: number;
 }
-export async function createSessionCookie(payload: {
-  userId: number;
-  email: string;
-  role?: string;
-}) {
-  
-const token = await new SignJWT({
+
+export async function createSessionCookie(
+  payload: { userId: number; email: string; role?: string },
+  accessToken?: string
+) {
+  const token = await new SignJWT({
     userId: payload.userId,
     email: payload.email,
     role: payload.role || "admin",
@@ -37,40 +36,52 @@ const token = await new SignJWT({
     path: "/",
     maxAge: 60 * 60 * 24 * 7,
   });
+
+  if (accessToken) {
+    store.set(ACCESS_TOKEN_COOKIE, accessToken, {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7,
+    });
+  } else {
+    store.delete(ACCESS_TOKEN_COOKIE);
+  }
 }
+
 export async function clearSessionCookie() {
-  
-const store = await cookies();
+  const store = await cookies();
   store.delete(COOKIE_NAME);
   store.delete(ACCESS_TOKEN_COOKIE);
 }
+
+export async function getAccessToken(): Promise<string | null> {
+  try {
+    const store = await cookies();
+    return store.get(ACCESS_TOKEN_COOKIE)?.value || null;
+  } catch {
+    return null;
+  }
+}
+
 export async function verifySessionToken(
   token?: string | null
 ): Promise<SessionPayload | null> {
-  
-if (!token);
-return null;
+  if (!token) return null;
   try {
-    
-const { payload } = await jwtVerify(token, secret);
+    const { payload } = await jwtVerify(token, secret);
     return payload as unknown as SessionPayload;
-  }
-catch {
-    
-return null;
+  } catch {
+    return null;
   }
 }
+
 export async function getSession(): Promise<SessionPayload | null> {
-  
-try {
+  try {
     const store = await cookies();
-    const token =
-      store.get(COOKIE_NAME)?.value || store.get(ACCESS_TOKEN_COOKIE)?.value;
-    return;
-await verifySessionToken(token);
-  }
-catch {
-    
-return null;
+    const token = store.get(COOKIE_NAME)?.value;
+    return await verifySessionToken(token);
+  } catch {
+    return null;
   }
 }

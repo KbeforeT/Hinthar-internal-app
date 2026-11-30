@@ -1,19 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getAccessToken } from "@/lib/auth";
+
 const BACKEND_URL = process.env.BACKEND_API_URL || "http://127.0.0.1:8000/api/v1";
-export async function PATCH( req: NextRequest, context: { params: Promise<{ id: string }> }
-) {
 
-const { id } = await context.params;
-const body = await req.json();
-const res = await fetch(`${BACKEND_URL}/schedules/${id}/students`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), });
-const data = await res.json().catch(() => ({}));
-return NextResponse.json(data, { status: res.status })
+function authHeaders(token: string | null): Record<string, string> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
 }
-export async function DELETE( _req: NextRequest, context: { params: Promise<{ id: string }> }
-) {
 
-const { id } = await context.params;
-const res = await fetch(`${BACKEND_URL}/schedules/${id}`, { method: "DELETE" });
-const data = await res.json().catch(() => ({}));
-return NextResponse.json(data, { status: res.status })
-} 
+export async function DELETE(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const { id } = await context.params;
+  const token = await getAccessToken();
+  try {
+    const res = await fetch(`${BACKEND_URL}/schedules/` + encodeURIComponent(id), {
+      method: "DELETE",
+      headers: authHeaders(token),
+    });
+    const data = await res.json().catch(() => ({}));
+    return NextResponse.json(data, { status: res.status });
+  } catch {
+    return NextResponse.json({ message: "Cannot reach backend on port 8000" }, { status: 502 });
+  }
+}
