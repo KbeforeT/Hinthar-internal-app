@@ -20,6 +20,7 @@ export async function GET(
     const encodedId = encodeURIComponent(id);
 
     for (const url of [
+      `${BACKEND_URL}/student-management/${encodedId}/qr`,
       `${BACKEND_URL}/student-management/${encodedId}`,
       `${BACKEND_URL}/students/${encodedId}`,
     ]) {

@@ -2,7 +2,10 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AdminShell } from "@/components/AdminShell";
+import { CoverCard, type CoverPresetId } from "@/components/CoverCard";
+import { cachedFetchJson } from "@/lib/client-cache";
 import { InlineRecordsWorkspace } from "@/components/InlineRecordsWorkspace";
 
 type StudentRecord = {
@@ -123,10 +126,17 @@ function findMatchedClass(
   });
 }
 
+function formatLevelDisplay(raw: string): string {
+  return raw.trim();
+}
+
 function getLevelTitle(
   s: StudentRecord,
   activeClasses: Record<string, unknown>[] = []
 ): string {
+  const directLevel = toSafeText(s.level) || toSafeText(s.levelTitle) || toSafeText(s.level_name);
+  if (directLevel) return formatLevelDisplay(directLevel);
+
   const matchedClass = findMatchedClass(s, activeClasses);
   if (!matchedClass) return "";
 
@@ -136,11 +146,20 @@ function getLevelTitle(
     toSafeText(matchedClass.level_name) ||
     toSafeText(matchedClass.educationLevel) ||
     toSafeText(matchedClass.education_level);
-  return cohortLevel.trim();
+  return formatLevelDisplay(cohortLevel);
 }
 
 function getMajorTitle(s: StudentRecord): string {
   return toSafeText(s.majorTitle) || toSafeText(s.major) || "-";
+}
+
+function getCourseTitles(s: StudentRecord): string[] {
+  const raw = (s as Record<string, unknown>).courses;
+  if (Array.isArray(raw) && raw.length > 0) {
+    return raw.map((item) => toSafeText(item)).filter(Boolean);
+  }
+  const primary = toSafeText((s as Record<string, unknown>).course);
+  return primary ? [primary] : [];
 }
 
 function extractClassList(payload: unknown): Record<string, unknown>[] {
@@ -244,79 +263,79 @@ function getGuardianEmail(g: GuardianRecord | null | undefined, fallbackStudent?
 
 function matchesYearTab(s: StudentRecord, tab: string, activeClasses: Record<string, unknown>[] = []): boolean {
   if (tab === "All") return true;
-  const combined = `${getLevelTitle(s, activeClasses)} ${getClassTitle(s, activeClasses)} ${toSafeText(s.academicYear)}`.toLowerCase();
+  const levelNorm = getLevelTitle(s, activeClasses).trim().toLowerCase();
   const target = tab.trim().toLowerCase();
-  if (target === "igcse") {
-    return combined.includes("igcse") || combined.includes("o level");
+  if (levelNorm && levelNorm === target) return true;
+  const combined = `${levelNorm} ${getClassTitle(s, activeClasses)} ${toSafeText(s.academicYear)}`.toLowerCase();
+  if (target === "igcse o level" || target === "igcse") {
+    return (
+      !levelNorm.includes("a level") &&
+      !levelNorm.includes("ial") &&
+      !levelNorm.includes("lal") &&
+      (combined.includes("igcse") || combined.includes("o level"))
+    );
   }
-  if (target === "ial") {
-    return combined.includes("ial") || combined.includes("a level");
+  if (target === "ial" || target === "a level" || target === "igcse lal level ( a level )") {
+    return (
+      combined.includes("ial") ||
+      combined.includes("lal") ||
+      combined.includes("a level")
+    );
   }
   return combined.includes(target);
 }
 
 export default function AdminHubPage() {
-  const [darkMode, setDarkMode] = useState(false);
+  const router = useRouter();
   const [view, setView] = useState<"hub" | "students">("hub");
   const [students, setStudents] = useState<StudentRecord[]>([]);
   const [activeClasses, setActiveClasses] = useState<Record<string, unknown>[]>([]);
+  const [dbLevels, setDbLevels] = useState<{ id: string; title: string; sortOrder?: number }[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedYear, setSelectedYear] = useState<string>("All");
   const [studentStep, setStudentStep] = useState<"levels" | "list">("levels");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStudent, setSelectedStudent] = useState<StudentRecord | null>(null);
+  const [fetchedQr, setFetchedQr] = useState<{
+    studentId: string;
+    src: string;
+    failed?: boolean;
+  } | null>(null);
   const [parents, setParents] = useState<GuardianRecord[]>([]);
   const [selectedGuardian, setSelectedGuardian] = useState<{
     guardian: GuardianRecord | null;
     student: StudentRecord;
   } | null>(null);
 
-  useEffect(() => {
-    const handleThemeChange = (event: Event) => {
-      const customEvent = event as CustomEvent<{ darkMode?: boolean }>;
-      if (typeof customEvent.detail?.darkMode === "boolean") {
-        setDarkMode(customEvent.detail.darkMode);
-      }
-    };
-    window.addEventListener("hinthar:theme-changed", handleThemeChange);
-    return () => window.removeEventListener("hinthar:theme-changed", handleThemeChange);
-  }, []);
-
   async function loadStudents() {
     setLoading(true);
     try {
-      const [res, classesRes, parentsRes] = await Promise.all([
-        fetch("/api/students", { cache: "no-store" }),
-        fetch("/api/classes", { cache: "no-store" }).catch(() => null),
-        fetch("/api/parents", { cache: "no-store" }).catch(() => null),
-      ]);
-      if (parentsRes && parentsRes.ok) {
-        const parentsJson = await parentsRes.json().catch(() => ({}));
-        const parentList: GuardianRecord[] = Array.isArray(parentsJson?.parents)
-          ? parentsJson.parents
-          : Array.isArray(parentsJson?.results)
-            ? parentsJson.results
-            : Array.isArray(parentsJson)
-              ? parentsJson
-              : [];
-        setParents(parentList);
-      }
-      if (res.ok) {
-        const data = await res.json();
-        const list: StudentRecord[] = Array.isArray(data?.students)
-          ? data.students
+      // `/api/students` already includes classes and parents in `meta`, so a
+      // single request is enough for the hub instead of three parallel calls.
+      const { ok, data } = await cachedFetchJson<Record<string, unknown>>("/api/students", {
+        ttlMs: 120_000,
+      });
+      if (ok && data) {
+        const rawList: StudentRecord[] = Array.isArray(data?.students)
+          ? (data.students as StudentRecord[])
           : Array.isArray(data?.results)
-            ? data.results
+            ? (data.results as StudentRecord[])
             : Array.isArray(data)
-              ? data
+              ? (data as StudentRecord[])
               : [];
+        const list = rawList.filter((st) => {
+          const rec = st as Record<string, unknown>;
+          return !rec.isFrozen && String(rec.accountStatus || "").toUpperCase() !== "FROZEN";
+        });
+        const meta = data?.meta as Record<string, unknown> | undefined;
         setStudents(list);
-        if (classesRes && classesRes.ok) {
-          const classJson = await classesRes.json().catch(() => ({}));
-          setActiveClasses(extractClassList(classJson));
-        } else {
-          setActiveClasses([]);
-        }
+        setParents(Array.isArray(meta?.parents) ? (meta.parents as GuardianRecord[]) : []);
+        setActiveClasses(extractClassList(meta?.classes));
+        setDbLevels(
+          Array.isArray(meta?.levels)
+            ? (meta.levels as { id: string; title: string; sortOrder?: number }[])
+            : []
+        );
         if (list.length > 0) {
           setSelectedStudent((prev) => {
             if (!prev) return null;
@@ -335,24 +354,26 @@ export default function AdminHubPage() {
   }
 
   useEffect(() => {
-    void loadStudents();
+    const timer = setTimeout(() => {
+      void loadStudents();
+    }, 0);
+    const onSync = (e: Event) => {
+      const entity = (e as CustomEvent<{ entity?: string }>).detail?.entity || "";
+      if (["students", "classes", "majors", "courses", "parents", "levels"].includes(entity)) {
+        void loadStudents();
+      }
+    };
+    window.addEventListener("hinthar:sync", onSync);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("hinthar:sync", onSync);
+    };
   }, []);
 
   const yearTabs = useMemo(() => {
-    const baseLevels = [
-      "A Level",
-      "IGCSE",
-      "Year 9",
-      "Year 8",
-      "Year 7",
-      "Year 6",
-      "Year 5",
-      "Year 4",
-      "Year 3",
-      "Year 2",
-      "Year 1",
-    ];
-    const unique = new Set<string>(baseLevels);
+    const unique = new Set<string>(
+      dbLevels.map((l) => (l.title || "").trim()).filter(Boolean)
+    );
     for (const c of activeClasses) {
       const rec = c as Record<string, unknown>;
       const lvlObj = rec.level && typeof rec.level === "object" ? (rec.level as Record<string, unknown>) : null;
@@ -360,15 +381,15 @@ export default function AdminHubPage() {
         toSafeText(lvlObj?.title) ||
         toSafeText(rec.levelTitle) ||
         (typeof rec.level === "string" ? rec.level : "");
-      const clean = lbl.trim();
-      if (clean && !/^(o\s*level|ial)$/i.test(clean)) unique.add(clean);
+      const clean = formatLevelDisplay(lbl);
+      if (clean) unique.add(clean);
     }
     for (const s of students) {
       const lbl = getLevelTitle(s, activeClasses).trim();
-      if (lbl && lbl !== "-" && !/^(o\s*level|ial)$/i.test(lbl)) unique.add(lbl);
+      if (lbl && lbl !== "-") unique.add(lbl);
     }
     return ["All", ...Array.from(unique)];
-  }, [activeClasses, students]);
+  }, [dbLevels, activeClasses, students]);
 
   const filteredStudents = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -378,7 +399,9 @@ export default function AdminHubPage() {
       const hay = [
         getStudentCode(s),
         getStudentName(s),
-        getLevelTitle(s),
+        getClassTitle(s, activeClasses),
+        toSafeText(s.className),
+        getLevelTitle(s, activeClasses),
         toSafeText(s.academicYear),
         getMajorTitle(s),
         getStatusText(s),
@@ -387,7 +410,31 @@ export default function AdminHubPage() {
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [students, selectedYear, searchQuery]);
+  }, [students, selectedYear, searchQuery, activeClasses]);
+
+  useEffect(() => {
+    if (!selectedStudent) return;
+    const existingQr = toSafeText(selectedStudent.qrCode || selectedStudent.qrCodeData);
+    if (existingQr.startsWith("data:image")) return;
+
+    const studentId = String(selectedStudent.id);
+    let active = true;
+    void cachedFetchJson<{ qrCodeData?: string; qrCode?: string }>(
+      `/api/students/${encodeURIComponent(studentId)}/qr`,
+      { ttlMs: 300_000 }
+    ).then(({ ok, data }) => {
+      if (!active) return;
+      const fetched = ok && data ? toSafeText(data.qrCodeData || data.qrCode) : "";
+      if (fetched.startsWith("data:image")) {
+        setFetchedQr({ studentId, src: fetched });
+      } else {
+        setFetchedQr({ studentId, src: "", failed: true });
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [selectedStudent]);
 
   const drawerQrSrc = useMemo(() => {
     if (!selectedStudent) return "";
@@ -395,15 +442,20 @@ export default function AdminHubPage() {
     if (rawQr.startsWith("data:image")) {
       return rawQr;
     }
-    const payload = encodeURIComponent(
-      JSON.stringify({
-        id: selectedStudent.id,
-        code: getStudentCode(selectedStudent),
-        name: getStudentName(selectedStudent),
-      })
-    );
-    return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${payload}`;
-  }, [selectedStudent]);
+    const studentId = String(selectedStudent.id);
+    if (fetchedQr && fetchedQr.studentId === studentId) {
+      if (fetchedQr.src.startsWith("data:image")) {
+        return fetchedQr.src;
+      }
+      if (fetchedQr.failed) {
+        const fallbackValue =
+          toSafeText((selectedStudent as Record<string, unknown>).checkInToken) ||
+          getStudentCode(selectedStudent);
+        return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(fallbackValue)}`;
+      }
+    }
+    return "";
+  }, [selectedStudent, fetchedQr]);
 
   function openGuardianDetails(student: StudentRecord) {
     const parentObj =
@@ -473,170 +525,54 @@ export default function AdminHubPage() {
 
 
   return (
-    <AdminShell title={view === "hub" ? "Student Service Admin Hub" : "Student Lists"}>
-      <div className={darkMode ? "space-y-6 text-white" : "space-y-6 text-zinc-900"}>
-        <InlineRecordsWorkspace darkMode={darkMode} onUpdated={loadStudents} />
+    <AdminShell title={view === "hub" ? "Hinthar Education Dashboard" : "Student Information"}>
+      <div className={"space-y-6 text-zinc-900"}>
+        <InlineRecordsWorkspace onUpdated={loadStudents} />
 
         {view === "hub" ? (
-          <>
-            <div className={`border-b pb-5 ${darkMode ? "border-zinc-800" : "border-zinc-200"}`}>
-              <p
-                className={`text-xs font-mono uppercase tracking-wider ${
-                  darkMode ? "text-white" : "text-zinc-600"
-                }`}
-              >
-                Hinthar Core &bull; Overview
-              </p>
-              <h1
-                className={`text-2xl md:text-3xl font-bold mt-1 ${
-                  darkMode ? "text-white" : "text-zinc-900"
-                }`}
-              >
-                Welcome back, Admin
-              </h1>
-              <p className={`text-sm mt-1 ${darkMode ? "text-white" : "text-zinc-700"}`}>
-                Student Service Admin Hub - quick access to student lists, gate check-in, and core modules.
-              </p>
-            </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto pt-2">
-              {[
-                {
-                  tag: `Student Directory (${students.length})`,
-                  code: "DIR-01",
-                  title: "Student Lists",
-                  desc: "Open cohort and level student information lists from A Level down to Year 1.",
-                  onClick: () => { setView("students"); setStudentStep("levels"); setSelectedStudent(null); },
-                },
-                {
-                  tag: "Structure",
-                  code: "SYS-02",
-                  title: "Directory",
-                  desc: "Manage levels, majors, courses, and class sections.",
-                  href: "/academic-setup",
-                },
-                {
-                  tag: "Timetable",
-                  code: "SCH-03",
-                  title: "Schedules",
-                  desc: "View and organize weekly timetables and class slots.",
-                  href: "/schedule",
-                },
-                {
-                  tag: "Faculty",
-                  code: "FAC-04",
-                  title: "Teachers",
-                  desc: "Manage faculty profiles and teaching assignments.",
-                  href: "/teachers",
-                },
-                {
-                  tag: "Attendance",
-                  code: "ATT-05",
-                  title: "Teacher Attendance",
-                  desc: "Track daily instructor check-ins and attendance logs.",
-                  href: "/teacher-attendance",
-                },
-              ].map((card) => {
-                const cardClass = `group w-full h-[248px] rounded-xl border overflow-hidden flex flex-col text-left transition ${
-                  darkMode
-                    ? "border-zinc-800 bg-zinc-950 text-white hover:border-white"
-                    : "border-zinc-300 bg-white text-zinc-900 hover:border-black"
-                }`;
-
-                const inner = (
-                  <>
-                    {/* Top Visual Block (matches wireframe upper frame) */}
-                    <div
-                      className={`h-[144px] w-full border-b px-5 py-4 flex flex-col justify-between ${
-                        darkMode
-                          ? "border-zinc-800 bg-zinc-900/70"
-                          : "border-zinc-200 bg-zinc-100/80"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span
-                          className={`text-[11px] font-mono uppercase tracking-wider ${
-                            darkMode ? "text-zinc-400" : "text-zinc-500"
-                          }`}
-                        >
-                          {card.tag}
-                        </span>
-                        <span
-                          className={`text-[11px] font-mono px-2 py-0.5 rounded border ${
-                            darkMode
-                              ? "border-zinc-700 text-zinc-300"
-                              : "border-zinc-300 bg-white text-zinc-600"
-                          }`}
-                        >
-                          {card.code}
-                        </span>
-                      </div>
-                      <div className="flex items-end justify-between">
-                        <span className="text-2xl font-bold tracking-tight">
-                          {card.title}
-                        </span>
-                        <span className="text-sm font-semibold transition-transform group-hover:translate-x-1">
-                          &rarr;
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Bottom Description Block (matches wireframe lower frame) */}
-                    <div className="flex-1 px-5 py-3.5 flex flex-col justify-center">
-                      <p
-                        className={`text-xs leading-relaxed line-clamp-2 ${
-                          darkMode ? "text-zinc-300" : "text-zinc-600"
-                        }`}
-                      >
-                        {card.desc}
-                      </p>
-                    </div>
-                      </>
-                );
-
-                return card.onClick ? (
-                  <button
-                    key={card.title}
-                    type="button"
-                    onClick={card.onClick}
-                    className={cardClass}
-                  >
-                    {inner}
-                  </button>
-                ) : (
-                  <Link key={card.title} href={card.href!} className={cardClass}>
-                    {inner}
-                  </Link>
-                );
-              })}
-            </div>
-          
-          </>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 max-w-3xl mx-auto pt-2">
+            <CoverCard
+              cardKey="admin:hub:students"
+              title="Student Information"
+              subtitle={`${students.length} students`}
+              footerText="Student Directory"
+              defaultPreset="sky-plaid"
+              onClick={() => {
+                setView("students");
+                setStudentStep("levels");
+                setSelectedYear("All");
+                setSelectedStudent(null);
+              }}
+            />
+            <CoverCard
+              cardKey="admin:hub:teacher-timetable"
+              title="Teacher Timetable"
+              subtitle="Master Schedule"
+              footerText="Faculty Timetable"
+              defaultPreset="cobalt-pixels"
+              href="/teacher-timetable"
+            />
+          </div>
         ) : (
-          <>
-            <div
-              className={`flex flex-wrap items-center justify-between gap-4 border-b pb-5 ${
-                darkMode ? "border-zinc-800" : "border-zinc-200"
-              }`}
-            >
-              <div>
-                <p
-                  className={`text-xs font-mono uppercase tracking-wider ${
-                    darkMode ? "text-white" : "text-zinc-600"
-                  }`}
-                >
-                  Admin Hub &bull; Student Lists
-                </p>
-                <h1
-                  className={`text-2xl md:text-3xl font-bold mt-1 ${
-                    darkMode ? "text-white" : "text-zinc-900"
-                  }`}
-                >
-                  Student Lists
-                </h1>
-                <p className={`text-sm mt-1 ${darkMode ? "text-white" : "text-zinc-700"}`}>
-                  {studentStep === "levels" ? "Select an education level or year to view its student list." : `Showing students for ${selectedYear}. Tap any row for student details and QR download.`}
-                </p>
-              </div>
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              {studentStep === "list" ? (
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search by name, major, series, or class..."
+                    aria-label="Search students"
+                    className="h-9 w-72 rounded-xl border border-black/[0.1] bg-white px-3 text-sm outline-none"
+                  />
+                  <span className="inline-flex h-9 items-center rounded-md border border-zinc-200 bg-zinc-100 px-3 text-xs font-semibold text-zinc-800">
+                    {selectedYear}
+                  </span>
+                </div>
+              ) : (
+                <div />
+              )}
               <div className="flex items-center gap-2.5">
                 {studentStep === "list" ? (
                   <button
@@ -646,25 +582,21 @@ export default function AdminHubPage() {
                       setSelectedStudent(null);
                       setSearchQuery("");
                     }}
-                    className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${
-                      darkMode
-                        ? "border-zinc-700 bg-black text-white hover:bg-zinc-900"
-                        : "border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-100"
-                    }`}
+                    aria-label="Back"
+                    title="Back"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-white text-sm font-semibold text-zinc-900 hover:bg-zinc-100 transition"
                   >
-                    &larr; Back to Levels
+                    &larr;
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={() => setView("hub")}
-                    className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${
-                      darkMode
-                        ? "border-zinc-700 bg-black text-white hover:bg-zinc-900"
-                        : "border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-100"
-                    }`}
+                    aria-label="Back"
+                    title="Back"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-white text-sm font-semibold text-zinc-900 hover:bg-zinc-100 transition"
                   >
-                    &larr; Back to Admin Hub
+                    &larr;
                   </button>
                 )}
                 <button
@@ -678,111 +610,58 @@ export default function AdminHubPage() {
             </div>
 
             {studentStep === "levels" ? (
-            <div
-              className={`w-full overflow-hidden rounded-xl border ${
-                darkMode ? "border-zinc-800 bg-zinc-950" : "border-zinc-200 bg-white"
-              }`}
-            >
-              {/* Panel Header */}
-              <div
-                className={`flex items-center justify-between border-b px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider ${
-                  darkMode
-                    ? "border-zinc-800 bg-zinc-900/70 text-zinc-400"
-                    : "border-zinc-200 bg-zinc-50 text-zinc-500"
-                }`}
-              >
-                <span>Education Levels / Year Filter</span>
-                <span>Students</span>
-              </div>
+              <div className="w-full overflow-hidden rounded-xl border border-zinc-200 bg-white">
+                <div className="flex items-center justify-between border-b border-zinc-200 bg-zinc-50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                  <span>Education Levels / Year Filter</span>
+                  <span>Students</span>
+                </div>
 
-              {/* Full-width Rows */}
-              <div className={`divide-y ${darkMode ? "divide-zinc-800" : "divide-zinc-200"}`}>
-                {yearTabs.map((tab) => {
-                  const active = selectedYear === tab;
-                  const count = students.filter((s) => matchesYearTab(s, tab, activeClasses)).length;
-                  return (
-                    <button
-                      key={tab}
-                      type="button"
-                      onClick={() => {
-                        setSelectedYear(tab);
-                        setSearchQuery("");
-                        setSelectedStudent(null);
-                        setStudentStep("list");
-                      }}
-                      className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-xs font-semibold transition ${
-                        active
-                          ? darkMode
-                            ? "bg-white text-black"
-                            : "bg-zinc-900 text-white"
-                          : darkMode
-                            ? "bg-zinc-950 text-zinc-200 hover:bg-zinc-900"
-                            : "bg-white text-zinc-800 hover:bg-zinc-50"
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <span
-                          className={`h-2 w-2 rounded-full ${
-                            active
-                              ? darkMode
-                                ? "bg-black"
-                                : "bg-white"
-                              : darkMode
-                                ? "bg-zinc-700"
-                                : "bg-zinc-300"
-                          }`}
-                        />
-                        <span>{tab}</span>
-                      </span>
-                      <span
-                        className={`rounded px-2 py-0.5 font-mono text-[11px] ${
+                <div className="divide-y divide-zinc-200">
+                  {yearTabs.map((tab) => {
+                    const active = selectedYear === tab;
+                    const count = students.filter((s) => matchesYearTab(s, tab, activeClasses)).length;
+                    return (
+                      <button
+                        key={tab}
+                        type="button"
+                        onClick={() => {
+                          setSelectedYear(tab);
+                          setSearchQuery("");
+                          setSelectedStudent(null);
+                          setStudentStep("list");
+                        }}
+                        className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-xs font-semibold transition ${
                           active
-                            ? darkMode
-                              ? "bg-zinc-200 text-black"
-                              : "bg-zinc-800 text-white"
-                            : darkMode
-                              ? "bg-zinc-900 text-zinc-300"
-                              : "bg-zinc-100 text-zinc-700"
+                            ? "bg-zinc-900 text-white"
+                            : "bg-white text-zinc-800 hover:bg-zinc-50"
                         }`}
                       >
-                        {count}
-                      </span>
-                    </button>
-                  );
-                })}
+                        <span className="flex items-center gap-2.5">
+                          <span
+                            className={`h-2 w-2 rounded-full ${
+                              active ? "bg-white" : "bg-zinc-300"
+                            }`}
+                          />
+                          <span>{tab}</span>
+                        </span>
+                        <span
+                          className={`rounded px-2 py-0.5 font-mono text-[11px] ${
+                            active
+                              ? "bg-zinc-800 text-white"
+                              : "bg-zinc-100 text-zinc-700"
+                          }`}
+                        >
+                          {count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-
             ) : (
-              <>
-            <div>
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by Student ID, name, year, major, or class..."
-                className={`w-full rounded-xl border px-4 py-2.5 text-sm outline-none transition ${
-                  darkMode
-                    ? "border-zinc-700 bg-black text-white placeholder:text-zinc-400 focus:border-white"
-                    : "border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-500 focus:border-black"
-                }`}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-              <div
-                className={`lg:col-span-3 overflow-x-auto rounded-xl border transition ${
-                  darkMode
-                    ? "border-zinc-800 bg-black text-white"
-                    : "border-zinc-300 bg-white text-zinc-900"
-                }`}
-              >
+              <div className="overflow-x-auto rounded-xl border border-zinc-300 bg-white text-zinc-900 transition">
                 <table className="w-full text-left text-xs">
-                  <thead
-                    className={`border-b ${
-                      darkMode ? "border-zinc-800 text-white" : "border-zinc-200 text-zinc-700"
-                    }`}
-                  >
+                  <thead className="border-b border-zinc-200 text-zinc-700">
                     <tr>
                       <th className="px-4 py-3 font-mono uppercase">Student ID</th>
                       <th className="px-4 py-3 font-mono uppercase">Name</th>
@@ -802,20 +681,11 @@ export default function AdminHubPage() {
                       </tr>
                     ) : (
                       filteredStudents.map((s) => {
-                        const isSelected = selectedStudent && String(selectedStudent.id) === String(s.id);
                         return (
                           <tr
                             key={String(s.id)}
-                            onClick={() => setSelectedStudent(s)}
-                            className={`cursor-pointer border-b last:border-b-0 transition ${
-                              isSelected
-                                ? darkMode
-                                  ? "bg-zinc-800 text-white"
-                                  : "bg-zinc-200 text-zinc-900"
-                                : darkMode
-                                  ? "border-zinc-800 bg-black text-white hover:bg-zinc-900"
-                                  : "border-zinc-200 bg-white text-zinc-900 hover:bg-zinc-100"
-                            }`}
+                            onClick={() => router.push(`/students/${encodeURIComponent(String(s.id))}`)}
+                            className="cursor-pointer border-b last:border-b-0 border-zinc-200 bg-white text-zinc-900 hover:bg-zinc-100 transition"
                           >
                             <td className="px-4 py-3 font-mono font-semibold">{getStudentCode(s)}</td>
                             <td className="px-4 py-3 font-medium">{getStudentName(s)}</td>
@@ -835,33 +705,25 @@ export default function AdminHubPage() {
                   </tbody>
                 </table>
               </div>
-
+            )}
 
             {selectedStudent && (
-                <>
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                   <div
                     onClick={() => setSelectedStudent(null)}
-                    className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px] transition-opacity"
+                    className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
                     aria-hidden="true"
                   />
-                  <aside
-                    className={`fixed inset-y-0 right-0 z-50 w-full max-w-md overflow-y-auto border-l p-6 shadow-2xl flex flex-col justify-between gap-6 ${
-                      darkMode
-                        ? "border-zinc-800 bg-zinc-950 text-white"
-                        : "border-zinc-200 bg-white text-zinc-900"
-                    }`}
+                  <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Student Details"
+                    className="relative z-10 w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-zinc-200 bg-white text-zinc-900 p-6 shadow-2xl flex flex-col justify-between gap-6"
                   >
                     <div className="space-y-6">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <p
-                            className={`text-[11px] font-mono uppercase tracking-widest ${
-                              darkMode ? "text-zinc-400" : "text-zinc-500"
-                            }`}
-                          >
-                            Student Details
-                          </p>
-                          <h2 className="text-2xl font-bold mt-1">{getStudentName(selectedStudent)}</h2>
+                          <h2 className="text-xl font-bold">{getStudentName(selectedStudent)}</h2>
                         </div>
                         <button
                           type="button"
@@ -869,9 +731,7 @@ export default function AdminHubPage() {
                           title="Close"
                           aria-label="Close student details"
                           className={`h-8 w-8 flex items-center justify-center rounded-md border text-sm font-medium transition ${
-                            darkMode
-                              ? "border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800"
-                              : "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
+                            "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
                           }`}
                         >
                           &times;
@@ -879,36 +739,53 @@ export default function AdminHubPage() {
                       </div>
 
                       <div className="space-y-3 text-sm">
-                        <div className="flex items-center justify-between py-2 border-b border-zinc-200 dark:border-zinc-800">
-                          <span className={darkMode ? "text-zinc-400" : "text-zinc-500"}>Level</span>
+                        <div className="flex items-center justify-between py-2 border-b border-zinc-200">
+                          <span className={"text-zinc-500"}>Level</span>
                           <span className="font-medium">{getLevelTitle(selectedStudent, activeClasses) || "-"}</span>
                         </div>
-                        <div className="flex items-center justify-between py-2 border-b border-zinc-200 dark:border-zinc-800">
-                          <span className={darkMode ? "text-zinc-400" : "text-zinc-500"}>
+                        <div className="flex items-center justify-between py-2 border-b border-zinc-200">
+                          <span className={"text-zinc-500"}>
                             Academic Year
                           </span>
                           <span className="font-medium">
                             {toSafeText(selectedStudent.academicYear) || "-"}
                           </span>
                         </div>
-                        <div className="flex items-center justify-between py-2 border-b border-zinc-200 dark:border-zinc-800">
-                          <span className={darkMode ? "text-zinc-400" : "text-zinc-500"}>Major</span>
+                        <div className="flex items-center justify-between py-2 border-b border-zinc-200">
+                          <span className={"text-zinc-500"}>Major</span>
                           <span className="font-medium">{getMajorTitle(selectedStudent)}</span>
                         </div>
-                        <div className="flex items-center justify-between py-2 border-b border-zinc-200 dark:border-zinc-800">
-                          <span className={darkMode ? "text-zinc-400" : "text-zinc-500"}>
+                        <div className="flex items-start justify-between gap-4 py-2 border-b border-zinc-200">
+                          <span className={"text-zinc-500 shrink-0"}>Subjects</span>
+                          {getCourseTitles(selectedStudent).length > 0 ? (
+                            <div className="flex flex-wrap justify-end gap-1">
+                              {getCourseTitles(selectedStudent).map((title) => (
+                                <span
+                                  key={title}
+                                  className="inline-flex items-center rounded border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-900"
+                                >
+                                  {title}
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <span className="font-medium">-</span>
+                          )}
+                        </div>
+                        <div className="flex items-center justify-between py-2 border-b border-zinc-200">
+                          <span className={"text-zinc-500"}>
                             Assigned Class
                           </span>
                           <span className="font-medium">{getClassTitle(selectedStudent, activeClasses)}</span>
                         </div>
-                        <div className="flex items-center justify-between py-2 border-b border-zinc-200 dark:border-zinc-800">
-                          <span className={darkMode ? "text-zinc-400" : "text-zinc-500"}>Phone</span>
+                        <div className="flex items-center justify-between py-2 border-b border-zinc-200">
+                          <span className={"text-zinc-500"}>Phone</span>
                           <span className="font-medium">
                             {toSafeText(selectedStudent.phone) || "-"}
                           </span>
                         </div>
-                        <div className="flex items-center justify-between py-2 border-b border-zinc-200 dark:border-zinc-800">
-                          <span className={darkMode ? "text-zinc-400" : "text-zinc-500"}>
+                        <div className="flex items-center justify-between py-2 border-b border-zinc-200">
+                          <span className={"text-zinc-500"}>
                             Parent / Guardian
                           </span>
                           {getParentName(selectedStudent) !== "-" ? (
@@ -926,14 +803,7 @@ export default function AdminHubPage() {
                         </div>
                       </div>
 
-                      <div
-                        className={`rounded-xl border p-4 text-center space-y-3 ${
-                          darkMode
-                            ? "border-zinc-800 bg-zinc-900 text-white"
-                            : "border-zinc-200 bg-zinc-50 text-zinc-900"
-                        }`}
-                      >
-                        <p className="text-[11px] font-mono uppercase tracking-widest">Gate Pass QR</p>
+                      <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-center space-y-3 text-zinc-900">
                         {drawerQrSrc && (
                           <img
                             src={drawerQrSrc}
@@ -945,28 +815,32 @@ export default function AdminHubPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-200 dark:border-zinc-800">
+                    <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-200">
                       <button
                         type="button"
                         onClick={() => setSelectedStudent(null)}
                         className={`rounded-md border px-4 py-2 text-xs font-medium transition ${
-                          darkMode
-                            ? "border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800"
-                            : "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
+                          "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
                         }`}
                       >
                         Close
                       </button>
+                      <Link
+                        href={`/students/${encodeURIComponent(String(selectedStudent.id))}`}
+                        className="rounded-md border border-zinc-300 bg-white px-4 py-2 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 transition"
+                      >
+                        Open Full Profile
+                      </Link>
                       <button
                         type="button"
                         onClick={() => handleDownloadQr(selectedStudent)}
-                        className="rounded-md bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 transition"
+                        className="rounded-md bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition"
                       >
                         Download QR
                       </button>
                     </div>
-                  </aside>
-                </>
+                  </div>
+                </div>
               )}
 
               {selectedGuardian && (
@@ -981,21 +855,12 @@ export default function AdminHubPage() {
                     aria-modal="true"
                     aria-label="Guardian Details"
                     className={`relative z-10 w-full max-w-md rounded-xl border p-6 shadow-2xl space-y-5 ${
-                      darkMode
-                        ? "border-zinc-800 bg-zinc-950 text-white"
-                        : "border-zinc-200 bg-white text-zinc-900"
+                      "border-zinc-200 bg-white text-zinc-900"
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
+                    <div className="flex items-start justify-between gap-4 border-b border-zinc-200 pb-4">
                       <div>
-                        <p
-                          className={`text-xs font-mono uppercase tracking-wider ${
-                            darkMode ? "text-zinc-400" : "text-zinc-500"
-                          }`}
-                        >
-                          Parent / Guardian Details
-                        </p>
-                        <h3 className="text-xl font-bold mt-1">
+                        <h3 className="text-lg font-bold">
                           {getGuardianName(selectedGuardian.guardian, selectedGuardian.student)}
                         </h3>
                       </div>
@@ -1004,9 +869,7 @@ export default function AdminHubPage() {
                         onClick={() => setSelectedGuardian(null)}
                         aria-label="Close guardian details"
                         className={`h-8 w-8 flex items-center justify-center rounded-md border text-sm font-medium transition ${
-                          darkMode
-                            ? "border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800"
-                            : "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
+                          "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
                         }`}
                       >
                         &times;
@@ -1014,22 +877,22 @@ export default function AdminHubPage() {
                     </div>
 
                     <div className="space-y-2.5 text-sm">
-                      <div className="flex items-center justify-between py-2 border-b border-zinc-200 dark:border-zinc-800">
-                        <span className={darkMode ? "text-zinc-400" : "text-zinc-500"}>
+                      <div className="flex items-center justify-between py-2 border-b border-zinc-200">
+                        <span className={"text-zinc-500"}>
                           Guardian ID / Code
                         </span>
                         <span className="font-mono font-medium">
                           {getGuardianCode(selectedGuardian.guardian, selectedGuardian.student)}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between py-2 border-b border-zinc-200 dark:border-zinc-800">
-                        <span className={darkMode ? "text-zinc-400" : "text-zinc-500"}>Phone</span>
+                      <div className="flex items-center justify-between py-2 border-b border-zinc-200">
+                        <span className={"text-zinc-500"}>Phone</span>
                         <span className="font-medium">
                           {getGuardianPhone(selectedGuardian.guardian, selectedGuardian.student)}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between py-2 border-b border-zinc-200 dark:border-zinc-800">
-                        <span className={darkMode ? "text-zinc-400" : "text-zinc-500"}>Email</span>
+                      <div className="flex items-center justify-between py-2 border-b border-zinc-200">
+                        <span className={"text-zinc-500"}>Email</span>
                         <span className="font-medium">
                           {getGuardianEmail(selectedGuardian.guardian, selectedGuardian.student)}
                         </span>
@@ -1037,16 +900,14 @@ export default function AdminHubPage() {
                       <div className="pt-1">
                         <span
                           className={`block text-xs font-mono uppercase tracking-wider mb-2 ${
-                            darkMode ? "text-zinc-400" : "text-zinc-500"
+                            "text-zinc-500"
                           }`}
                         >
                           Associated Student
                         </span>
                         <div
                           className={`rounded-lg border px-3 py-2 text-xs font-medium ${
-                            darkMode
-                              ? "border-zinc-800 bg-zinc-900"
-                              : "border-zinc-200 bg-zinc-50"
+                            "border-zinc-200 bg-zinc-50"
                           }`}
                         >
                           {getStudentName(selectedGuardian.student)} (
@@ -1055,11 +916,11 @@ export default function AdminHubPage() {
                       </div>
                     </div>
 
-                    <div className="flex justify-end pt-2 border-t border-zinc-200 dark:border-zinc-800">
+                    <div className="flex justify-end pt-2 border-t border-zinc-200">
                       <button
                         type="button"
                         onClick={() => setSelectedGuardian(null)}
-                        className="rounded-md bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 transition"
+                        className="rounded-md bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition"
                       >
                         Close
                       </button>
@@ -1067,10 +928,7 @@ export default function AdminHubPage() {
                   </div>
                 </div>
               )}
-            </div>
-              </>
-            )}
-          </>
+          </div>
         )}
       </div>
     </AdminShell>

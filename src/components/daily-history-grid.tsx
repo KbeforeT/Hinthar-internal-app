@@ -1,4 +1,16 @@
-﻿import React, { useState } from 'react';
+﻿"use client";
+
+import React, { useState } from 'react';
+import { CoverCard, type CoverPresetId } from '@/components/CoverCard';
+
+const COHORT_PRESETS: CoverPresetId[] = [
+  'sky-plaid',
+  'slate-circles',
+  'cobalt-pixels',
+  'amber-hex',
+  'ochre-triangles',
+  'cool-facets',
+];
 
 interface StudentRecord {
   code: string;
@@ -128,7 +140,7 @@ export default function DailyHistoryGrid({ historyList }: { historyList: DailyHi
                 {activeDay.date}
               </h2>
               <span className="rounded border border-gray-200 bg-gray-50 px-2 py-0.5 font-mono text-xs text-gray-600">
-                {activeDay.cohorts.length} Cohort(s)
+                {activeDay.cohorts.length} Class(es)
               </span>
             </div>
             <p className="mt-0.5 font-mono text-xs text-gray-500">
@@ -147,57 +159,22 @@ export default function DailyHistoryGrid({ historyList }: { historyList: DailyHi
         {/* MAIN CONTAINER RECTANGLE HOLDING THE COHORT BOXES */}
         {!selectedCohort ? (
           <div className="rounded-xl border border-gray-200 bg-gray-50/40 p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-gray-500">
-                SELECT A COHORT BOX TO VIEW ROSTER
-              </span>
-            </div>
 
-            {/* 3-COLUMN COHORT CARD ROW (Matches your 3 rectangular sub-panels with upper-left circle) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-              {activeDay.cohorts.map((cohort) => {
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 max-w-3xl mx-auto">
+              {activeDay.cohorts.map((cohort, idx) => {
                 const arrivedCount = cohort.students.filter((s) => s.status === 'ARRIVED').length;
-                const leaveCount = cohort.students.filter((s) => s.status === 'LEAVE').length;
-                const frozenCount = cohort.students.filter((s) => s.status === 'FROZEN').length;
                 const missingCount = cohort.students.filter((s) => s.status === 'MISSING').length;
 
                 return (
-                  <div
+                  <CoverCard
                     key={cohort.id}
+                    cardKey={`admin:history:cohort:${cohort.name}`}
+                    title={cohort.name}
+                    subtitle={`${cohort.students.length} Students`}
+                    footerText={`Arrived: ${arrivedCount} · Missing: ${missingCount}`}
+                    defaultPreset={COHORT_PRESETS[idx % COHORT_PRESETS.length]}
                     onClick={() => setSelectedCohort(cohort)}
-                    className="group cursor-pointer rounded-xl border border-gray-200 bg-white p-5 transition-all hover:border-gray-400 hover:shadow-sm flex flex-col justify-between min-h-[210px]"
-                  >
-                    {/* Upper-left Circle Badge + Top-right Cohort Tag */}
-                    <div className="flex items-start justify-between">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-full border border-gray-200 bg-gray-50 font-mono text-sm font-bold text-gray-900 group-hover:bg-gray-900 group-hover:text-white transition-colors">
-                        {cohort.name.slice(0, 3).toUpperCase()}
-                      </div>
-                      <span className="rounded border border-gray-200 bg-gray-50 px-2 py-0.5 font-mono text-[11px] text-gray-500">
-                        {cohort.id}
-                      </span>
-                    </div>
-
-                    {/* Cohort Title + Student Count */}
-                    <div className="my-4">
-                      <p className="font-mono text-[11px] uppercase text-gray-400">
-                        COHORT ({cohort.students.length})
-                      </p>
-                      <div className="mt-0.5 flex items-center justify-between">
-                        <h3 className="text-xl font-bold text-gray-900">{cohort.name}</h3>
-                        <span className="text-gray-400 transition-transform group-hover:translate-x-1 group-hover:text-gray-900">
-                          →
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Bottom Status Footer */}
-                    <div className="border-t border-gray-100 pt-3 flex items-center justify-between font-mono text-xs font-semibold">
-                      <span className="text-emerald-600">Arrived: {arrivedCount}</span>
-                      {leaveCount > 0 && <span className="text-amber-500">Leave: {leaveCount}</span>}
-                      {frozenCount > 0 && <span className="text-sky-500">Frozen: {frozenCount}</span>}
-                      <span className="text-rose-600">Missing: {missingCount}</span>
-                    </div>
-                  </div>
+                  />
                 );
               })}
             </div>
@@ -209,9 +186,11 @@ export default function DailyHistoryGrid({ historyList }: { historyList: DailyHi
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => setSelectedCohort(null)}
-                  className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 font-mono text-xs font-medium text-gray-800 hover:bg-gray-100"
+                  aria-label="Back"
+                  title="Back"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white font-mono text-sm font-semibold text-gray-800 hover:bg-gray-100"
                 >
-                  ← ALL COHORTS
+                  &larr;
                 </button>
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-900 font-mono text-xs font-bold text-white">
@@ -219,7 +198,7 @@ export default function DailyHistoryGrid({ historyList }: { historyList: DailyHi
                   </span>
                   <div>
                     <h3 className="text-sm font-bold text-gray-900">
-                      COHORT: {selectedCohort.name} ({selectedCohort.students.length})
+                      CLASS: {selectedCohort.name} ({selectedCohort.students.length})
                     </h3>
                   </div>
                 </div>

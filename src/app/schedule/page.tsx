@@ -1,30 +1,26 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { AdminShell } from "@/components/AdminShell";
+import { useAuth } from "@/components/AuthProvider";
+import { CoverCard, type CoverPresetId } from "@/components/CoverCard";
+import {
+  useScheduleStore,
+  type LevelOpt,
+  type ClassOpt,
+  type TeacherOpt,
+  type ScheduleItem,
+  type PeriodCol,
+} from "@/components/ScheduleStoreProvider";
 
-type LevelOpt = { id: string; levelCode: string; title: string };
-type ClassOpt = { id: string; classCode: string; title: string; room?: string | null; levelId?: string | null; level?: LevelOpt | null };
-type TeacherOpt = { id: string; teacherCode: string; fullName?: string; name?: string };
-type CourseOpt = { id: string; courseCode?: string; title: string; levelId?: string | null }; type StudentOpt = { id: number; uniqueCode: string; name: string; className?: string | null; levelId?: string | null; academicYear?: string | null; major?: { id: string; title: string } | null };
-
-type ScheduleItem = {
-  id: string;
-  classId: string;
-  dayOfWeek: number;
-  startTime: string;
-  endTime: string;
-  room: string;
-  subject?: string | null;
-  teacher?: TeacherOpt | null;
-  classGroup?: {
-    id: string;
-    title: string;
-    room?: string | null;
-    levelId?: string | null;
-    level?: LevelOpt | null;
-    enrollments?: { student: StudentOpt }[];
-  } | null;
+type VersionedScheduleItem = ScheduleItem & {
+  effectiveFrom?: string | null;
+  effectiveTo?: string | null;
+  status?: string;
+  replacesId?: string | null;
+  actionType?: string;
+  confirmedBy?: string | null;
+  confirmedAt?: string | null;
 };
 
 type SessionItem = {
@@ -39,29 +35,14 @@ type SessionItem = {
   actualTeacher?: TeacherOpt | null;
 };
 
-type PeriodCol = {
-  start: string;
-  end: string;
-  top: string;
-  bottom: string;
-  isLunch?: boolean;
-};
-
 const DAYS = [
   { num: 1, label: "Monday" },
   { num: 2, label: "Tuesday" },
   { num: 3, label: "Wednesday" },
   { num: 4, label: "Thursday" },
   { num: 5, label: "Friday" },
-];
-
-const DEFAULT_PERIODS: PeriodCol[] = [
-  { start: "10:00", end: "10:50", top: "10:00 am", bottom: "10:50 am" },
-  { start: "11:00", end: "11:50", top: "11:00 am", bottom: "11:50 am" },
-  { start: "12:00", end: "12:50", top: "12:00 pm", bottom: "12:50 pm", isLunch: true },
-  { start: "13:00", end: "13:50", top: "1:00 pm", bottom: "1:50 pm" },
-  { start: "14:00", end: "14:50", top: "2:00 pm", bottom: "2:50 pm" },
-  { start: "15:00", end: "15:50", top: "3:00 pm", bottom: "3:50 pm" },
+  { num: 6, label: "Saturday" },
+  { num: 7, label: "Sunday" },
 ];
 
 function format12h(hhmm: string) {
@@ -110,16 +91,44 @@ function baseCohortTitle(title?: string | null) {
 const tName = (t?: TeacherOpt | null) => t?.fullName || t?.name || "Unassigned";
 
 export default function SchedulePage() {
-  const [darkMode, setDarkMode] = useState(false);
-  const [schedules, setSchedules] = useState<ScheduleItem[]>([]);
-  const [levels, setLevels] = useState<LevelOpt[]>([]);
-  const [classes, setClasses] = useState<ClassOpt[]>([]);
-  const [teachers, setTeachers] = useState<TeacherOpt[]>([]);
-  const [students, setStudents] = useState<StudentOpt[]>([]); const [courses, setCourses] = useState<CourseOpt[]>([]); const [majorFilter, setMajorFilter] = useState<string>("ALL");
+  const {
+    schedules,
+    meta,
+    periodCols,
+    setPeriodCols,
+    effectiveFrom,
+    setEffectiveFrom,
+    syncError,
+    ensureLoaded,
+    queueCreate,
+    queueUpdate,
+    queueDelete,
+  } = useScheduleStore();
 
-  const [selectedYear, setSelectedYear] = useState<string>("");
+  const classes = meta.classes;
+  const teachers = meta.teachers;
+  const students = meta.students;
+  const courses = meta.courses;
+  const levels = useMemo(() => {
+    const usedLevelIds = new Set<string>();
+    meta.classes.forEach((c) => c.levelId && usedLevelIds.add(c.levelId));
+    meta.students.forEach((s) => s.levelId && usedLevelIds.add(s.levelId));
+    return meta.levels.filter(
+      (l) => usedLevelIds.size === 0 || usedLevelIds.has(l.id) || ["LVL-K", "LVL-L"].includes(l.levelCode)
+    );
+  }, [meta.classes, meta.students, meta.levels]);
+
+  const { user } = useAuth();
+  const isAdmin = (user?.role || "").toUpperCase() === "ADMIN";
+  const [scheduleView, setScheduleView] = useState<"current" | "coming" | "history">("current");
+  const [pendingSchedules, setPendingSchedules] = useState<VersionedScheduleItem[]>([]);
+  const [archivedSchedules, setArchivedSchedules] = useState<VersionedScheduleItem[]>([]);
+  const [versionBusyId, setVersionBusyId] = useState<string | null>(null);
+
+  const [majorFilter, setMajorFilter] = useState<string>("ALL");
+
+  const [selectedYearId, setSelectedYearId] = useState<string>("");
   const [yearPickerOpen, setYearPickerOpen] = useState<boolean>(true);
-  const [selectedLevelId, setSelectedLevelId] = useState<string>("");
   const [selectedCohortId, setSelectedCohortId] = useState<string>("");
   const [filterTeacher, setFilterTeacher] = useState("");
   const [error, setError] = useState("");
@@ -130,7 +139,6 @@ export default function SchedulePage() {
   const [drawerOpen, setDrawerOpen] = useState(false); const [studentSearch, setStudentSearch] = useState("");
   const [editingSlot, setEditingSlot] = useState<ScheduleItem | null>(null);
   const [lockedSlotTime, setLockedSlotTime] = useState(false);
-  const [periodCols, setPeriodCols] = useState<PeriodCol[]>(DEFAULT_PERIODS);
   const [editingCol, setEditingCol] = useState<PeriodCol | null>(null);
 
   const [form, setForm] = useState({
@@ -150,12 +158,15 @@ export default function SchedulePage() {
   const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
-    const now = new Date();
-    const today = now.toISOString().slice(0, 10);
-    const endMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10);
-    setTodayStr(today);
-    setFromDate(today);
-    setToDate(endMonth);
+    const timer = setTimeout(() => {
+      const now = new Date();
+      const today = now.toISOString().slice(0, 10);
+      const endMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10);
+      setTodayStr(today);
+      setFromDate(today);
+      setToDate(endMonth);
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   // Substitute state (shown inside the same drawer when editing an existing slot)
@@ -165,96 +176,76 @@ export default function SchedulePage() {
   const [singleSessionId, setSingleSessionId] = useState("");
   const [busySub, setBusySub] = useState(false);
 
-  useEffect(() => {
-    const onTheme = (e: Event) => {
-      const d = (e as CustomEvent<{ darkMode?: boolean }>).detail?.darkMode;
-      if (typeof d === "boolean") setDarkMode(d);
-    };
-    window.addEventListener("hinthar:theme-changed", onTheme);
-    return () => window.removeEventListener("hinthar:theme-changed", onTheme);
-  }, []);
-
-  const loadData = useCallback(async () => {
-    const res = await fetch("/api/schedules", { cache: "no-store" });
-    const data = await res.json().catch(() => ({}));
-    setSchedules(Array.isArray(data.schedules) ? data.schedules : []);
-    if (data.meta) {
-      const rawLevels: LevelOpt[] = Array.isArray(data.meta.levels) ? data.meta.levels : [];
-      const rawClasses: ClassOpt[] = Array.isArray(data.meta.classes) ? data.meta.classes : [];
-      const rawStudents: StudentOpt[] = Array.isArray(data.meta.students) ? data.meta.students : [];
-      setClasses(rawClasses);
-      setTeachers(Array.isArray(data.meta.teachers) ? data.meta.teachers : []);
-      setStudents(rawStudents); setCourses(Array.isArray(data.meta.courses) ? data.meta.courses : []);
-
-      const usedLevelIds = new Set<string>();
-      rawClasses.forEach((c) => c.levelId && usedLevelIds.add(c.levelId));
-      rawStudents.forEach((s) => s.levelId && usedLevelIds.add(s.levelId));
-      setLevels(
-        rawLevels.filter(
-          (l) => (usedLevelIds.size === 0 || usedLevelIds.has(l.id) || ["LVL-K", "LVL-L"].includes(l.levelCode))
-        )
-      );
+  const loadVersionedSchedules = useCallback(async () => {
+    try {
+      const [pRes, aRes] = await Promise.all([
+        fetch("/api/schedules?status=PENDING", { cache: "no-store" }),
+        fetch("/api/schedules?status=ARCHIVED", { cache: "no-store" }),
+      ]);
+      const pData = pRes.ok ? await pRes.json().catch(() => ({})) : {};
+      const aData = aRes.ok ? await aRes.json().catch(() => ({})) : {};
+      setPendingSchedules(Array.isArray(pData?.schedules) ? pData.schedules : []);
+      setArchivedSchedules(Array.isArray(aData?.schedules) ? aData.schedules : []);
+    } catch {
+      // Ignore transient network errors
     }
   }, []);
 
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    void ensureLoaded();
+    const timer = setTimeout(() => {
+      void loadVersionedSchedules();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [ensureLoaded, loadVersionedSchedules]);
 
-  const academicYears = useMemo(() => {
-    const set = new Set<string>();
-    students.forEach((s) => {
-      if (s.academicYear && s.academicYear.trim()) set.add(s.academicYear.trim());
-    });
-    const list = Array.from(set).sort().reverse();
-    return list.length ? list : ["2026"];
-  }, [students]);
+  const academicYears = useMemo(
+    () => meta.academicYears ?? [],
+    [meta.academicYears]
+  );
 
-  
-
-  const yearLevels = useMemo(() => {
-    if (!selectedYear) return levels;
-    const ids = new Set<string>();
-    students.forEach((st) => {
-      if (st.academicYear === selectedYear && st.levelId) ids.add(st.levelId);
-    });
-    const matched = levels.filter((l) => ids.has(l.id));
-    return matched.length ? matched : levels;
-  }, [levels, students, selectedYear]);
-
-  useEffect(() => {
-    if (yearLevels.length > 0 && !yearLevels.some((l) => l.id === selectedLevelId)) {
-      setSelectedLevelId(yearLevels[0].id);
-    }
-  }, [yearLevels, selectedLevelId]);
+  const selectedYearObj = useMemo(
+    () => academicYears.find((y) => y.id === selectedYearId) ?? null,
+    [academicYears, selectedYearId]
+  );
+  const selectedYear = selectedYearObj?.label ?? "";
 
   const levelCohorts = useMemo(() => {
-    const raw = !selectedLevelId ? classes : classes.filter((c) => c.levelId === selectedLevelId);
+    if (!selectedYearId) return [];
+    const raw = classes.filter(
+      (c) => (c.academicYearId ?? c.academicYear?.id) === selectedYearId
+    );
     const seen = new Map<string, ClassOpt>();
     for (const c of raw) {
       const base = baseCohortTitle(c.title);
       if (!seen.has(base)) seen.set(base, { ...c, title: base });
     }
     return Array.from(seen.values());
-  }, [classes, selectedLevelId]);
+  }, [classes, selectedYearId]);
+
+  const batchSeriesLabel = selectedYearObj?.batchSeries ?? "";
 
   useEffect(() => {
-    if (levelCohorts.length > 0) {
-      if (!levelCohorts.some((c) => c.id === selectedCohortId)) {
-        setSelectedCohortId(levelCohorts[0].id);
+    const timer = setTimeout(() => {
+      if (levelCohorts.length > 0) {
+        if (!levelCohorts.some((c) => c.id === selectedCohortId)) {
+          setSelectedCohortId(levelCohorts[0].id);
+        }
+      } else {
+        setSelectedCohortId("");
       }
-    } else {
-      setSelectedCohortId("");
-    }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [levelCohorts, selectedCohortId]);
 
   const activeCohort = useMemo(
     () => classes.find((c) => c.id === selectedCohortId) || null,
     [classes, selectedCohortId]
   );
+  const selectedLevelId = activeCohort?.levelId ?? "";
   const activeLevel = useMemo(
-    () => levels.find((l) => l.id === selectedLevelId) || null,
-    [levels, selectedLevelId]
+    () => levels.find((l) => l.id === selectedLevelId) || activeCohort?.level || null,
+    [levels, selectedLevelId, activeCohort]
   );
 
   const cohortSchedules = useMemo(() => {
@@ -265,6 +256,29 @@ export default function SchedulePage() {
       return true;
     });
   }, [schedules, activeCohort, selectedLevelId, filterTeacher]);
+
+  const filteredPending = useMemo(() => {
+    return pendingSchedules.filter((s) => {
+      if (activeCohort && baseCohortTitle(s.classGroup?.title) !== activeCohort.title) return false;
+      if (!activeCohort && selectedLevelId && s.classGroup?.levelId !== selectedLevelId) return false;
+      return true;
+    });
+  }, [pendingSchedules, activeCohort, selectedLevelId]);
+
+  const filteredArchived = useMemo(() => {
+    return archivedSchedules.filter((s) => {
+      if (activeCohort && baseCohortTitle(s.classGroup?.title) !== activeCohort.title) return false;
+      if (!activeCohort && selectedLevelId && s.classGroup?.levelId !== selectedLevelId) return false;
+      return true;
+    });
+  }, [archivedSchedules, activeCohort, selectedLevelId]);
+
+  const comingPreviewSchedules = useMemo(() => {
+    const replacedIds = new Set(filteredPending.map((p) => p.replacesId).filter(Boolean) as string[]);
+    const base = cohortSchedules.filter((s) => !replacedIds.has(s.id));
+    const additions = filteredPending.filter((p) => p.actionType !== "DELETE");
+    return [...base, ...additions];
+  }, [cohortSchedules, filteredPending]);
 
   const subjectOfferings = useMemo(() => {
     const map = new Map<string, ScheduleItem>();
@@ -375,14 +389,19 @@ export default function SchedulePage() {
     setSlotSessions(Array.isArray(list) ? list : []);
   }
 
-  // Single unified submit handler for both Create (POST) and Edit (PATCH)
+  // Single unified submit handler for both Create and Edit (stored in Global Store until Save / screen change)
   async function handleSaveForm(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     setSaving(true);
     try {
-      const cohortTitle = form.cohortTitle.trim() || activeCohort?.title || "General Cohort";
+      const cohortTitle = form.cohortTitle.trim() || activeCohort?.title || "General Class";
       const subjectName = form.subject.trim() || cohortTitle;
+
+      if (form.startTime >= form.endTime) {
+        setError("End time must be after start time.");
+        return;
+      }
 
       if (editingCol) {
         setPeriodCols((prev) =>
@@ -393,21 +412,68 @@ export default function SchedulePage() {
           )
         );
         const affected = cohortSchedules.filter((s) => s.startTime === editingCol.start);
-        if (affected.length > 0) {
-          await Promise.all(
-            affected.map((s) =>
-              fetch(`/api/schedules/${encodeURIComponent(s.id)}`, {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ startTime: form.startTime, endTime: form.endTime }),
-              })
-            )
-          );
-        }
-        setToast(`Updated column time to ${format12h(form.startTime)} - ${format12h(form.endTime)}.`);
+        affected.forEach((s) => {
+          queueUpdate({
+            id: s.id,
+            startTime: form.startTime,
+            endTime: form.endTime,
+          });
+        });
+        setToast(`Queued column time update to ${format12h(form.startTime)} - ${format12h(form.endTime)}.`);
         setEditingCol(null);
       } else if (!editingSlot) {
-        const res = await fetch("/api/schedules", {
+        queueCreate({
+          className: isExamLevel(activeLevel) ? `${baseCohortTitle(cohortTitle)} — ${subjectName}` : cohortTitle,
+          cohortDisplayTitle: cohortTitle,
+          subject: subjectName,
+          teacherName: form.teacherName.trim(),
+          dayOfWeek: Number(form.dayOfWeek),
+          startTime: form.startTime,
+          endTime: form.endTime,
+          room: form.room.trim() || "209",
+          levelId: selectedLevelId || undefined,
+          studentIds: form.studentIds,
+        });
+        setToast(`Queued ${subjectName} (${format12h(form.startTime)} - ${format12h(form.endTime)}) in store.`);
+      } else {
+        const matchedTeacher = teachers.find(
+          (t) => tName(t).toLowerCase() === form.teacherName.trim().toLowerCase()
+        );
+        queueUpdate({
+          id: editingSlot.id,
+          subject: subjectName,
+          teacherId: matchedTeacher ? matchedTeacher.id : undefined,
+          teacherName: form.teacherName.trim(),
+          dayOfWeek: Number(form.dayOfWeek),
+          startTime: form.startTime,
+          endTime: form.endTime,
+          room: form.room.trim() || "209",
+          studentIds: form.studentIds,
+        });
+        setToast(`Queued update for ${subjectName} in store.`);
+      }
+
+      setDrawerOpen(false);
+      setEditingSlot(null);
+      setEditingCol(null);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleStagePending() {
+    setError("");
+    setSaving(true);
+    try {
+      const cohortTitle = form.cohortTitle.trim() || activeCohort?.title || "General Class";
+      const subjectName = form.subject.trim() || cohortTitle;
+      if (form.startTime >= form.endTime) {
+        setError("End time must be after start time.");
+        return;
+      }
+
+      if (!editingSlot) {
+        const res = await fetch("/api/schedules/stage", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -419,52 +485,123 @@ export default function SchedulePage() {
             endTime: form.endTime,
             room: form.room.trim() || "209",
             levelId: selectedLevelId || undefined,
-            studentIds: form.studentIds,
+            effectiveFrom: effectiveFrom || todayStr,
           }),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          setError(Array.isArray(data.message) ? data.message.join(", ") : data.message || "Error creating schedule");
+          setError(data.message || "Failed to stage coming schedule.");
           return;
         }
-        setToast(`Added ${subjectName} (${format12h(form.startTime)} - ${format12h(form.endTime)}).`);
+        setToast(`Staged ${subjectName} to Coming Schedule (Effective ${effectiveFrom || todayStr}).`);
       } else {
         const matchedTeacher = teachers.find(
           (t) => tName(t).toLowerCase() === form.teacherName.trim().toLowerCase()
         );
-        const [patchRes] = await Promise.all([
-          fetch(`/api/schedules/${encodeURIComponent(editingSlot.id)}`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              subject: subjectName,
-              teacherId: matchedTeacher ? matchedTeacher.id : editingSlot.teacher?.id || null,
-              dayOfWeek: Number(form.dayOfWeek),
-              startTime: form.startTime,
-              endTime: form.endTime,
-              room: form.room.trim() || "209",
-            }),
+        const res = await fetch(`/api/schedules/${encodeURIComponent(editingSlot.id)}/stage-update`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            subject: subjectName,
+            teacherId: matchedTeacher ? matchedTeacher.id : undefined,
+            teacherName: form.teacherName.trim(),
+            dayOfWeek: Number(form.dayOfWeek),
+            startTime: form.startTime,
+            endTime: form.endTime,
+            room: form.room.trim() || "209",
+            effectiveFrom: effectiveFrom || todayStr,
           }),
-          fetch(`/api/schedules/${encodeURIComponent(editingSlot.id)}/students`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ studentIds: form.studentIds }),
-          }),
-        ]);
-        const data = await patchRes.json().catch(() => ({}));
-        if (!patchRes.ok) {
-          setError(Array.isArray(data.message) ? data.message.join(", ") : data.message || "Error updating period");
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setError(data.message || "Failed to stage update.");
           return;
         }
-        setToast(`Updated ${subjectName}.`);
+        setToast(`Staged change for ${subjectName} to Coming Schedule.`);
       }
 
+      await loadVersionedSchedules();
+      setScheduleView("coming");
       setDrawerOpen(false);
       setEditingSlot(null);
-    setEditingCol(null);
-      await loadData();
+      setEditingCol(null);
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleStageDelete(id: string) {
+    setError("");
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/schedules/${encodeURIComponent(id)}/stage-delete`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ effectiveFrom: effectiveFrom || todayStr }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.message || "Failed to stage delete.");
+        return;
+      }
+      await loadVersionedSchedules();
+      setScheduleView("coming");
+      setDrawerOpen(false);
+      setEditingSlot(null);
+      setToast("Staged removal in Coming Schedule (waiting for Confirm).");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleConfirmPending(id: string) {
+    setVersionBusyId(id);
+    setError("");
+    try {
+      const res = await fetch(`/api/schedules/${encodeURIComponent(id)}/confirm`, { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.message || "Failed to confirm schedule.");
+        return;
+      }
+      await Promise.all([ensureLoaded(true), loadVersionedSchedules()]);
+      setToast("Confirmed! Coming schedule is now active and old version moved to History.");
+    } finally {
+      setVersionBusyId(null);
+    }
+  }
+
+  async function handleDiscardPending(id: string) {
+    setVersionBusyId(id);
+    setError("");
+    try {
+      const res = await fetch(`/api/schedules/${encodeURIComponent(id)}/pending`, { method: "DELETE" });
+      if (!res.ok) {
+        setError("Failed to discard pending schedule.");
+        return;
+      }
+      await loadVersionedSchedules();
+      setToast("Discarded pending schedule change.");
+    } finally {
+      setVersionBusyId(null);
+    }
+  }
+
+  async function handleRestoreArchived(id: string) {
+    setVersionBusyId(id);
+    setError("");
+    try {
+      const res = await fetch(`/api/schedules/${encodeURIComponent(id)}/restore`, { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.message || "Failed to restore archived schedule.");
+        return;
+      }
+      await Promise.all([ensureLoaded(true), loadVersionedSchedules()]);
+      setScheduleView("current");
+      setToast("Restored archived schedule back to Current Schedule.");
+    } finally {
+      setVersionBusyId(null);
     }
   }
 
@@ -536,43 +673,52 @@ export default function SchedulePage() {
     setSlotSessions(await sRes.json().catch(() => []));
   }
 
+  function handleDeleteColumn(col: PeriodCol) {
+    const affected = cohortSchedules.filter((s) => s.startTime === col.start);
+    if (affected.length > 0) {
+      setError(
+        `Cannot delete ${col.top} - ${col.bottom}: ${affected.length} period(s) use this time. Edit or delete those periods first.`
+      );
+      return;
+    }
+    setPeriodCols((prev) => prev.filter((c) => !(c.start === col.start && c.end === col.end)));
+    if (editingCol && editingCol.start === col.start && editingCol.end === col.end) {
+      setDrawerOpen(false);
+      setEditingCol(null);
+    }
+    setToast(`Removed empty column ${col.top} - ${col.bottom}.`);
+  }
+
   async function handleDeleteSlot(id: string) {
-    await fetch(`/api/schedules/${encodeURIComponent(id)}`, { method: "DELETE" });
+    queueDelete(id);
     if (editingSlot?.id === id) {
       setDrawerOpen(false);
       setEditingSlot(null);
-    setEditingCol(null);
+      setEditingCol(null);
     }
-    await loadData();
+    setToast("Queued period removal in store (past attendance will be preserved).");
   }
 
-  const cardBg = darkMode ? "bg-black border-zinc-800 text-white" : "bg-white border-zinc-200 text-zinc-900";
+  const cardBg = "bg-white border-zinc-200 text-zinc-900";
 
 
   return (
-    <AdminShell title="Schedules & Teacher Assignment">
-      <div className={darkMode ? "space-y-4 text-white" : "space-y-4 text-zinc-900"}>
-        <div>
-          <h2 className="text-lg font-bold tracking-tight">Timetable by Academic Year, Level &amp; Cohort</h2>
-          <p className="text-xs text-zinc-500">
-            Select an Academic Year, Level, and Cohort, then click any cell to add or edit a period.
-          </p>
-        </div>
+    <AdminShell title="Schedules">
+      <div className={"space-y-4 text-zinc-900"}>
 
-        {(error || toast) && (
+        {(error || syncError || toast) && (
           <div
             className={`p-3 rounded-lg border text-xs flex justify-between items-center ${
-              error ? "bg-red-50 border-red-200 text-red-700" : "bg-emerald-50 border-emerald-200 text-emerald-800"
+              error || syncError ? "bg-red-50 border-red-200 text-red-700" : "bg-emerald-50 border-emerald-200 text-emerald-800"
             }`}
           >
-            <span>{error || toast}</span>
+            <span>{error || syncError || toast}</span>
             <button type="button" onClick={() => { setError(""); setToast(""); }} className="font-bold px-2">
               &times;
             </button>
           </div>
         )}
 
-                {/* STEP 1: Academic Year Trigger Button + Collapsible Year Selection Box */}
         <div className="space-y-3">
                     <div className="space-y-2.5">
             {/* Row 1: Academic Year + Level */}
@@ -581,156 +727,101 @@ export default function SchedulePage() {
                 <button
                   type="button"
                   onClick={() => {
-                    setSelectedYear("");
+                    setSelectedYearId("");
                     setYearPickerOpen(true);
                   }}
-                  className="px-3.5 py-2 rounded-lg border border-zinc-300 bg-white text-zinc-900 text-xs font-semibold hover:border-black transition"
+                  aria-label="Back"
+                  title="Back"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-white text-sm font-semibold text-zinc-900 hover:border-black hover:bg-zinc-100 transition"
                 >
-                  &larr; All Academic Years ({selectedYear})
+                  &larr;
                 </button>
               )}
 
               {selectedYear && !yearPickerOpen && (
                 <>
                   <span className="text-zinc-400 text-xs">&rsaquo;</span>
-                  <select
-                    aria-label="Select Level"
-                    value={selectedLevelId}
-                    onChange={(e) => setSelectedLevelId(e.target.value)}
-                    className="border border-zinc-300 rounded-lg px-3 py-2 text-xs font-semibold bg-white text-zinc-900"
-                  >
-                    {yearLevels.map((lvl) => (
-                      <option key={lvl.id} value={lvl.id}>
-                        {displayLevelTitle(lvl)}
-                      </option>
-                    ))}
-                  </select>
+                  {batchSeriesLabel && (
+                    <span className="rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-700">
+                      {batchSeriesLabel}
+                    </span>
+                  )}
+                  {levelCohorts.length > 0 && (
+                    <>
+                      <select
+                        aria-label="Select Class"
+                        value={selectedCohortId}
+                        onChange={(e) => setSelectedCohortId(e.target.value)}
+                        className="border border-zinc-300 rounded-lg px-3 py-2 text-xs font-semibold bg-white text-zinc-900"
+                      >
+                        {levelCohorts.map((coh) => (
+                          <option key={coh.id} value={coh.id}>
+                            {coh.title}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => openCreateForm({ cohort: activeCohort, lockTime: false })}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition"
+                      >
+                        <span>+ Add Slot</span>
+                      </button>
+                    </>
+                  )}
                 </>
               )}
             </div>
 
-            {/* Row 2: Cohort Buttons directly under Level */}
-            {selectedYear && !yearPickerOpen && (
-              <div className="flex flex-wrap items-center gap-2">
-                {levelCohorts.map((coh) => {
-                  const active = selectedCohortId === coh.id;
-                  return (
-                    <div
-                      key={coh.id}
-                      onClick={() => setSelectedCohortId(coh.id)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => e.key === "Enter" && setSelectedCohortId(coh.id)}
-                      className={`px-3.5 py-2 rounded-lg border cursor-pointer text-xs font-semibold flex items-center gap-2.5 transition ${
-                        active
-                          ? "bg-zinc-900 text-white border-zinc-900"
-                          : "bg-white text-zinc-800 border-zinc-300 hover:border-zinc-500"
-                      }`}
-                    >
-                      <span>{coh.title}</span>
-                      <button
-                        type="button"
-                        title={`Add period with custom time to ${coh.title}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openCreateForm({ cohort: coh, lockTime: false });
-                        }}
-                        className={`w-5 h-5 rounded flex items-center justify-center text-xs font-bold ${
-                          active
-                            ? "bg-zinc-700 text-white hover:bg-zinc-600"
-                            : "bg-zinc-100 text-zinc-800 hover:bg-zinc-200"
-                        }`}
-                      >
-                        +
-                      </button>
-                    </div>
-                  );
-                })}
+            {selectedYear && !yearPickerOpen && levelCohorts.length === 0 && (
+              <div className="rounded-xl border border-zinc-200 bg-white px-4 py-6 text-center text-xs text-zinc-500">
+                No classes assigned to <strong>{selectedYear}</strong> yet. Assign classes in Academic Calendar first.
               </div>
             )}
           </div>
 
-          {/* Year Selection Box (appears when Academic Year button is clicked) */}
-          {/* Year Selection Cards (2-column Admin Hub layout) */}
+          {/* Year Selection Cards (from Academic Calendar) */}
           {yearPickerOpen && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto pt-2">
-              {academicYears.map((yr, idx) => {
-                const yearStudentCount = students.filter((st) => st.academicYear === yr).length;
-                const codeBadge = `YR-0${idx + 1}`;
-                return (
-                  <div
-                    key={yr}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => {
-                      setSelectedYear(yr);
-                      setYearPickerOpen(false);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        setSelectedYear(yr);
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 max-w-3xl mx-auto pt-2">
+              {academicYears.length === 0 ? (
+                <div className="col-span-full rounded-xl border border-zinc-200 bg-white p-8 text-center text-xs text-zinc-500">
+                  No Academic Calendar years found. Create one in Academic Calendar first.
+                </div>
+              ) : (
+                academicYears.map((yr, idx) => {
+                  const cohortCount = classes.filter(
+                    (c) => (c.academicYearId ?? c.academicYear?.id) === yr.id
+                  ).length;
+                  const presets: CoverPresetId[] = [
+                    "sky-plaid",
+                    "slate-circles",
+                    "cobalt-pixels",
+                    "amber-hex",
+                    "ochre-triangles",
+                    "cool-facets",
+                  ];
+                  return (
+                    <CoverCard
+                      key={yr.id}
+                      cardKey={`admin:schedule:year:${yr.id}`}
+                      title={yr.label}
+                      subtitle={`${yr.startDate.slice(0, 10)} → ${yr.endDate.slice(0, 10)}`}
+                      footerText={`${yr.batchSeries ? `${yr.batchSeries} · ` : ""}${cohortCount} ${cohortCount === 1 ? "Class" : "Classes"}`}
+                      defaultPreset={presets[idx % presets.length]}
+                      onClick={() => {
+                        setSelectedYearId(yr.id);
                         setYearPickerOpen(false);
-                      }
-                    }}
-                    className={`group cursor-pointer w-full h-[248px] rounded-xl border overflow-hidden flex flex-col text-left transition ${
-                      darkMode
-                        ? "border-zinc-800 bg-zinc-950 text-white hover:border-white"
-                        : "border-zinc-300 bg-white text-zinc-900 hover:border-black"
-                    }`}
-                  >
-                    <div
-                      className={`h-[144px] w-full border-b px-5 py-4 flex flex-col justify-between ${
-                        darkMode
-                          ? "border-zinc-800 bg-zinc-900/70"
-                          : "border-zinc-200 bg-zinc-100/80"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span
-                          className={`text-[11px] font-mono uppercase tracking-wider ${
-                            darkMode ? "text-zinc-400" : "text-zinc-500"
-                          }`}
-                        >
-                          {yearStudentCount} STUDENTS
-                        </span>
-                        <span
-                          className={`text-[11px] font-mono px-2 py-0.5 rounded border ${
-                            darkMode
-                              ? "border-zinc-700 text-zinc-300"
-                              : "border-zinc-300 bg-white text-zinc-600"
-                          }`}
-                        >
-                          {codeBadge}
-                        </span>
-                      </div>
-                      <div className="flex items-end justify-between">
-                        <span className="text-xl font-bold tracking-tight leading-snug truncate pr-3">
-                          {yr}
-                        </span>
-                        <span className="text-sm font-semibold transition-transform group-hover:translate-x-1">
-                          &rarr;
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex-1 px-5 py-4 flex flex-col justify-start">
-                      <p
-                        className={`text-xs leading-relaxed line-clamp-2 ${
-                          darkMode ? "text-zinc-300" : "text-zinc-600"
-                        }`}
-                      >
-                        Manage weekly timetable periods, room slots, and teacher assignments for the {yr} academic year.
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
+                      }}
+                    />
+                  );
+                })
+              )}
             </div>
           )}
         </div>
 
-        {/* STEP 2: Toolbar & Timetable (shown once a Year is selected) */}
-        {selectedYear && (
+        {/* STEP 2: Toolbar & Timetable (shown once a Year is selected and has cohorts) */}
+        {selectedYear && levelCohorts.length > 0 && (
           <div className="space-y-3.5">
             <div className={`border rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 ${cardBg}`}>
               <select
@@ -773,7 +864,7 @@ export default function SchedulePage() {
               <div className={`border rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 ${cardBg}`}>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[11px] font-mono uppercase text-zinc-500">
-                    Subject Rosters (Click to assign students once):
+                    Subject Rosters:
                   </span>
                   {subjectOfferings.map(([subj, repSlot]) => {
                     const count = repSlot.classGroup?.enrollments?.length ?? 0;
@@ -798,163 +889,357 @@ export default function SchedulePage() {
               </div>
             )}
 
-            {/* MATRIX TIMETABLE TABLE */}
-            <div className="overflow-x-auto border border-zinc-800 rounded-lg bg-white text-zinc-900 shadow-sm">
-              <table className="w-full border-collapse text-center text-xs min-w-[780px]">
-                <thead>
-                  <tr>
-                    <th
-                      colSpan={periodColumns.length + 1}
-                      className="border border-zinc-800 py-2 px-3 text-sky-700 font-bold text-sm bg-white"
-                    >
-                      Timetable _ {activeLevel ? displayLevelTitle(activeLevel) : "Level"} {activeCohort ? `(${activeCohort.title})` : ""} — {selectedYear}
-                    </th>
-                  </tr>
-                  <tr className="bg-white font-semibold">
-                    <th className="border border-zinc-800 py-2 px-3 w-28" />
-                    {periodColumns.map((p) => (
-                      <th key={`${p.start}-${p.end}`} onClick={() => openColumnEdit(p)} title="Click to edit column time" className="border border-zinc-800 py-1.5 px-2 leading-tight cursor-pointer hover:bg-zinc-100 transition">
-                        <div>{p.top}</div>
-                        <div className="text-[10px] text-zinc-500">-</div>
-                        <div>{p.bottom}</div>
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
+            {/* SCHEDULE VERSIONING TABS */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white px-3 py-2 shadow-sm">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setScheduleView("current")}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    scheduleView === "current"
+                      ? "bg-zinc-900 text-white"
+                      : "text-zinc-600 hover:bg-zinc-100"
+                  }`}
+                >
+                  Current Schedule
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScheduleView("coming")}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    scheduleView === "coming"
+                      ? "bg-amber-600 text-white"
+                      : "text-zinc-600 hover:bg-zinc-100"
+                  }`}
+                >
+                  Coming Schedule ({filteredPending.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScheduleView("history")}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    scheduleView === "history"
+                      ? "bg-zinc-900 text-white"
+                      : "text-zinc-600 hover:bg-zinc-100"
+                  }`}
+                >
+                  History &amp; Restore ({filteredArchived.length})
+                </button>
+              </div>
+              <div className="text-[11px] text-zinc-500">
+                {scheduleView === "current" && "Live timetable in use right now"}
+                {scheduleView === "coming" && "Pending edits do not affect Current Schedule until confirmed"}
+                {scheduleView === "history" && (isAdmin ? "Archived versions (Admin can restore)" : "Archived schedule history")}
+              </div>
+            </div>
 
-                <tbody>
-                  {DAYS.map((day, rowIdx) => {
-                    const daySlots = cohortSchedules.filter((s) => Number(s.dayOfWeek) === day.num);
-                    const cells: React.ReactNode[] = [];
+            {scheduleView === "current" && (
+              <>
+            {/* 7-DAY DYNAMIC TIMETABLE GRID */}
+            <div className="rounded-xl border border-zinc-200 bg-white text-zinc-900 shadow-sm overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 bg-zinc-50/70 px-4 py-3">
+                <div>
+                  <div className="text-xs font-bold tracking-wide text-zinc-900 uppercase">
+                    7-Day Timetable &middot; {activeCohort ? activeCohort.title : "All"} ({activeLevel ? displayLevelTitle(activeLevel) : "Level"}) &mdash; {selectedYear}
+                  </div>
+                  <div className="text-[11px] text-zinc-500 mt-0.5">
+                    Click any slot card to edit or reassign &middot; Room: {cohortRoom}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openCreateForm({ cohort: activeCohort, lockTime: false })}
+                  className="inline-flex items-center gap-1 rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-800 hover:border-zinc-900 transition"
+                >
+                  + Add Slot
+                </button>
+              </div>
 
-                    for (let i = 0; i < periodColumns.length; i++) {
-                      const period = periodColumns[i];
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200">
+                {DAYS.map((day) => {
+                  const daySlots = cohortSchedules
+                    .filter((s) => Number(s.dayOfWeek) === day.num)
+                    .sort((a, b) => a.startTime.localeCompare(b.startTime));
+                  const isWeekend = day.num === 6 || day.num === 7;
+                  const shortDay = day.label.slice(0, 3).toUpperCase();
 
-                      if (period.isLunch) {
-                        if (rowIdx === 0) {
-                          cells.push(
-                            <td
-                              key="lunch"
-                              rowSpan={DAYS.length}
-                              className="border border-zinc-800 bg-white font-semibold text-zinc-800 w-16 select-none"
-                            >
-                              <div className="mx-auto [writing-mode:vertical-rl] rotate-180 tracking-wider text-xs">
-                                Lunch Break
-                              </div>
-                            </td>
-                          );
-                        }
-                        continue;
-                      }
+                  return (
+                    <div key={day.num} className="flex flex-col min-h-[260px] bg-white">
+                      <div className="flex items-center justify-between border-b border-zinc-200 bg-zinc-50/50 px-3 py-2">
+                        <span className="text-[11px] font-bold tracking-wider text-zinc-800">
+                          {shortDay}
+                          {isWeekend && (
+                            <span className="ml-1 rounded bg-zinc-200 px-1 py-0.5 text-[9px] font-semibold text-zinc-600">
+                              WKND
+                            </span>
+                          )}
+                        </span>
+                        <span className="text-[10px] font-mono text-zinc-500">
+                          {daySlots.length} {daySlots.length === 1 ? "SLOT" : "SLOTS"}
+                        </span>
+                      </div>
 
-                      const matchingSlots = daySlots.filter((s) => s.startTime === period.start);
+                      <div className="flex-1 p-2 space-y-2">
+                        {daySlots.length === 0 ? (
+                          <div className="flex h-24 items-center justify-center text-center text-[11px] text-zinc-400">
+                            No slots scheduled
+                          </div>
+                        ) : (
+                          daySlots.map((slot) => {
+                            const label = slot.subject || "Untitled Subject";
+                            const colorCls = subjectColor(label);
+                            const count = slot.classGroup?.enrollments?.length;
+                            return (
+                              <button
+                                key={slot.id}
+                                type="button"
+                                onClick={() => void openEditForm(slot)}
+                                className={`w-full text-left rounded-lg border border-black/10 p-2 shadow-2xs cursor-pointer transition hover:opacity-90 ${colorCls}`}
+                              >
+                                <div className="text-[13px] font-bold leading-snug">
+                                  {label}
+                                </div>
+                                <div className="mt-1 text-[10px] font-mono font-semibold tracking-tight whitespace-nowrap">
+                                  {format12h(slot.startTime)} &ndash; {format12h(slot.endTime)}
+                                </div>
+                                <div className="mt-1.5 flex items-center justify-between gap-1 text-[11px] opacity-85">
+                                  <span className="truncate">{tName(slot.teacher)}</span>
+                                  {typeof count === "number" && (
+                                    <span className="shrink-0 font-mono text-[10px]">({count})</span>
+                                  )}
+                                </div>
+                                {slot.room && (
+                                  <div className="mt-1 truncate text-[10px] font-mono opacity-75">
+                                    Rm: {slot.room}
+                                  </div>
+                                )}
+                              </button>
+                            );
+                          })
+                        )}
+                      </div>
 
-                      if (matchingSlots.length > 0) {
-                        const maxEnd = matchingSlots.reduce((m, s) => (s.endTime > m ? s.endTime : m), period.end);
-                        let span = 1;
-                        while (
-                          i + span < periodColumns.length &&
-                          !periodColumns[i + span].isLunch &&
-                          periodColumns[i + span].end <= maxEnd
-                        ) {
-                          span++;
-                        }
+                      <div className="p-2 pt-0">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            openCreateForm({
+                              cohort: activeCohort,
+                              dayNum: day.num,
+                              lockTime: false,
+                            })
+                          }
+                          className="w-full rounded-md border border-dashed border-zinc-300 py-1.5 text-[11px] font-medium text-zinc-500 hover:border-zinc-900 hover:text-zinc-900 transition"
+                        >
+                          + Add
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+              </>
+            )}
 
-                        cells.push(
-                          <td
-                            key={`${day.num}-${period.start}-group`}
-                            colSpan={span}
-                            className="border border-zinc-800 p-1 align-top bg-white"
-                          >
-                            <div className="space-y-1">
-                              {matchingSlots.map((slot) => {
-                                const label = slot.subject || "Untitled Subject";
-                                const colorCls = subjectColor(label);
-                                const count = slot.classGroup?.enrollments?.length;
+            {scheduleView === "coming" && (
+              <div className="space-y-4">
+                <div className="rounded-xl border border-amber-200 bg-white shadow-sm overflow-hidden">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 bg-amber-50/70 px-4 py-3">
+                    <div>
+                      <div className="text-xs font-bold tracking-wide text-amber-900 uppercase">
+                        Coming Schedule Queue &middot; {filteredPending.length} Pending
+                      </div>
+                      <div className="text-[11px] text-amber-700 mt-0.5">
+                        Review pending changes below. Confirming moves the replaced slot to History &amp; activates the new version.
+                      </div>
+                    </div>
+                  </div>
+                  {filteredPending.length === 0 ? (
+                    <div className="px-4 py-8 text-center text-xs text-zinc-400">
+                      No pending schedule changes for this class. Use &ldquo;Save as Coming (Pending)&rdquo; or &ldquo;Stage Delete&rdquo; in the edit drawer.
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-zinc-100">
+                      {filteredPending.map((item) => {
+                        const subj = (item.subject || baseCohortTitle(item.classGroup?.title) || "General").trim();
+                        const dayLabel = DAYS.find((d) => d.num === item.dayOfWeek)?.label || `Day ${item.dayOfWeek}`;
+                        const actionBadge =
+                          item.actionType === "DELETE"
+                            ? { label: "REMOVE", cls: "bg-red-100 text-red-700 border-red-200" }
+                            : item.actionType === "UPDATE"
+                              ? { label: "CHANGE", cls: "bg-amber-100 text-amber-800 border-amber-200" }
+                              : { label: "NEW", cls: "bg-emerald-100 text-emerald-700 border-emerald-200" };
+                        const busy = versionBusyId === item.id;
+                        return (
+                          <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs">
+                            <div className="flex flex-wrap items-center gap-2.5">
+                              <span className={`rounded border px-2 py-0.5 text-[10px] font-bold uppercase ${actionBadge.cls}`}>
+                                {actionBadge.label}
+                              </span>
+                              <span className="font-semibold text-zinc-900">{subj}</span>
+                              <span className="text-zinc-500">
+                                {dayLabel} &middot; {format12h(item.startTime)} - {format12h(item.endTime)}
+                              </span>
+                              <span className="text-zinc-500">&middot; {tName(item.teacher)}</span>
+                              <span className="rounded bg-zinc-100 px-2 py-0.5 text-[10px] font-mono text-zinc-700">
+                                Effective From: {item.effectiveFrom ? item.effectiveFrom.slice(0, 10) : "Immediate"}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => void handleDiscardPending(item.id)}
+                                className="rounded-md border border-zinc-300 px-3 py-1.5 text-[11px] font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50"
+                              >
+                                Discard
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => void handleConfirmPending(item.id)}
+                                className="rounded-md bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                              >
+                                {busy ? "Working..." : "Confirm"}
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* COMING SCHEDULE 7-DAY PREVIEW */}
+                <div className="rounded-xl border border-zinc-200 bg-white text-zinc-900 shadow-sm overflow-hidden">
+                  <div className="border-b border-zinc-200 bg-zinc-50/70 px-4 py-3">
+                    <div className="text-xs font-bold tracking-wide text-zinc-900 uppercase">
+                      Coming Schedule Preview &middot; {activeCohort ? activeCohort.title : "All"}
+                    </div>
+                    <div className="text-[11px] text-zinc-500 mt-0.5">
+                      Preview of how the 7-day timetable will look once pending items are confirmed.
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 divide-y lg:divide-y-0 lg:divide-x divide-zinc-200">
+                    {DAYS.map((day) => {
+                      const daySlots = comingPreviewSchedules
+                        .filter((s) => s.dayOfWeek === day.num)
+                        .sort((a, b) => a.startTime.localeCompare(b.startTime));
+                      return (
+                        <div key={day.num} className="flex flex-col min-h-[220px]">
+                          <div className="flex items-center justify-between border-b border-zinc-200 bg-zinc-50 px-3 py-2">
+                            <span className="text-[11px] font-bold tracking-wider uppercase text-zinc-800">{day.label}</span>
+                            <span className="text-[10px] font-mono text-zinc-400">{daySlots.length} SLOTS</span>
+                          </div>
+                          <div className="flex-1 p-2 space-y-2">
+                            {daySlots.length === 0 ? (
+                              <div className="py-6 text-center text-[11px] text-zinc-400">No slots</div>
+                            ) : (
+                              daySlots.map((slot) => {
+                                const subj = (slot.subject || baseCohortTitle(slot.classGroup?.title) || "General").trim();
+                                const isPendingItem = filteredPending.some((p) => p.id === slot.id);
                                 return (
                                   <div
                                     key={slot.id}
-                                    onClick={() => void openEditForm(slot)}
-                                    className={`rounded px-2 py-1.5 cursor-pointer transition hover:opacity-90 ${colorCls}`}
+                                    className={`w-full rounded-lg border p-2.5 text-left ${subjectColor(subj)} ${
+                                      isPendingItem ? "ring-2 ring-amber-500" : ""
+                                    }`}
                                   >
-                                    <div className="font-bold text-xs leading-tight">
-                                      {label} {slot.room ? `· Rm ${slot.room}` : ""}
+                                    <div className="flex items-center justify-between gap-1">
+                                      <div className="text-xs font-bold leading-snug truncate">{subj}</div>
+                                      {isPendingItem && (
+                                        <span className="rounded bg-amber-600 px-1 py-0.5 text-[9px] font-bold text-white">
+                                          COMING
+                                        </span>
+                                      )}
                                     </div>
-                                    <div className="text-[10px] opacity-85 mt-0.5">
-                                      {tName(slot.teacher)}{typeof count === "number" ? ` (${count})` : ""}
+                                    <div className="mt-1 text-[10px] font-mono font-semibold whitespace-nowrap">
+                                      {format12h(slot.startTime)} - {format12h(slot.endTime)}
                                     </div>
+                                    <div className="mt-1 text-[11px] truncate opacity-85">{tName(slot.teacher)}</div>
                                   </div>
                                 );
-                              })}
-                              <button
-                                type="button"
-                                title="Add another parallel subject at this time"
-                                onClick={() =>
-                                  openCreateForm({
-                                    cohort: activeCohort,
-                                    dayNum: day.num,
-                                    startTime: period.start,
-                                    endTime: period.end,
-                                    lockTime: true,
-                                  })
-                                }
-                                className="w-full rounded border border-dashed border-zinc-300 py-0.5 text-[10px] font-mono text-zinc-500 hover:border-zinc-700 hover:text-zinc-900"
-                              >
-                                + Parallel Subject
-                              </button>
-                            </div>
-                          </td>
-                        );
-
-                        i += span - 1;
-                      } else {
-                        cells.push(
-                          <td
-                            key={`${day.num}-${period.start}`}
-                            onClick={() =>
-                              openCreateForm({
-                                cohort: activeCohort,
-                                dayNum: day.num,
-                                startTime: period.start,
-                                endTime: period.end,
-                                lockTime: true,
                               })
-                            }
-                            title={`Assign subject to ${day.label} ${period.top} - ${period.bottom}`}
-                            className="border border-zinc-800 py-2 px-2 bg-white hover:bg-zinc-100 cursor-pointer text-transparent hover:text-zinc-500 transition"
-                          >
-                            +
-                          </td>
-                        );
-                      }
-                    }
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
 
-                    return (
-                      <tr key={day.num}>
-                        <td className="border border-zinc-800 py-2.5 px-3 font-semibold bg-white">{day.label}</td>
-                        {cells}
-                      </tr>
-                    );
-                  })}
-
-                  <tr className="bg-white font-semibold text-xs">
-                    <td className="border border-zinc-800 py-1.5 px-3">Room - {cohortRoom}</td>
-                    <td colSpan={periodColumns.length} className="border border-zinc-800 py-1.5 px-3 text-left text-zinc-500 font-normal">
-                      Click an empty slot to assign a subject at that time, click any filled subject to edit/substitute, or click + on the cohort card to add a new time column.
-                    </td>
-                  </tr>
-                </tbody>
-              </table></div></div>)}
+            {scheduleView === "history" && (
+              <div className="rounded-xl border border-zinc-200 bg-white text-zinc-900 shadow-sm overflow-hidden">
+                <div className="border-b border-zinc-200 bg-zinc-50/70 px-4 py-3">
+                  <div className="text-xs font-bold tracking-wide text-zinc-900 uppercase">
+                    Archived Schedule History &middot; {filteredArchived.length} Versions
+                  </div>
+                  <div className="text-[11px] text-zinc-500 mt-0.5">
+                    Old versions are preserved here with Effective From / To dates. {isAdmin ? "Admins can restore an archived slot back to Current Schedule." : "Contact an Admin to restore an archived version."}
+                  </div>
+                </div>
+                {filteredArchived.length === 0 ? (
+                  <div className="px-4 py-10 text-center text-xs text-zinc-400">
+                    No archived schedule history for this class yet.
+                  </div>
+                ) : (
+                  <div className="divide-y divide-zinc-100">
+                    {filteredArchived.map((item) => {
+                      const subj = (item.subject || baseCohortTitle(item.classGroup?.title) || "General").trim();
+                      const dayLabel = DAYS.find((d) => d.num === item.dayOfWeek)?.label || `Day ${item.dayOfWeek}`;
+                      const busy = versionBusyId === item.id;
+                      return (
+                        <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs">
+                          <div className="space-y-0.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-semibold text-zinc-900">{subj}</span>
+                              <span className="text-zinc-600">
+                                {dayLabel} &middot; {format12h(item.startTime)} - {format12h(item.endTime)}
+                              </span>
+                              <span className="text-zinc-500">&middot; {tName(item.teacher)}</span>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-500">
+                              <span>
+                                Effective: {item.effectiveFrom ? item.effectiveFrom.slice(0, 10) : "—"} &rarr;{" "}
+                                {item.effectiveTo ? item.effectiveTo.slice(0, 10) : "—"}
+                              </span>
+                              {item.confirmedBy && <span>Confirmed by: {item.confirmedBy}</span>}
+                            </div>
+                          </div>
+                          {isAdmin && (
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => void handleRestoreArchived(item.id)}
+                              className="rounded-md border border-zinc-900 bg-zinc-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-zinc-800 disabled:opacity-50"
+                            >
+                              {busy ? "Restoring..." : "Restore"}
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* SINGLE UNIFIED DRAWER (Drives both Creation and Table Editing) */}
+      {/* SINGLE UNIFIED MODAL (Drives both Creation and Table Editing) */}
       {drawerOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/40" onClick={() => setDrawerOpen(false)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]" onClick={() => setDrawerOpen(false)}>
           <div
-            className="w-full max-w-md bg-white text-zinc-900 h-full shadow-2xl border-l border-zinc-200 flex flex-col justify-between overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-lg max-h-[90vh] bg-white text-zinc-900 rounded-xl shadow-2xl border border-zinc-200 flex flex-col justify-between overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <form onSubmit={handleSaveForm} className="flex flex-col h-full justify-between">
+            <form onSubmit={handleSaveForm} className="flex flex-col justify-between">
               <div className="p-6 space-y-4">
                                 <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
                   <div>
@@ -975,42 +1260,51 @@ export default function SchedulePage() {
                 </div>
 
                 {editingCol ? (
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-medium text-zinc-700 mb-1">Start *</label>
-                      <input
-                        type="time"
-                        required
-                        value={form.startTime}
-                        onChange={(e) => setForm({ ...form, startTime: e.target.value })}
-                        className="w-full border border-zinc-300 rounded-md px-2.5 py-2 text-sm bg-white"
-                      />
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-zinc-700 mb-1">Start *</label>
+                        <input
+                          type="time"
+                          required
+                          value={form.startTime}
+                          onChange={(e) => setForm({ ...form, startTime: e.target.value })}
+                          className="w-full border border-zinc-300 rounded-md px-2.5 py-2 text-sm bg-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-zinc-700 mb-1">End *</label>
+                        <input
+                          type="time"
+                          required
+                          value={form.endTime}
+                          onChange={(e) => setForm({ ...form, endTime: e.target.value })}
+                          className="w-full border border-zinc-300 rounded-md px-2.5 py-2 text-sm bg-white"
+                        />
+                      </div>
                     </div>
-                    <div>
-                      <label className="block text-xs font-medium text-zinc-700 mb-1">End *</label>
-                      <input
-                        type="time"
-                        required
-                        value={form.endTime}
-                        onChange={(e) => setForm({ ...form, endTime: e.target.value })}
-                        className="w-full border border-zinc-300 rounded-md px-2.5 py-2 text-sm bg-white"
-                      />
-                    </div>
+                    {(() => {
+                      const count = cohortSchedules.filter((s) => s.startTime === editingCol.start).length;
+                      return (
+                        <p className={`text-xs ${count > 0 ? "text-amber-700" : "text-zinc-500"}`}>
+                          {count > 0
+                            ? `${count} period(s) currently use this column. Move or delete them before deleting this column.`
+                            : "No periods use this column — you can delete it."}
+                        </p>
+                      );
+                    })()}
                   </div>
                 ) : (
                   <>
                     <div>
                       <label className="block text-xs font-medium text-zinc-700 mb-1">
-                        {isExamLevel(activeLevel)
-                          ? "O-Level / A-Level Cohort Stream (e.g. IG K1, IAL K2) *"
-                          : "Cohort (e.g. YEAR A1, A2) *"}
+                        Class *
                       </label>
                       
                       <input
                         required
                         list="drawer-cohort-options"
                         disabled={Boolean(editingSlot)}
-                        placeholder="Select or type cohort"
                         value={form.cohortTitle}
                         onChange={(e) => setForm({ ...form, cohortTitle: e.target.value })}
                         className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm disabled:bg-zinc-100"
@@ -1023,11 +1317,10 @@ export default function SchedulePage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-zinc-700 mb-1">Subject (from Directory) *</label>
+                      <label className="block text-xs font-medium text-zinc-700 mb-1">Subject *</label>
                       <input
                         required
                         list="drawer-subject-options"
-                        placeholder="Select or type subject from Directory"
                         value={form.subject}
                         onChange={(e) => setForm({ ...form, subject: e.target.value })}
                         className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm"
@@ -1046,7 +1339,6 @@ export default function SchedulePage() {
                       <input
                         required
                         list="drawer-teacher-options"
-                        placeholder="Select or type teacher name"
                         value={form.teacherName}
                         onChange={(e) => setForm({ ...form, teacherName: e.target.value })}
                         className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm"
@@ -1102,7 +1394,6 @@ export default function SchedulePage() {
                     <div>
                       <label className="block text-xs font-medium text-zinc-700 mb-1">Room</label>
                       <input
-                        placeholder="209"
                         value={form.room}
                         onChange={(e) => setForm({ ...form, room: e.target.value })}
                         className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm"
@@ -1156,7 +1447,6 @@ export default function SchedulePage() {
                         type="text"
                         value={studentSearch}
                         onChange={(e) => setStudentSearch(e.target.value)}
-                        placeholder="Filter by name, code, or major..."
                         className="w-full border border-zinc-300 rounded-md px-2.5 py-1.5 text-xs mb-1.5 bg-white"
                       />
                       <div className="max-h-36 overflow-y-auto border border-zinc-200 rounded-md p-2 space-y-1 bg-zinc-50">
@@ -1287,18 +1577,37 @@ export default function SchedulePage() {
               </div>
 
               <div className="p-4 border-t border-zinc-200 flex items-center justify-between gap-2 bg-zinc-50">
-                {editingSlot ? (
+                {editingCol ? (
                   <button
                     type="button"
-                    onClick={() => void handleDeleteSlot(editingSlot.id)}
-                    className="px-3 py-2 rounded-md border border-red-300 text-red-600 text-xs font-medium hover:bg-red-50"
+                    disabled={cohortSchedules.some((s) => s.startTime === editingCol.start)}
+                    onClick={() => handleDeleteColumn(editingCol)}
+                    className="px-3 py-2 rounded-md border border-red-300 text-red-600 text-xs font-medium hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
-                    Delete
+                    Delete Column
                   </button>
+                ) : editingSlot ? (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteSlot(editingSlot.id)}
+                      className="px-3 py-2 rounded-md border border-red-300 text-red-600 text-xs font-medium hover:bg-red-50"
+                    >
+                      Delete
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() => void handleStageDelete(editingSlot.id)}
+                      className="px-3 py-2 rounded-md border border-amber-300 bg-amber-50 text-amber-800 text-xs font-medium hover:bg-amber-100 disabled:opacity-50"
+                    >
+                      Stage Delete
+                    </button>
+                  </div>
                 ) : (
                   <span />
                 )}
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => setDrawerOpen(false)}
@@ -1306,10 +1615,20 @@ export default function SchedulePage() {
                   >
                     Cancel
                   </button>
+                  {!editingCol && (
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() => void handleStagePending()}
+                      className="px-4 py-2 rounded-xl border border-amber-500 bg-amber-50 text-amber-900 text-xs font-semibold hover:bg-amber-100 disabled:opacity-50"
+                    >
+                      {saving ? "SAVING..." : "Save as Coming (Pending)"}
+                    </button>
+                  )}
                   <button
                     type="submit"
                     disabled={saving}
-                    className="px-5 py-2 rounded-md bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800 disabled:opacity-50"
+                    className="px-5 py-2 rounded-xl bg-[#007AFF] text-white text-xs font-semibold hover:bg-[#0062CC] disabled:opacity-50"
                   >
                     {saving ? "SAVING..." : editingCol || editingSlot ? "UPDATE TIME" : "SAVE PERIOD"}
                   </button>

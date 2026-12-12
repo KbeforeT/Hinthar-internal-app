@@ -1,9 +1,43 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from "react";
+import QRCode from "qrcode";
 import { AdminShell } from "@/components/AdminShell";
+import { CoverCard, type CoverPresetId } from "@/components/CoverCard";
+import { useBrowserSyncStore } from "@/components/BrowserSyncStoreProvider";
 
-type TabKey = "students" | "classes" | "parents" | "teachers" | "subjects";
+type TabKey = "students" | "levels" | "classes" | "majors" | "parents" | "subjects" | "campuses" | "guides";
+
+type CampusItem = {
+  id: string;
+  campusCode: string;
+  name: string;
+  address?: string | null;
+  phone?: string | null;
+  status?: string;
+  notes?: string | null;
+  _count?: {
+    classes: number;
+    schedules: number;
+    students: number;
+    checkIns: number;
+    guides: number;
+  };
+};
+
+type GuideItem = {
+  id: string;
+  guideCode: string;
+  fullName: string;
+  phone?: string | null;
+  email?: string | null;
+  specialty?: string | null;
+  hourlyRate?: number | null;
+  campusId?: string | null;
+  campus?: { id: string; name: string } | null;
+  status?: string;
+  _count?: { attendances: number };
+};
 
 type SubjectItem = {
   id: string;
@@ -11,12 +45,35 @@ type SubjectItem = {
   title: string;
   description?: string | null;
   status?: string;
+  levelId?: string | null;
+  level?: { id: string; title: string } | null;
+};
+
+type MajorItem = {
+  id: string;
+  majorCode: string;
+  title: string;
+  description?: string | null;
+  levelId?: string | null;
+  level?: { id: string; title: string } | null;
+  courses?: SubjectItem[];
+  _count?: {
+    courses: number;
+    students: number;
+  };
 };
 
 type LevelOption = {
   id: string;
   title: string;
   code?: string | null;
+  levelCode?: string | null;
+  sortOrder?: number;
+  stage?: string | null;
+  _count?: {
+    classes: number;
+    students: number;
+  };
 };
 
 type ClassItem = {
@@ -26,6 +83,10 @@ type ClassItem = {
   room?: string | null;
   levelId?: string | null;
   level?: { id: string; title: string } | null;
+  academicYearId?: string | null;
+  academicYear?: { id: string; label: string } | null;
+  campusId?: string | null;
+  campus?: { id: string; name: string } | null;
   status?: string;
 };
 
@@ -36,7 +97,21 @@ type StudentItem = {
   email?: string | null;
   phone?: string | null;
   academicYear?: string | null;
+  majorId?: string | null;
+  major?: {
+    id: string;
+    majorCode?: string;
+    title: string;
+    courses?: SubjectItem[];
+  } | null;
+  courseId?: string | null;
+  courses?: SubjectItem[];
   className?: string | null;
+  levelId?: string | null;
+  level?: { id: string; title: string } | null;
+  campusId?: string | null;
+  campus?: { id: string; name: string } | null;
+  isFrozen?: boolean;
   accountStatus?: string;
   parentId?: string | null;
   dateOfBirth?: string | null;
@@ -44,8 +119,10 @@ type StudentItem = {
   guardianContact?: string | null;
   examCandidateNumber?: string | null;
   parent?: {
+ id: string;
  parentCode: string;
  name: string;
+ phone?: string | null;
   } | null;
 };
 
@@ -64,21 +141,9 @@ type ParentItem = {
   }[];
 };
 
-type TeacherItem = {
-  id: string;
-  teacherCode: string;
-  fullName: string;
-  email?: string | null;
-  phone?: string | null;
-  specialty?: string | null;
-  status?: string;
-};
-
-const THEME_STORAGE_KEY = "hinthar_theme_mode";
-
 const FALLBACK_LEVELS: LevelOption[] = [
-  { id: "", title: "IAL (A Level)", code: "IAL" },
-  { id: "", title: "IGCSE (O Level)", code: "IGCSE" },
+  { id: "", title: "IAL", code: "IAL" },
+  { id: "", title: "IGCSE O Level", code: "IGCSE" },
   { id: "", title: "Year 7", code: "Y7" },
   { id: "", title: "Year 8", code: "Y8" },
   { id: "", title: "Year 9", code: "Y9" },
@@ -90,9 +155,32 @@ function levelPrefix(lvl: LevelOption): string {
   return match ? match[0] : "COH";
 }
 
+function resolveStudentLevelTitle(rawClassName: string | null | undefined, classes: ClassItem[]): string {
+  const val = (rawClassName || "").trim();
+  if (!val) return "";
+  const matched = classes.find((c) => c.title === val || c.classCode === val);
+  return (matched?.level?.title || "").trim();
+}
+
+function matchesLevelFilter(levelTitle: string, className: string | null | undefined, tab: string): boolean {
+  if (tab === "All") return true;
+  const target = tab.trim().toLowerCase();
+  if (levelTitle.trim().toLowerCase() === target) return true;
+  const combined = `${levelTitle} ${className || ""}`.toLowerCase();
+  if (target === "igcse" || target === "igcse o level") {
+    return !combined.includes("a level") && !combined.includes("ial") && (combined.includes("igcse") || combined.includes("o level"));
+  }
+  if (target === "ial" || target === "a level") return combined.includes("a level") || combined.includes("ial");
+  return combined.includes(target);
+}
+
 export default function AcademicSetupPage() {
-  const [darkMode, setDarkMode] = useState(false);
+  const { enqueueRequest } = useBrowserSyncStore();
   const [activeTab, setActiveTab] = useState<TabKey>("students");
+  const [listStep, setListStep] = useState<"levels" | "table">("levels");
+  const [selectedYearFilter, setSelectedYearFilter] = useState<string>("ALL");
+  const [selectedLevelFilter, setSelectedLevelFilter] = useState<string>("All");
+  const [studentSearch, setStudentSearch] = useState("");
   const [setupHubView, setSetupHubView] = useState<boolean>(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | number | null>(null);
@@ -105,10 +193,14 @@ export default function AcademicSetupPage() {
 
   const [students, setStudents] = useState<StudentItem[]>([]);
   const [classes, setClasses] = useState<ClassItem[]>([]);
+  const [majors, setMajors] = useState<MajorItem[]>([]);
   const [levels, setLevels] = useState<LevelOption[]>(FALLBACK_LEVELS);
+  const [academicYears, setAcademicYears] = useState<{ id: string; label: string }[]>([]);
   const [parents, setParents] = useState<ParentItem[]>([]);
-  const [teachers, setTeachers] = useState<TeacherItem[]>([]);
   const [subjects, setSubjects] = useState<SubjectItem[]>([]);
+  const [campuses, setCampuses] = useState<CampusItem[]>([]);
+  const [guides, setGuides] = useState<GuideItem[]>([]);
+  const [showFrozenStudents, setShowFrozenStudents] = useState(false);
   const [customLevels, setCustomLevels] = useState<LevelOption[]>([]);
   const [newLevelTitle, setNewLevelTitle] = useState("");
   const [addingLevel, setAddingLevel] = useState(false);
@@ -122,7 +214,12 @@ export default function AcademicSetupPage() {
  name: "",
  email: "",
  phone: "",
- academicYear: "2026",
+ academicYear: "",
+ levelId: "",
+ majorId: "",
+ campusId: "",
+ parentId: "",
+ courseIds: [] as string[],
  className: "",
     dateOfBirth: "",
     enrollmentDate: "11/26/2026",
@@ -130,10 +227,45 @@ export default function AcademicSetupPage() {
     examCandidateNumber: "",
   });
 
+  const [campusForm, setCampusForm] = useState({
+    campusCode: "",
+    name: "",
+    address: "",
+    phone: "",
+    notes: "",
+  });
+
+  const [guideForm, setGuideForm] = useState({
+    guideCode: "",
+    fullName: "",
+    phone: "",
+    email: "",
+    specialty: "",
+    hourlyRate: "",
+    campusId: "",
+  });
+
+  const [majorForm, setMajorForm] = useState({
+    majorCode: "",
+    title: "",
+    description: "",
+    levelId: "",
+    courseIds: [] as string[],
+  });
+  const [showAllStudentOptions, setShowAllStudentOptions] = useState(false);
+
+  const [levelForm, setLevelForm] = useState({
+    levelCode: "",
+    title: "",
+    sortOrder: "99",
+    stage: "",
+  });
+
   const [cohortForm, setCohortForm] = useState({
  selectedLevelKey: FALLBACK_LEVELS[0].title,
  cohortLetter: "",
  subCohortNumber: "",
+ campusId: "",
  room: "",
   });
 
@@ -146,18 +278,20 @@ export default function AcademicSetupPage() {
   });
   const [selectedStudentId, setSelectedStudentId] = useState("");
 
-  const [teacherForm, setTeacherForm] = useState({
- teacherCode: "",
- fullName: "",
- email: "",
- phone: "",
- specialty: "",
-  });
-
   const [subjectForm, setSubjectForm] = useState({
  courseCode: "",
  title: "",
  description: "",
+ levelId: "",
+  });
+
+  const [promoteOpen, setPromoteOpen] = useState(false);
+  const [promoteIds, setPromoteIds] = useState<number[]>([]);
+  const [promoteForm, setPromoteForm] = useState({
+    targetAcademicYearId: "",
+    targetClassId: "",
+    targetCampusId: "",
+    notes: "",
   });
 
   const activeLevelObj = useMemo(() => {
@@ -175,56 +309,64 @@ export default function AcademicSetupPage() {
     return `${letter}${sub}`;
   }, [cohortForm.cohortLetter, cohortForm.subCohortNumber]);
 
-  useEffect(() => {
- try {
- const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
- if (saved === "dark") {
- setDarkMode(true);
- }
- } catch {
- // Ignore storage errors
- }
-
- const onThemeChange = (event: Event) => {
- const customEvent = event as CustomEvent<{ darkMode?: boolean }>;
- if (typeof customEvent.detail?.darkMode === "boolean") {
- setDarkMode(customEvent.detail.darkMode);
- }
- };
-
- window.addEventListener("hinthar:theme-changed", onThemeChange);
- return () => window.removeEventListener("hinthar:theme-changed", onThemeChange);
-  }, []);
-
-  function toggleTheme() {
- setDarkMode((prev) => {
- const next = !prev;
- try {
- window.localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
- window.dispatchEvent(
- new CustomEvent("hinthar:theme-changed", { detail: { darkMode: next } })
- );
- } catch {
- // Ignore storage errors
- }
- return next;
- });
+  async function handlePromoteStudents(e: React.FormEvent) {
+    e.preventDefault();
+    if (promoteIds.length === 0) {
+      setError("Select at least one student to promote.");
+      return;
+    }
+    if (!promoteForm.targetAcademicYearId) {
+      setError("Select target academic year.");
+      return;
+    }
+    setSaving(true);
+    setError("");
+    setBanner("");
+    try {
+      const res = await fetch("/api/students/promote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          studentIds: promoteIds,
+          targetAcademicYearId: promoteForm.targetAcademicYearId,
+          targetClassId: promoteForm.targetClassId || undefined,
+          targetCampusId: promoteForm.targetCampusId || undefined,
+          notes: promoteForm.notes.trim() || undefined,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setError(
+          Array.isArray(data?.message)
+            ? data.message.join(", ")
+            : data?.message || "Could not promote students.",
+        );
+      } else {
+        setPromoteOpen(false);
+        setBanner(
+          `Promoted ${data?.promotedCount ?? promoteIds.length} student(s) to ${data?.targetAcademicYear || "target year"}.`,
+        );
+        await loadAll();
+      }
+    } catch {
+      setError("Network error while promoting students.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function loadAll() {
- const [studentsRes, classesRes, parentsRes, teachersRes, subjectsRes] = await Promise.all([
+ // `/api/students` already returns the classes, majors, courses, levels, and
+ // parents needed by this page in `meta`, so one request is enough.
+ const [studentsRes, yearsRes] = await Promise.all([
  fetch("/api/students", { cache: "no-store" }),
- fetch("/api/classes", { cache: "no-store" }),
- fetch("/api/parents", { cache: "no-store" }),
- fetch("/api/teachers", { cache: "no-store" }),
- fetch("/api/courses", { cache: "no-store" }),
+ fetch("/api/academics/years", { cache: "no-store" }),
  ]);
-
  const studentsData = await studentsRes.json().catch(() => ({}));
- const classesData = await classesRes.json().catch(() => ({}));
- const parentsData = await parentsRes.json().catch(() => ({}));
- const teachersData = await teachersRes.json().catch(() => ({}));
- const subjectsData = await subjectsRes.json().catch(() => ({}));
+ const yearsData = yearsRes.ok ? await yearsRes.json().catch(() => []) : [];
+ if (Array.isArray(yearsData)) {
+ setAcademicYears(yearsData.map((y: { id: string; label: string }) => ({ id: y.id, label: y.label })));
+ }
 
  const studentList: StudentItem[] = Array.isArray(studentsData)
  ? studentsData
@@ -236,20 +378,29 @@ export default function AcademicSetupPage() {
 
  setStudents(studentList);
 
- const classList: ClassItem[] = Array.isArray(classesData)
- ? classesData
- : Array.isArray(classesData?.classes)
- ? classesData.classes
- : Array.isArray(classesData?.results)
- ? classesData.results
- : [];
+ const meta = !Array.isArray(studentsData) && studentsData && typeof studentsData === "object"
+ ? (studentsData as {
+ meta?: {
+ levels?: LevelOption[];
+ courses?: SubjectItem[];
+ classes?: ClassItem[];
+ majors?: MajorItem[];
+ parents?: ParentItem[];
+ campuses?: CampusItem[];
+ guides?: GuideItem[];
+ };
+ }).meta
+ : undefined;
+
+ const majorList: MajorItem[] = Array.isArray(meta?.majors) ? meta.majors : [];
+ setMajors(majorList);
+
+ const classList: ClassItem[] = Array.isArray(meta?.classes) ? meta.classes : [];
  setClasses(classList);
 
- const metaLevels: LevelOption[] = Array.isArray(classesData?.meta?.levels)
- ? classesData.meta.levels
- : [];
+ const metaLevels: LevelOption[] = Array.isArray(meta?.levels) ? meta.levels : [];
  if (metaLevels.length > 0) {
- setLevels((metaLevels).filter((l: LevelOption) => !/^\s*(K|L)\s*Level\s*$/i.test(l.title || "")));
+ setLevels(metaLevels);
  setCohortForm((prev) => {
  const exists = metaLevels.some((l) => (l.id || l.title) === prev.selectedLevelKey);
  return exists
@@ -258,53 +409,117 @@ export default function AcademicSetupPage() {
  });
  }
 
- setParents(
- Array.isArray(parentsData)
- ? parentsData
- : Array.isArray(parentsData?.parents)
- ? parentsData.parents
- : Array.isArray(parentsData?.results)
- ? parentsData.results
- : []
- );
- setTeachers(
- Array.isArray(teachersData)
- ? teachersData
- : Array.isArray(teachersData?.teachers)
- ? teachersData.teachers
- : Array.isArray(teachersData?.results)
- ? teachersData.results
- : []
- );
- setSubjects(
- Array.isArray(subjectsData)
- ? subjectsData
- : Array.isArray(subjectsData?.courses)
- ? subjectsData.courses
- : Array.isArray(subjectsData?.subjects)
- ? subjectsData.subjects
- : Array.isArray(subjectsData?.results)
- ? subjectsData.results
- : []
- );
+ setParents(Array.isArray(meta?.parents) ? meta.parents : []);
+ setSubjects(Array.isArray(meta?.courses) ? meta.courses : []);
+ setCampuses(Array.isArray(meta?.campuses) ? meta.campuses : []);
+ setGuides(Array.isArray(meta?.guides) ? meta.guides : []);
   }
 
   useEffect(() => {
- void loadAll();
+    const timer = setTimeout(() => {
+      void loadAll();
+    }, 0);
+    const onSync = (e: Event) => {
+      const entity = (e as CustomEvent<{ entity?: string }>).detail?.entity || "";
+      if (["students", "classes", "majors", "courses", "parents", "levels"].includes(entity)) {
+        void loadAll();
+      }
+    };
+    window.addEventListener("hinthar:sync", onSync);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("hinthar:sync", onSync);
+    };
   }, []);
 
   function selectListTab(tab: TabKey) {
     setSetupHubView(false);
- setError("");
- setBanner("");
- setActiveTab(tab);
+    setListStep("levels");
+    setSelectedYearFilter("ALL");
+    setSelectedLevelFilter("All");
+    setError("");
+    setBanner("");
+    setActiveTab(tab);
   }
 
-  function openCreateDrawerFor(tab: TabKey, e: React.MouseEvent) {
- e.stopPropagation();
+  function toggleCourseId(currentIds: string[], courseId: string): string[] {
+    return currentIds.includes(courseId)
+      ? currentIds.filter((id) => id !== courseId)
+      : [...currentIds, courseId];
+  }
+
+  function handleStudentMajorChange(nextMajorId: string) {
+    const selectedMajor = majors.find((m) => m.id === nextMajorId);
+    const defaultCourseIds = Array.isArray(selectedMajor?.courses)
+      ? selectedMajor.courses.map((c) => c.id)
+      : [];
+    setStudentForm((prev) => ({
+      ...prev,
+      majorId: nextMajorId,
+      courseIds: nextMajorId ? defaultCourseIds : [],
+    }));
+  }
+
+  function openCreateDrawerFor(tab: TabKey, e?: React.MouseEvent) {
+ e?.stopPropagation();
  setEditingId(null);
  setError("");
  setBanner("");
+ if (tab === "students") {
+   const defaultYear = selectedYearFilter !== "ALL"
+     ? (academicYears.find((y) => y.label === selectedYearFilter)?.label || selectedYearFilter)
+     : (academicYears[0]?.label || "2026");
+   const defaultLevel = selectedLevelFilter !== "All"
+     ? (levels.find((l) => matchesLevelFilter(l.title, "", selectedLevelFilter))?.id || "")
+     : "";
+   setStudentForm({
+     uniqueCode: "",
+     name: "",
+     email: "",
+     phone: "",
+     academicYear: defaultYear,
+     levelId: defaultLevel,
+     majorId: "",
+     courseIds: [],
+     className: "",
+     campusId: "",
+     parentId: "",
+     dateOfBirth: "",
+     enrollmentDate: "11/26/2026",
+     guardianContact: "",
+     examCandidateNumber: "",
+   });
+ } else if (tab === "campuses") {
+   setCampusForm({ campusCode: "", name: "", address: "", phone: "", notes: "" });
+ } else if (tab === "guides") {
+   setGuideForm({
+     guideCode: "",
+     fullName: "",
+     phone: "",
+     email: "",
+     specialty: "",
+     hourlyRate: "",
+     campusId: "",
+   });
+ } else if (tab === "levels") {
+   setLevelForm({
+     levelCode: "",
+     title: "",
+     sortOrder: String((levels.filter((l) => Boolean(l.id)).length || 0) + 1),
+     stage: "",
+   });
+ } else if (tab === "majors") {
+   setMajorForm({
+     majorCode: "",
+     title: "",
+     description: "",
+     levelId: "",
+     courseIds: [],
+   });
+ } else if (tab === "subjects") {
+   setSubjectForm({ courseCode: "", title: "", description: "", levelId: "" });
+ }
+ if (tab === "students") setShowAllStudentOptions(false);
  setActiveTab(tab);
  setDrawerOpen(true);
   }
@@ -394,6 +609,8 @@ export default function AcademicSetupPage() {
  }
  setSaving(true);
  try {
+ const matchedYear = academicYears.find((y) => y.label === studentForm.academicYear.trim());
+ const matchedCls = classes.find((c) => c.title === studentForm.className.trim());
  const res = await fetch("/api/students", {
  method: "POST",
  headers: { "Content-Type": "application/json" },
@@ -403,6 +620,13 @@ export default function AcademicSetupPage() {
  email: studentForm.email.trim() || undefined,
  phone: studentForm.phone.trim() || undefined,
  academicYear: studentForm.academicYear.trim() || undefined,
+ academicYearId: matchedYear?.id || undefined,
+ levelId: studentForm.levelId || undefined,
+ majorId: studentForm.majorId || undefined,
+ campusId: studentForm.campusId || matchedCls?.campusId || undefined,
+ parentId: studentForm.parentId || undefined,
+ courseIds: studentForm.courseIds,
+ classId: matchedCls?.id || undefined,
  className: studentForm.className.trim() || undefined,
             dateOfBirth: (studentForm.dateOfBirth ?? "").trim() || undefined,
             enrollmentDate: (studentForm.enrollmentDate ?? "").trim() || undefined,
@@ -420,7 +644,12 @@ export default function AcademicSetupPage() {
  name: "",
  email: "",
  phone: "",
- academicYear: studentForm.academicYear || "2026",
+ academicYear: studentForm.academicYear || "",
+ levelId: studentForm.levelId || "",
+ majorId: "",
+ campusId: studentForm.campusId || "",
+ parentId: "",
+ courseIds: [],
       className: "",
       dateOfBirth: "",
       enrollmentDate: "11/26/2026",
@@ -443,12 +672,12 @@ export default function AcademicSetupPage() {
  setBanner("");
  const letter = cohortForm.cohortLetter.trim().toUpperCase();
  if (!/^[A-Z]$/.test(letter)) {
- setError("Cohort must be a single letter (e.g. K, A, B).");
+ setError("Class must be a single letter (e.g. K, A, B).");
  return;
  }
  const sub = cohortForm.subCohortNumber.trim();
  if (sub && !/^\d+$/.test(sub)) {
- setError("Sub-cohort category must be a number (e.g. 1, 2).");
+ setError("Sub-class category must be a number (e.g. 1, 2).");
  return;
  }
 
@@ -465,7 +694,11 @@ export default function AcademicSetupPage() {
           classCode: compactCode,
           levelId: activeLevelObj.id || undefined,
           levelTitle: activeLevelObj.title,
-          room: null,
+          campusId: cohortForm.campusId || undefined,
+          room:
+            campuses.find((cm) => cm.id === cohortForm.campusId)?.name ||
+            cohortForm.room.trim() ||
+            null,
         }),
  });
  const data = await res.json().catch(() => ({}));
@@ -473,7 +706,7 @@ export default function AcademicSetupPage() {
  setError(
  Array.isArray(data?.message)
  ? data.message.join(", ")
- : data?.message || data?.error || "Could not create cohort."
+ : data?.message || data?.error || "Could not create class."
  );
  return;
  }
@@ -483,11 +716,11 @@ export default function AcademicSetupPage() {
  subCohortNumber: "",
  room: "",
  }));
- setBanner(`Cohort "${data?.title || identifier}" created.`);
+ setBanner(`Class "${data?.title || identifier}" created.`);
  setDrawerOpen(false);
  await loadAll();
  } catch {
- setError("Network error while creating cohort.");
+ setError("Network error while creating class.");
  } finally {
  setSaving(false);
  }
@@ -541,79 +774,261 @@ export default function AcademicSetupPage() {
  }
   }
 
-  async function handleDeleteStudent(id: number, name: string) {
- if (!confirm(`Delete student "${name}"?`)) return;
- setError("");
- setBanner("");
- const res = await fetch(`/api/students/${encodeURIComponent(String(id))}`, {
- method: "DELETE",
- });
- const data = await res.json().catch(() => ({}));
- if (!res.ok) {
- setError(data?.message || data?.error || "Could not delete student.");
- return;
- }
- setBanner(`Student "${name}" deleted.`);
- await loadAll();
+  async function handleToggleFreezeStudent(s: StudentItem) {
+    const nextFrozen = !(s.isFrozen || s.accountStatus === "FROZEN");
+    const actionLabel = nextFrozen ? "Freeze" : "Unfreeze";
+    if (
+      !confirm(
+        `${actionLabel} student "${s.name}"? ${
+          nextFrozen
+            ? "Their record will remain saved in Directory, and they will be excluded from active attendance and check-in."
+            : "They will return to active attendance and check-in rosters."
+        }`
+      )
+    ) {
+      return;
+    }
+    setError("");
+    setBanner("");
+    const res = await fetch(`/api/students/${encodeURIComponent(String(s.id))}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isFrozen: nextFrozen }),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setError(data?.message || `Could not ${actionLabel.toLowerCase()} student.`);
+      return;
+    }
+    setBanner(`Student "${s.name}" ${nextFrozen ? "frozen (archived)" : "unfrozen (active)"}.`);
+    await loadAll();
+  }
+
+  function startEditCampus(cmp: CampusItem) {
+    setError("");
+    setBanner("");
+    setEditingId(cmp.id);
+    setCampusForm({
+      campusCode: cmp.campusCode || "",
+      name: cmp.name || "",
+      address: cmp.address || "",
+      phone: cmp.phone || "",
+      notes: cmp.notes || "",
+    });
+    setActiveTab("campuses");
+    setDrawerOpen(true);
+  }
+
+  async function handleDeleteCampus(id: string, name: string) {
+    if (!confirm(`Delete campus "${name}"? Linked classes and students will keep their records.`)) return;
+    setError("");
+    setBanner("");
+    const res = await fetch(`/api/campuses/${encodeURIComponent(id)}`, { method: "DELETE" });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setError(data?.message || "Could not delete campus.");
+      return;
+    }
+    setBanner(`Campus "${name}" deleted.`);
+    await loadAll();
+  }
+
+  async function submitCampus(e: React.FormEvent, isEdit: boolean) {
+    e.preventDefault();
+    if (isEdit && editingId === null) return;
+    setError("");
+    setBanner("");
+    if (!campusForm.name.trim()) {
+      setError("Campus name is required.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const url = isEdit ? `/api/campuses/${encodeURIComponent(String(editingId))}` : "/api/campuses";
+      const res = await fetch(url, {
+        method: isEdit ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          campusCode: campusForm.campusCode.trim() || undefined,
+          name: campusForm.name.trim(),
+          address: campusForm.address.trim() || undefined,
+          phone: campusForm.phone.trim() || undefined,
+          notes: campusForm.notes.trim() || undefined,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data?.message || `Could not ${isEdit ? "update" : "create"} campus.`);
+        return;
+      }
+      setCampusForm({ campusCode: "", name: "", address: "", phone: "", notes: "" });
+      if (isEdit) setEditingId(null);
+      setDrawerOpen(false);
+      setBanner(`Campus "${data?.name || campusForm.name.trim()}" ${isEdit ? "updated" : "created"}.`);
+      await loadAll();
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function startEditGuide(g: GuideItem) {
+    setError("");
+    setBanner("");
+    setEditingId(g.id);
+    setGuideForm({
+      guideCode: g.guideCode || "",
+      fullName: g.fullName || "",
+      phone: g.phone || "",
+      email: g.email || "",
+      specialty: g.specialty || "",
+      hourlyRate: g.hourlyRate != null ? String(g.hourlyRate) : "",
+      campusId: g.campusId || g.campus?.id || "",
+    });
+    setActiveTab("guides");
+    setDrawerOpen(true);
+  }
+
+  async function handleDeleteGuide(id: string, name: string) {
+    if (!confirm(`Delete guide "${name}"?`)) return;
+    setError("");
+    setBanner("");
+    const res = await fetch(`/api/guides/${encodeURIComponent(id)}`, { method: "DELETE" });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setError(data?.message || "Could not delete guide.");
+      return;
+    }
+    setBanner(`Guide "${name}" deleted.`);
+    await loadAll();
+  }
+
+  async function submitGuide(e: React.FormEvent, isEdit: boolean) {
+    e.preventDefault();
+    if (isEdit && editingId === null) return;
+    setError("");
+    setBanner("");
+    if (!guideForm.fullName.trim()) {
+      setError("Guide full name is required.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const parsedRate = guideForm.hourlyRate.trim() ? Number(guideForm.hourlyRate.trim()) : null;
+      const url = isEdit ? `/api/guides/${encodeURIComponent(String(editingId))}` : "/api/guides";
+      const res = await fetch(url, {
+        method: isEdit ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          guideCode: guideForm.guideCode.trim() || undefined,
+          fullName: guideForm.fullName.trim(),
+          phone: guideForm.phone.trim() || undefined,
+          email: guideForm.email.trim() || undefined,
+          specialty: guideForm.specialty.trim() || undefined,
+          hourlyRate: parsedRate !== null && Number.isFinite(parsedRate) ? parsedRate : null,
+          campusId: guideForm.campusId || null,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data?.message || `Could not ${isEdit ? "update" : "create"} guide.`);
+        return;
+      }
+      setGuideForm({ guideCode: "", fullName: "", phone: "", email: "", specialty: "", hourlyRate: "", campusId: "" });
+      if (isEdit) setEditingId(null);
+      setDrawerOpen(false);
+      setBanner(`Guide "${data?.fullName || guideForm.fullName.trim()}" ${isEdit ? "updated" : "created"}.`);
+      await loadAll();
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function handleDeleteCohort(id: string, title: string) {
- if (!confirm(`Delete cohort "${title}"?`)) return;
- setError("");
- setBanner("");
- const res = await fetch(`/api/classes/${encodeURIComponent(id)}`, {
- method: "DELETE",
- });
- const data = await res.json().catch(() => ({}));
- if (!res.ok) {
- setError(data?.message || data?.error || "Could not delete cohort.");
- return;
- }
- setBanner(`Cohort "${title}" deleted.`);
- await loadAll();
-  }
-
-  async function handleDeleteTeacher(id: string, name: string) {
- if (!confirm(`Delete teacher "${name}"?`)) return;
- setError("");
- setBanner("");
- const res = await fetch(`/api/teachers/${encodeURIComponent(id)}`, {
- method: "DELETE",
- });
- const data = await res.json().catch(() => ({}));
- if (!res.ok) {
- setError(data?.message || data?.error || "Could not delete teacher.");
- return;
- }
- setBanner(`Teacher "${name}" deleted.`);
- await loadAll();
+    if (!confirm(`Delete class "${title}"?`)) return;
+    setError("");
+    setBanner("");
+    enqueueRequest({ url: `/api/classes/${encodeURIComponent(id)}`, method: "DELETE" });
+    setClasses((prev) => prev.filter((c) => c.id !== id));
+    setBanner(`Class "${title}" removed in browser (auto-saves on screen switch or refresh).`);
   }
 
   async function handleDeleteSubject(id: string, title: string) {
- if (!confirm(`Delete subject "${title}"?`)) return;
- setError("");
- setBanner("");
- const res = await fetch(`/api/courses/${encodeURIComponent(id)}`, {
- method: "DELETE",
- });
- const data = await res.json().catch(() => ({}));
- if (!res.ok) {
- setError(data?.message || data?.error || "Could not delete subject.");
- return;
- }
- setBanner(`Subject "${title}" deleted.`);
- await loadAll();
+    if (!confirm(`Delete subject "${title}"?`)) return;
+    setError("");
+    setBanner("");
+    enqueueRequest({ url: `/api/courses/${encodeURIComponent(id)}`, method: "DELETE" });
+    setSubjects((prev) => prev.filter((s) => s.id !== id));
+    setBanner(`Subject "${title}" removed in browser (auto-saves on screen switch or refresh).`);
   }
+
+  async function handleDeleteLevel(id: string, title: string) {
+    if (!confirm(`Delete level "${title}"? Classes and students linked to it will keep their records without this level.`)) return;
+    setError("");
+    setBanner("");
+    const res = await fetch(`/api/levels/${encodeURIComponent(id)}`, { method: "DELETE" });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setError(data?.message || "Could not delete level.");
+      return;
+    }
+    setBanner(`Level "${title}" deleted.`);
+    await loadAll();
+  }
+
+  function startEditLevel(lvl: LevelOption) {
+    setError("");
+    setBanner("");
+    setEditingId(lvl.id);
+    setLevelForm({
+      levelCode: lvl.levelCode || lvl.code || "",
+      title: lvl.title || "",
+      sortOrder: typeof lvl.sortOrder === "number" ? String(lvl.sortOrder) : "99",
+      stage: lvl.stage || "",
+    });
+    setActiveTab("levels");
+    setDrawerOpen(true);
+  }
+
+  async function handleDeleteMajor(id: string, title: string) {
+    if (!confirm(`Delete major "${title}"?`)) return;
+    setError("");
+    setBanner("");
+    enqueueRequest({ url: `/api/majors/${encodeURIComponent(id)}`, method: "DELETE" });
+    setMajors((prev) => prev.filter((m) => m.id !== id));
+    setBanner(`Major "${title}" removed in browser (auto-saves on screen switch or refresh).`);
+  }
+
+  function startEditMajor(m: MajorItem) {
+    setError("");
+    setBanner("");
+    setEditingId(m.id);
+    setMajorForm({
+      majorCode: m.majorCode || "",
+      title: m.title || "",
+      description: m.description || "",
+      levelId: m.levelId || m.level?.id || "",
+      courseIds: Array.isArray(m.courses) ? m.courses.map((c) => c.id) : [],
+    });
+    setActiveTab("majors");
+    setDrawerOpen(true);
+  }
+
   function startEditStudent(s: StudentItem) {
  setError("");
  setBanner("");
  setEditingId(s.id);
+ const matchedCls = classes.find((c) => c.title === (s.className || ""));
  setStudentForm({
  uniqueCode: s.uniqueCode || "",
  name: s.name || "",
  email: s.email || "",
  phone: s.phone || "",
- academicYear: s.academicYear || "2026",
+ academicYear: s.academicYear || matchedCls?.academicYear?.label || academicYears[0]?.label || "",
+ levelId: s.levelId || s.level?.id || matchedCls?.levelId || matchedCls?.level?.id || "",
+ majorId: s.majorId || s.major?.id || "",
+ campusId: s.campusId || s.campus?.id || matchedCls?.campusId || "",
+ parentId: s.parentId || s.parent?.id || "",
+ courseIds: Array.isArray(s.courses) ? s.courses.map((c) => c.id) : [],
       className: s.className || "",
       dateOfBirth: s.dateOfBirth || "",
       enrollmentDate: s.enrollmentDate || "11/26/2026",
@@ -639,6 +1054,7 @@ export default function AcademicSetupPage() {
  selectedLevelKey: ["IGCSE","Year 1","Year 2","Year 3","Year 4","Year 5","Year 6","Year 7","Year 8","Year 9"].includes(levelTitle) ? levelTitle : (c.level?.id || levelTitle),
  cohortLetter: match ? match[1].toUpperCase() : "",
  subCohortNumber: match ? match[2] : "",
+ campusId: c.campusId || c.campus?.id || "",
  room: c.room || "",
  });
  setActiveTab("classes");
@@ -661,21 +1077,6 @@ export default function AcademicSetupPage() {
  setDrawerOpen(true);
   }
 
-  function startEditTeacher(t: TeacherItem) {
- setError("");
- setBanner("");
- setEditingId(t.id);
- setTeacherForm({
- teacherCode: t.teacherCode || "",
- fullName: t.fullName || "",
- email: t.email || "",
- phone: t.phone || "",
- specialty: t.specialty || "",
- });
- setActiveTab("teachers");
- setDrawerOpen(true);
-  }
-
   function startEditSubject(sub: SubjectItem) {
  setError("");
  setBanner("");
@@ -684,6 +1085,7 @@ export default function AcademicSetupPage() {
  courseCode: sub.courseCode || "",
  title: sub.title || "",
  description: sub.description || "",
+ levelId: sub.levelId || sub.level?.id || "",
  });
  setActiveTab("subjects");
  setDrawerOpen(true);
@@ -700,6 +1102,8 @@ export default function AcademicSetupPage() {
  }
  setSaving(true);
  try {
+ const matchedYear = academicYears.find((y) => y.label === studentForm.academicYear.trim());
+ const matchedCls = classes.find((c) => c.title === studentForm.className.trim());
  const res = await fetch(`/api/students/${encodeURIComponent(String(editingId))}`, {
  method: "PATCH",
  headers: { "Content-Type": "application/json" },
@@ -709,6 +1113,13 @@ export default function AcademicSetupPage() {
  email: studentForm.email.trim() || undefined,
  phone: studentForm.phone.trim() || undefined,
  academicYear: studentForm.academicYear.trim() || undefined,
+ academicYearId: matchedYear?.id || null,
+ levelId: studentForm.levelId || undefined,
+ majorId: studentForm.majorId || null,
+ campusId: studentForm.campusId || null,
+ parentId: studentForm.parentId || null,
+ courseIds: studentForm.courseIds,
+ classId: matchedCls?.id || null,
  className: studentForm.className.trim() || undefined,
             dateOfBirth: (studentForm.dateOfBirth ?? "").trim() || undefined,
             enrollmentDate: (studentForm.enrollmentDate ?? "").trim() || undefined,
@@ -743,12 +1154,12 @@ export default function AcademicSetupPage() {
  setBanner("");
  const letter = cohortForm.cohortLetter.trim().toUpperCase();
  if (!/^[A-Z]$/.test(letter)) {
- setError("Cohort must be a single letter (e.g. K, A, B).");
+ setError("Class must be a single letter (e.g. K, A, B).");
  return;
  }
  const sub = cohortForm.subCohortNumber.trim();
  if (sub && !/^\d+$/.test(sub)) {
- setError("Sub-cohort category must be a number (e.g. 1, 2).");
+ setError("Sub-class category must be a number (e.g. 1, 2).");
  return;
  }
  const identifier = resultingIdentifier;
@@ -763,7 +1174,11 @@ export default function AcademicSetupPage() {
  classCode: compactCode,
  levelId: activeLevelObj.id || undefined,
           levelTitle: activeLevelObj.title,
- room: null,
+ campusId: cohortForm.campusId || null,
+ room:
+   campuses.find((cm) => cm.id === cohortForm.campusId)?.name ||
+   cohortForm.room.trim() ||
+   null,
  }),
  });
  const data = await res.json().catch(() => ({}));
@@ -771,7 +1186,7 @@ export default function AcademicSetupPage() {
  setError(
  Array.isArray(data?.message)
  ? data.message.join(", ")
- : data?.message || data?.error || "Could not update cohort."
+ : data?.message || data?.error || "Could not update class."
  );
  return;
  }
@@ -780,10 +1195,10 @@ export default function AcademicSetupPage() {
  if (data && data.id) {
         setClasses((prev) => prev.map((item) => (item.id === data.id ? { ...item, ...data } : item)));
       }
-      setBanner(`Cohort "${data?.title || identifier}" updated.`);
+      setBanner(`Class "${data?.title || identifier}" updated.`);
  await loadAll();
  } catch {
- setError("Network error while updating cohort.");
+ setError("Network error while updating class.");
  } finally {
  setSaving(false);
  }
@@ -831,49 +1246,6 @@ export default function AcademicSetupPage() {
  }
   }
 
-  async function handleUpdateTeacher(e: React.FormEvent) {
- e.preventDefault();
- if (editingId === null) return;
- setError("");
- setBanner("");
- if (!teacherForm.fullName.trim()) {
- setError("Teacher full name is required.");
- return;
- }
- setSaving(true);
- try {
- const res = await fetch(`/api/teachers/${encodeURIComponent(String(editingId))}`, {
- method: "PATCH",
- headers: { "Content-Type": "application/json" },
- body: JSON.stringify({
- teacherCode: teacherForm.teacherCode.trim() || undefined,
- fullName: teacherForm.fullName.trim(),
- name: teacherForm.fullName.trim(),
- email: teacherForm.email.trim() || undefined,
- phone: teacherForm.phone.trim() || undefined,
- specialty: teacherForm.specialty.trim() || undefined,
- }),
- });
- const data = await res.json().catch(() => ({}));
- if (!res.ok) {
- setError(
- Array.isArray(data?.message)
- ? data.message.join(", ")
- : data?.message || data?.error || "Could not update teacher."
- );
- return;
- }
- setEditingId(null);
- setDrawerOpen(false);
- setBanner(`Teacher "${data?.fullName || teacherForm.fullName.trim()}" updated.`);
- await loadAll();
- } catch {
- setError("Network error while updating teacher.");
- } finally {
- setSaving(false);
- }
-  }
-
   async function handleUpdateSubject(e: React.FormEvent) {
  e.preventDefault();
  if (editingId === null) return;
@@ -892,6 +1264,7 @@ export default function AcademicSetupPage() {
  courseCode: subjectForm.courseCode.trim() || undefined,
  title: subjectForm.title.trim(),
  description: subjectForm.description.trim() || undefined,
+ levelId: subjectForm.levelId || null,
  }),
  });
  const data = await res.json().catch(() => ({}));
@@ -980,23 +1353,25 @@ export default function AcademicSetupPage() {
       const baseImg =
         typeof rawImage === "string" && rawImage.trim().length > 0
           ? rawImage.trim()
-          : `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(
-              String(tokenOrCode)
-            )}`;
-
-      const finalImg =
-        forceRegenerate && !baseImg.startsWith("data:")
-          ? `${baseImg}${baseImg.includes("?") ? "&" : "?"}_t=${Date.now()}`
-          : baseImg;
+          : await QRCode.toDataURL(String(tokenOrCode), { width: 220, margin: 1 }).catch(
+              () => ""
+            );
 
       setQrModal({
         student,
         qrValue: String(tokenOrCode),
-        qrImageUrl: finalImg,
+        qrImageUrl: baseImg,
         loading: false,
       });
 
       if (forceRegenerate) {
+        setStudents((prev) =>
+          prev.map((item) =>
+            Number(item.id) === Number(student.id)
+              ? { ...item, checkInToken: String(tokenOrCode) }
+              : item
+          )
+        );
         setBanner(`QR code regenerated for ${student.name} (${student.uniqueCode}).`);
       }
     } catch {
@@ -1010,48 +1385,92 @@ export default function AcademicSetupPage() {
  await loadAll();
   }
 
-  async function handleCreateTeacher(e: React.FormEvent) {
- e.preventDefault();
- setError("");
- setBanner("");
- if (!teacherForm.fullName.trim()) {
- setError("Teacher full name is required.");
- return;
- }
- setSaving(true);
- try {
- const res = await fetch("/api/teachers", {
- method: "POST",
- headers: { "Content-Type": "application/json" },
- body: JSON.stringify({
- teacherCode: teacherForm.teacherCode.trim() || undefined,
- fullName: teacherForm.fullName.trim(),
- name: teacherForm.fullName.trim(),
- email: teacherForm.email.trim() || undefined,
- phone: teacherForm.phone.trim() || undefined,
- specialty: teacherForm.specialty.trim() || undefined,
- }),
- });
- const data = await res.json().catch(() => ({}));
- if (!res.ok) {
- setError(data?.message || data?.error || "Could not create teacher.");
- return;
- }
- setTeacherForm({
- teacherCode: "",
- fullName: "",
- email: "",
- phone: "",
- specialty: "",
- });
- setBanner(`Teacher "${data?.fullName || "Teacher"}" created.`);
- setDrawerOpen(false);
- await loadAll();
- } catch {
- setError("Network error while creating teacher.");
- } finally {
- setSaving(false);
- }
+  async function submitLevel(e: React.FormEvent, isEdit: boolean) {
+    e.preventDefault();
+    if (isEdit && editingId === null) return;
+    setError("");
+    setBanner("");
+    if (!levelForm.title.trim()) {
+      setError("Level title is required.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const parsedOrder = Number.parseInt(levelForm.sortOrder, 10);
+      const url = isEdit ? `/api/levels/${encodeURIComponent(String(editingId))}` : "/api/levels";
+      const res = await fetch(url, {
+        method: isEdit ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          levelCode: levelForm.levelCode.trim() || undefined,
+          title: levelForm.title.trim(),
+          sortOrder: Number.isFinite(parsedOrder) ? parsedOrder : undefined,
+          stage: levelForm.stage.trim() || undefined,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(
+          Array.isArray(data?.message)
+            ? data.message.join(", ")
+            : data?.message || data?.error || `Could not ${isEdit ? "update" : "create"} level.`
+        );
+        return;
+      }
+      setLevelForm({ levelCode: "", title: "", sortOrder: "99", stage: "" });
+      if (isEdit) setEditingId(null);
+      setDrawerOpen(false);
+      setBanner(`Level "${data?.title || levelForm.title.trim()}" ${isEdit ? "updated" : "created"}.`);
+      await loadAll();
+    } catch {
+      setError(`Network error while ${isEdit ? "updating" : "creating"} level.`);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function submitMajor(e: React.FormEvent, isEdit: boolean) {
+    e.preventDefault();
+    if (isEdit && editingId === null) return;
+    setError("");
+    setBanner("");
+    if (!majorForm.title.trim()) {
+      setError("Major title is required.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const url = isEdit ? `/api/majors/${encodeURIComponent(String(editingId))}` : "/api/majors";
+      const res = await fetch(url, {
+        method: isEdit ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          majorCode: majorForm.majorCode.trim() || undefined,
+          title: majorForm.title.trim(),
+          description: majorForm.description.trim() || undefined,
+          levelId: majorForm.levelId || null,
+          courseIds: majorForm.courseIds,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(
+          Array.isArray(data?.message)
+            ? data.message.join(", ")
+            : data?.message || data?.error || `Could not ${isEdit ? "update" : "create"} major.`
+        );
+        return;
+      }
+      setMajorForm({ majorCode: "", title: "", description: "", levelId: "", courseIds: [] });
+      if (isEdit) setEditingId(null);
+      setDrawerOpen(false);
+      setBanner(`Major "${data?.title || majorForm.title.trim()}" ${isEdit ? "updated" : "created"}.`);
+      await loadAll();
+    } catch {
+      setError(`Network error while ${isEdit ? "updating" : "creating"} major.`);
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function handleCreateSubject(e: React.FormEvent) {
@@ -1071,6 +1490,7 @@ export default function AcademicSetupPage() {
  courseCode: subjectForm.courseCode.trim() || undefined,
  title: subjectForm.title.trim(),
  description: subjectForm.description.trim() || undefined,
+ levelId: subjectForm.levelId || null,
  }),
  });
  const data = await res.json().catch(() => ({}));
@@ -1078,7 +1498,7 @@ export default function AcademicSetupPage() {
  setError(data?.message || data?.error || "Could not create subject.");
  return;
  }
- setSubjectForm({ courseCode: "", title: "", description: "" });
+ setSubjectForm({ courseCode: "", title: "", description: "", levelId: "" });
  setBanner(`Subject "${data?.title || "Subject"}" created.`);
  setDrawerOpen(false);
  await loadAll();
@@ -1089,145 +1509,127 @@ export default function AcademicSetupPage() {
  }
   }
 
-  const surfaceClass = darkMode
- ? "bg-zinc-950 text-zinc-100 border-zinc-800"
- : "bg-white text-zinc-900 border-zinc-200";
-  const mutedTextClass = darkMode ? "text-zinc-400" : "text-zinc-600";
-  const inputClass = darkMode
- ? "w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-zinc-400"
- : "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-zinc-900";
-  const primaryBtnClass = darkMode
- ? "rounded-md bg-white px-4 py-2 text-xs font-semibold uppercase tracking-wide text-zinc-950 hover:bg-zinc-200 disabled:opacity-50"
- : "rounded-md bg-zinc-900 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white hover:bg-zinc-800 disabled:opacity-50";
+  const surfaceClass = "bg-white text-zinc-900 border-zinc-200";
+  const mutedTextClass = "text-zinc-600";
+  const inputClass = "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-zinc-900";
+  const primaryBtnClass = "rounded-md bg-zinc-900 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white hover:bg-zinc-800 disabled:opacity-50";
 
   const tabs: { key: TabKey; label: string; count: number }[] = [
  { key: "students", label: "Student", count: students.length },
- { key: "classes", label: "Cohort", count: classes.length },
- { key: "parents", label: "Parent", count: parents.length },
- { key: "teachers", label: "Teacher", count: teachers.length },
+ { key: "campuses", label: "Campus", count: campuses.length },
+ { key: "levels", label: "Level", count: levels.filter((l) => Boolean(l.id)).length },
+ { key: "classes", label: "Class", count: classes.length },
+ { key: "majors", label: "Major", count: majors.length },
+ { key: "parents", label: "Guardian", count: parents.length },
+ { key: "guides", label: "Guide", count: guides.length },
  { key: "subjects", label: "Subject", count: subjects.length },
   ];
+
+  const availableYears = useMemo(() => {
+    const years = new Set<string>();
+    for (const s of students) {
+      const y = (s.academicYear || "").trim();
+      if (y) years.add(y);
+    }
+    return Array.from(years).sort().reverse();
+  }, [students]);
+
+  const levelFilterTabs = useMemo(() => {
+    const unique = new Set<string>(
+      levels
+        .filter((l) => Boolean(l.id) && (l.title || "").trim().length > 0)
+        .map((l) => l.title.trim())
+    );
+    for (const c of classes) {
+      const lbl = (c.level?.title || "").trim();
+      if (lbl) unique.add(lbl);
+    }
+    return ["All", ...Array.from(unique)];
+  }, [levels, classes]);
+
+  const matchesStudentYearAndLevel = (s: StudentItem, yearTab: string, levelTab: string) => {
+    if (yearTab !== "ALL" && (s.academicYear || "").trim() !== yearTab) return false;
+    const lvl = (s.level?.title || resolveStudentLevelTitle(s.className, classes)).trim();
+    return matchesLevelFilter(lvl, s.className, levelTab);
+  };
+
+  const matchesParentYearAndLevel = (p: ParentItem, yearTab: string, levelTab: string) => {
+    const linked = p.students || [];
+    if (linked.length === 0) return yearTab === "ALL" && levelTab === "All";
+    return linked.some((st) => {
+      const fullStudent = students.find((s) => s.id === st.id);
+      const yr = (fullStudent?.academicYear || "").trim();
+      const cls = st.className ?? fullStudent?.className;
+      if (yearTab !== "ALL" && yr !== yearTab) return false;
+      const lvl = resolveStudentLevelTitle(cls, classes);
+      return matchesLevelFilter(lvl, cls, levelTab);
+    });
+  };
+
+  const frozenCount = useMemo(
+    () => students.filter((s) => Boolean(s.isFrozen || s.accountStatus === "FROZEN")).length,
+    [students]
+  );
+
+  const filteredStudentsList = students.filter((s) => {
+    const isFrozen = Boolean(s.isFrozen || s.accountStatus === "FROZEN");
+    if (!showFrozenStudents && isFrozen) return false;
+    if (!matchesStudentYearAndLevel(s, selectedYearFilter, selectedLevelFilter)) return false;
+    const q = studentSearch.trim().toLowerCase();
+    if (!q) return true;
+    const hay = [
+      s.uniqueCode,
+      s.name,
+      s.className ?? "",
+      s.academicYear ?? "",
+      s.level?.title ?? resolveStudentLevelTitle(s.className, classes),
+      s.major?.title ?? "",
+      s.major?.majorCode ?? "",
+    ]
+      .join(" ")
+      .toLowerCase();
+    return hay.includes(q);
+  });
+
+  const filteredParentsList = parents.filter((p) =>
+    matchesParentYearAndLevel(p, selectedYearFilter, selectedLevelFilter)
+  );
 
   const selectedParentStudents = students.filter((st) =>
  parentForm.studentIds.includes(Number(st.id))
   );
 
   return (
- <AdminShell title="Directory - Students, Classes, Parents, Teachers and Subjects">
+ <AdminShell title="Directory">
  <div className="space-y-6">
- <div className="flex flex-wrap items-center justify-between gap-3">
- <div>
- <h1 className="text-xl font-bold">Creation and Setup Hub</h1>
- <p className={`text-xs ${mutedTextClass}`}>
- Click a box to view its list, or click its + button to open the right-side creation box.
- </p>
- </div>
- <button
- type="button"
- onClick={toggleTheme}
- className={`rounded-lg border px-3 py-1.5 text-xs font-mono ${surfaceClass}`}
- >
- {darkMode ? "Mode: Dark (Switch to Light)" : "Mode: Light (Switch to Dark)"}
- </button>
- </div>
 
          {setupHubView ? (
           <div className="space-y-4">
             {error && (
-              <div className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 max-w-5xl mx-auto">
+              <div className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 max-w-6xl mx-auto">
                 {error}
               </div>
             )}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 max-w-3xl mx-auto pt-2">
               {tabs.map((t, idx) => {
-                const descriptions: Record<string, string> = {
-                  students: "Manage student profiles, enrollment years, cohorts, and gate QR passes.",
-                  classes: "Configure academic cohorts, education levels, and assigned classrooms.",
-                  parents: "Manage parent and guardian records linked to enrolled students.",
-                  teachers: "Maintain faculty directory, specialties, and contact details.",
-                  subjects: "Organize curriculum subjects, course codes, and level offerings.",
-                };
-                const codeBadge = `SET-0${idx + 1}`;
+                const presets: CoverPresetId[] = [
+                  "sky-plaid",
+                  "slate-circles",
+                  "cobalt-pixels",
+                  "amber-hex",
+                  "ochre-triangles",
+                  "cool-facets",
+                ];
                 return (
-                  <div
+                  <CoverCard
                     key={t.key}
-                    role="button"
-                    tabIndex={0}
+                    cardKey={`admin:setup:${t.key}`}
+                    title={t.label}
+                    subtitle="Directory"
+                    footerText={`${t.count} records`}
+                    defaultPreset={presets[idx % presets.length]}
                     onClick={() => selectListTab(t.key)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        selectListTab(t.key);
-                      }
-                    }}
-                    className={`group cursor-pointer w-full h-[248px] rounded-xl border overflow-hidden flex flex-col text-left transition ${
-                      darkMode
-                        ? "border-zinc-800 bg-zinc-950 text-white hover:border-white"
-                        : "border-zinc-300 bg-white text-zinc-900 hover:border-black"
-                    }`}
-                  >
-                    {/* Top Visual Block (matches Admin Hub upper frame) */}
-                    <div
-                      className={`h-[144px] w-full border-b px-5 py-4 flex flex-col justify-between ${
-                        darkMode
-                          ? "border-zinc-800 bg-zinc-900/70"
-                          : "border-zinc-200 bg-zinc-100/80"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span
-                          className={`text-[11px] font-mono uppercase tracking-wider ${
-                            darkMode ? "text-zinc-400" : "text-zinc-500"
-                          }`}
-                        >
-                          {t.count} RECORDS
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <span
-                            className={`text-[11px] font-mono px-2 py-0.5 rounded border ${
-                              darkMode
-                                ? "border-zinc-700 text-zinc-300"
-                                : "border-zinc-300 bg-white text-zinc-600"
-                            }`}
-                          >
-                            {codeBadge}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={(e) => openCreateDrawerFor(t.key, e)}
-                            aria-label={`Create ${t.label}`}
-                            title={`Create ${t.label}`}
-                            className={`h-7 w-7 rounded-md border text-sm font-bold flex items-center justify-center transition ${
-                              darkMode
-                                ? "border-zinc-700 bg-zinc-950 text-white hover:bg-zinc-800"
-                                : "border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-200"
-                            }`}
-                          >
-                            +
-                          </button>
-                        </div>
-                      </div>
-                      <div className="flex items-end justify-between">
-                        <span className="text-xl font-bold tracking-tight leading-snug truncate pr-3">
-                          {t.label}
-                        </span>
-                        <span className="text-sm font-semibold transition-transform group-hover:translate-x-1">
-                          &rarr;
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Bottom Description Block */}
-                    <div className="flex-1 px-5 py-4 flex flex-col justify-start">
-                      <p
-                        className={`text-xs leading-relaxed line-clamp-2 ${
-                          darkMode ? "text-zinc-300" : "text-zinc-600"
-                        }`}
-                      >
-                        {descriptions[t.key] || `View and manage ${t.label.toLowerCase()} records.`}
-                      </p>
-                    </div>
-                  </div>
+                  />
                 );
               })}
             </div>
@@ -1235,17 +1637,28 @@ export default function AcademicSetupPage() {
         ) : (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
-              <button
-                type="button"
-                onClick={() => setSetupHubView(true)}
-                className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${
-                  darkMode
-                    ? "border-zinc-700 bg-zinc-900 text-white hover:border-white"
-                    : "border-zinc-300 bg-white text-zinc-900 hover:border-black"
-                }`}
-              >
-                &larr; All Setup Modules
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if ((activeTab === "students" || activeTab === "parents") && listStep === "table") {
+                      setListStep("levels");
+                    } else {
+                      setSetupHubView(true);
+                    }
+                  }}
+                  aria-label="Back"
+                  title="Back"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-white text-sm font-semibold text-zinc-900 hover:border-black hover:bg-zinc-100 transition"
+                >
+                  &larr;
+                </button>
+                {(activeTab === "students" || activeTab === "parents") && listStep === "table" && (
+                  <span className="font-mono text-xs text-zinc-600">
+                    {selectedYearFilter === "ALL" ? "All Years" : selectedYearFilter} &middot; {selectedLevelFilter}
+                  </span>
+                )}
+              </div>
               {tabs
                 .filter((t) => t.key === activeTab)
                 .map((t) => (
@@ -1253,11 +1666,32 @@ export default function AcademicSetupPage() {
                     key={t.key}
                     type="button"
                     onClick={(e) => openCreateDrawerFor(t.key, e)}
-                    className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 transition"
+                    className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition"
                   >
                     + Add {t.label}
                   </button>
                 ))}
+              {activeTab === "students" && listStep === "table" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const activeFiltered = filteredStudentsList
+                      .filter((s) => !s.isFrozen)
+                      .map((s) => s.id);
+                    setPromoteIds(activeFiltered);
+                    setPromoteForm({
+                      targetAcademicYearId: academicYears[0]?.id || "",
+                      targetClassId: "",
+                      targetCampusId: "",
+                      notes: "",
+                    });
+                    setPromoteOpen(true);
+                  }}
+                  className="rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 transition"
+                >
+                  Promote Students
+                </button>
+              )}
             </div>
  {error && (
  <div className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -1270,8 +1704,117 @@ export default function AcademicSetupPage() {
  </div>
  )}
 
- {activeTab === "students" && (
- <div className={`rounded-xl border overflow-x-auto ${surfaceClass}`}>
+ {(activeTab === "students" || activeTab === "parents") && listStep === "levels" && (
+  <div className="space-y-4">
+    {availableYears.length > 0 && (
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setSelectedYearFilter("ALL")}
+          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+            selectedYearFilter === "ALL"
+              ? "bg-zinc-900 text-white"
+              : "border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
+          }`}
+        >
+          All Years
+        </button>
+        {availableYears.map((yr) => (
+          <button
+            key={yr}
+            type="button"
+            onClick={() => setSelectedYearFilter(yr)}
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              selectedYearFilter === yr
+                ? "bg-zinc-900 text-white"
+                : "border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
+            }`}
+          >
+            {yr}
+          </button>
+        ))}
+      </div>
+    )}
+
+    <div className="w-full overflow-hidden rounded-xl border border-zinc-200 bg-white">
+      <div className="flex items-center justify-between border-b border-zinc-200 bg-zinc-50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+        <span>Education Levels / Year Filter</span>
+        <span>{activeTab === "students" ? "Students" : "Guardians"}</span>
+      </div>
+
+      <div className="divide-y divide-zinc-200">
+        {levelFilterTabs.map((tab) => {
+          const active = selectedLevelFilter === tab;
+          const count =
+            activeTab === "students"
+              ? students.filter((s) => matchesStudentYearAndLevel(s, selectedYearFilter, tab)).length
+              : parents.filter((p) => matchesParentYearAndLevel(p, selectedYearFilter, tab)).length;
+          return (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => {
+                setSelectedLevelFilter(tab);
+                setListStep("table");
+              }}
+              className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-xs font-semibold transition ${
+                active
+                  ? "bg-zinc-900 text-white"
+                  : "bg-white text-zinc-800 hover:bg-zinc-50"
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    active ? "bg-white" : "bg-zinc-300"
+                  }`}
+                />
+                <span>{tab}</span>
+              </span>
+              <span
+                className={`rounded px-2 py-0.5 font-mono text-[11px] ${
+                  active
+                    ? "bg-zinc-800 text-white"
+                    : "bg-zinc-100 text-zinc-700"
+                }`}
+              >
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+ )}
+
+ {activeTab === "students" && listStep === "table" && (
+ <div className="space-y-3">
+ <div className="flex flex-wrap items-center justify-between gap-2">
+   <div className="flex flex-wrap items-center gap-2">
+     <input
+       type="text"
+       value={studentSearch}
+       onChange={(e) => setStudentSearch(e.target.value)}
+       placeholder="Search by name, major, series, or class..."
+       aria-label="Search students"
+       className="h-9 w-full sm:w-80 rounded-xl border border-black/[0.1] bg-white px-3 text-sm text-[#1D1D1F] outline-none"
+     />
+     <button
+       type="button"
+       onClick={() => setShowFrozenStudents((prev) => !prev)}
+       className={`h-9 rounded-xl border px-3 text-xs font-semibold transition ${
+         showFrozenStudents
+           ? "border-zinc-900 bg-zinc-900 text-white"
+           : "border-black/[0.1] bg-white text-zinc-700 hover:bg-zinc-100"
+       }`}
+     >
+       {showFrozenStudents ? `Showing Frozen (${frozenCount})` : `Frozen (${frozenCount})`}
+     </button>
+   </div>
+   <span className="text-xs text-[#86868B]">{filteredStudentsList.length} student(s)</span>
+ </div>
+ <div className={`rounded-2xl border overflow-x-auto ${surfaceClass}`}>
  <table className="w-full text-left text-[13px] font-sans tabular-nums">
  <thead className={`border-b text-[11px] font-medium tracking-[0.06em] uppercase ${mutedTextClass}`}>
  <tr>
@@ -1279,57 +1822,94 @@ export default function AcademicSetupPage() {
  <th className="px-4 py-3.5">Name</th>
  <th className="px-4 py-3.5">Email</th>
  <th className="px-4 py-3.5">Year</th>
- <th className="px-4 py-3.5">Cohort</th>
+ <th className="px-4 py-3.5">Level</th>
+ <th className="px-4 py-3.5">Class</th>
+ <th className="px-4 py-3.5">Major</th>
+ <th className="px-4 py-3.5">Subjects</th>
  <th className="px-4 py-3.5 text-right text-xs font-medium">Action</th>
  </tr>
  </thead>
  <tbody>
- {students.length === 0 ? (
+ {filteredStudentsList.length === 0 ? (
  <tr>
- <td colSpan={6} className={`px-4 py-6 text-center font-mono ${mutedTextClass}`}>
+ <td colSpan={9} className={`px-4 py-6 text-center font-mono ${mutedTextClass}`}>
  No student records found.
  </td>
  </tr>
  ) : (
- students.map((s) => (
- <tr key={s.id} className="border-b last:border-b-0 border-zinc-200/60 dark:border-zinc-800/80 hover:bg-zinc-50/80 dark:hover:bg-zinc-900/50 transition-colors">
+ filteredStudentsList.map((s) => (
+ <tr key={s.id} className="border-b last:border-b-0 border-zinc-200/60 hover:bg-zinc-50/80 transition-colors">
  <td className="px-4 py-3.5 font-mono text-xs font-medium tracking-normal">{s.uniqueCode}</td>
                 <td className="px-4 py-3.5 font-medium">
-                  <div>{s.name}</div>
-                  {(s.dateOfBirth || s.enrollmentDate || s.guardianContact || s.examCandidateNumber) && (
+                  <div className="flex items-center gap-2">
+                    <span>{s.name}</span>
+                    {(s.isFrozen || s.accountStatus === "FROZEN") && (
+                      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-amber-800">
+                        FROZEN
+                      </span>
+                    )}
+                  </div>
+                  {(s.dateOfBirth || s.enrollmentDate || s.guardianContact || s.parent?.name || s.examCandidateNumber) && (
                     <div className={`mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] font-mono ${mutedTextClass}`}>
                       {s.dateOfBirth && <span>DOB: {s.dateOfBirth}</span>}
                       {s.enrollmentDate && <span>Enrolled: {s.enrollmentDate}</span>}
-                      {s.guardianContact && <span>Guardian: {s.guardianContact}</span>}
+                      {(s.parent?.name || s.guardianContact) && (
+                        <span>
+                          Guardian: {s.parent?.name || s.guardianContact}
+                          {s.parent?.phone ? ` (${s.parent.phone})` : ""}
+                        </span>
+                      )}
                       {s.examCandidateNumber && <span>UCI: {s.examCandidateNumber}</span>}
                     </div>
                   )}
                 </td>
  <td className="px-4 py-3.5">{s.email || "-"}</td>
  <td className="px-4 py-3.5">{s.academicYear || "-"}</td>
+                <td className="px-4 py-3.5">{s.level?.title || resolveStudentLevelTitle(s.className, classes) || "-"}</td>
                 <td className="px-4 py-3.5">{s.className && classes.some((c) => c.title === s.className || c.classCode === s.className) ? s.className : "-"}</td>
+                <td className="px-4 py-3.5">{s.major?.title || "-"}</td>
+                <td className="px-4 py-3.5">
+                  {Array.isArray(s.courses) && s.courses.length > 0 ? (
+                    <div className="flex flex-wrap gap-1">
+                      {s.courses.map((c) => (
+                        <span
+                          key={c.id}
+                          className="inline-flex items-center rounded border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-800"
+                        >
+                          {c.title}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    "-"
+                  )}
+                </td>
  <td className="px-4 py-3.5 text-right text-xs font-medium">
  <div className="inline-flex items-center gap-3">
  <button
  type="button"
  onClick={() => void handleViewOrGenerateQr(s, false)}
- className="inline-flex items-center gap-1 rounded border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 text-[11px] font-mono font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800"
+ className="inline-flex items-center gap-1 rounded border border-zinc-300 px-2.5 py-1 text-[11px] font-mono font-medium hover:bg-zinc-100"
  >
  QR
  </button>
  <button
  type="button"
  onClick={() => startEditStudent(s)}
- className="inline-flex items-center rounded border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 text-[11px] font-mono font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800"
+ className="inline-flex items-center rounded border border-zinc-300 px-2.5 py-1 text-[11px] font-mono font-medium hover:bg-zinc-100"
  >
  Edit
  </button>
  <button
  type="button"
- onClick={() => void handleDeleteStudent(s.id, s.name)}
- className="inline-flex items-center rounded border border-red-200 dark:border-red-900/60 px-2.5 py-1 text-[11px] font-mono font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
+ onClick={() => void handleToggleFreezeStudent(s)}
+ className={`inline-flex items-center rounded border px-2.5 py-1 text-[11px] font-mono font-medium ${
+   s.isFrozen || s.accountStatus === "FROZEN"
+     ? "border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+     : "border-amber-200 text-amber-700 hover:bg-amber-50"
+ }`}
  >
- Delete
+ {s.isFrozen || s.accountStatus === "FROZEN" ? "Unfreeze" : "Freeze"}
  </button>
  </div>
  </td>
@@ -1338,6 +1918,7 @@ export default function AcademicSetupPage() {
  )}
  </tbody>
  </table>
+ </div>
  </div>
  )}
 
@@ -1349,7 +1930,7 @@ export default function AcademicSetupPage() {
  <th className="px-4 py-3.5">Code</th>
  <th className="px-4 py-3.5">Title</th>
  <th className="px-4 py-3.5">Level</th>
- <th className="px-4 py-3.5">Room</th>
+ <th className="px-4 py-3.5">Campus</th>
  <th className="px-4 py-3.5">Status</th>
  <th className="px-4 py-3.5 text-right text-xs font-medium">Action</th>
  </tr>
@@ -1358,12 +1939,12 @@ export default function AcademicSetupPage() {
  {classes.length === 0 ? (
  <tr>
  <td colSpan={6} className={`px-4 py-6 text-center font-mono ${mutedTextClass}`}>
- No cohort/class records found.
+ No class records found.
  </td>
  </tr>
  ) : (
  classes.map((c) => (
- <tr key={c.id} className="border-b last:border-b-0 border-zinc-200/60 dark:border-zinc-800/80 hover:bg-zinc-50/80 dark:hover:bg-zinc-900/50 transition-colors">
+ <tr key={c.id} className="border-b last:border-b-0 border-zinc-200/60 hover:bg-zinc-50/80 transition-colors">
  <td className="px-4 py-3.5 font-mono text-xs font-medium tracking-normal">{c.classCode || "-"}</td>
  <td className="px-4 py-3.5 font-medium">{c.title}</td>
  <td className="px-4 py-3.5">{c.level?.title || "-"}</td>
@@ -1374,14 +1955,14 @@ export default function AcademicSetupPage() {
  <button
  type="button"
  onClick={() => startEditCohort(c)}
- className="inline-flex items-center rounded border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 text-[11px] font-mono font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800"
+ className="inline-flex items-center rounded border border-zinc-300 px-2.5 py-1 text-[11px] font-mono font-medium hover:bg-zinc-100"
  >
  Edit
  </button>
  <button
  type="button"
  onClick={() => void handleDeleteCohort(c.id, c.title)}
- className="inline-flex items-center rounded border border-red-200 dark:border-red-900/60 px-2.5 py-1 text-[11px] font-mono font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
+ className="inline-flex items-center rounded border border-red-200 px-2.5 py-1 text-[11px] font-mono font-medium text-red-600 hover:bg-red-50"
  >
  Delete
  </button>
@@ -1395,7 +1976,139 @@ export default function AcademicSetupPage() {
  </div>
  )}
 
- {activeTab === "parents" && (
+ {activeTab === "levels" && (
+ <div className={`rounded-xl border overflow-x-auto ${surfaceClass}`}>
+ <table className="w-full text-left text-[13px] font-sans tabular-nums">
+ <thead className={`border-b text-[11px] font-medium tracking-[0.06em] uppercase ${mutedTextClass}`}>
+ <tr>
+ <th className="px-4 py-3.5">Code</th>
+ <th className="px-4 py-3.5">Level</th>
+ <th className="px-4 py-3.5">Stage</th>
+ <th className="px-4 py-3.5">Order</th>
+ <th className="px-4 py-3.5">Classes</th>
+ <th className="px-4 py-3.5">Students</th>
+ <th className="px-4 py-3.5 text-right text-xs font-medium">Action</th>
+ </tr>
+ </thead>
+ <tbody>
+ {levels.filter((l) => Boolean(l.id)).length === 0 ? (
+ <tr>
+ <td colSpan={7} className={`px-4 py-6 text-center font-mono ${mutedTextClass}`}>
+ No level records found.
+ </td>
+ </tr>
+ ) : (
+ levels
+ .filter((l) => Boolean(l.id))
+ .map((lvl) => (
+ <tr key={lvl.id} className="border-b last:border-b-0 border-zinc-200/60 hover:bg-zinc-50/80 transition-colors">
+ <td className="px-4 py-3.5 font-mono text-xs font-medium tracking-normal">{lvl.levelCode || lvl.code || "-"}</td>
+ <td className="px-4 py-3.5 font-medium">{lvl.title}</td>
+ <td className="px-4 py-3.5">{lvl.stage || "-"}</td>
+ <td className="px-4 py-3.5 font-mono text-xs">{typeof lvl.sortOrder === "number" ? lvl.sortOrder : "-"}</td>
+ <td className="px-4 py-3.5 font-mono text-xs">{lvl._count?.classes ?? 0}</td>
+ <td className="px-4 py-3.5 font-mono text-xs">{lvl._count?.students ?? 0}</td>
+ <td className="px-4 py-3.5 text-right text-xs font-medium">
+ <div className="inline-flex items-center gap-3">
+ <button
+ type="button"
+ onClick={() => startEditLevel(lvl)}
+ className="inline-flex items-center rounded border border-zinc-300 px-2.5 py-1 text-[11px] font-mono font-medium hover:bg-zinc-100"
+ >
+ Edit
+ </button>
+ <button
+ type="button"
+ onClick={() => void handleDeleteLevel(lvl.id, lvl.title)}
+ className="inline-flex items-center rounded border border-red-200 px-2.5 py-1 text-[11px] font-mono font-medium text-red-600 hover:bg-red-50"
+ >
+ Delete
+ </button>
+ </div>
+ </td>
+ </tr>
+ ))
+ )}
+ </tbody>
+ </table>
+ </div>
+ )}
+
+ {activeTab === "majors" && (
+ <div className={`rounded-xl border overflow-x-auto ${surfaceClass}`}>
+ <table className="w-full text-left text-[13px] font-sans tabular-nums">
+ <thead className={`border-b text-[11px] font-medium tracking-[0.06em] uppercase ${mutedTextClass}`}>
+ <tr>
+ <th className="px-4 py-3.5">Code</th>
+ <th className="px-4 py-3.5">Major</th>
+ <th className="px-4 py-3.5">Level</th>
+ <th className="px-4 py-3.5">Included Subjects</th>
+ <th className="px-4 py-3.5">Students</th>
+ <th className="px-4 py-3.5 text-right text-xs font-medium">Action</th>
+ </tr>
+ </thead>
+ <tbody>
+ {majors.length === 0 ? (
+ <tr>
+ <td colSpan={6} className={`px-4 py-6 text-center font-mono ${mutedTextClass}`}>
+ No major records found.
+ </td>
+ </tr>
+ ) : (
+ majors.map((m) => (
+ <tr key={m.id} className="border-b last:border-b-0 border-zinc-200/60 hover:bg-zinc-50/80 transition-colors">
+ <td className="px-4 py-3.5 font-mono text-xs font-medium tracking-normal">{m.majorCode || "-"}</td>
+ <td className="px-4 py-3.5 font-medium">
+   <div>{m.title}</div>
+   {m.description && (
+     <div className={`text-[11px] font-normal ${mutedTextClass}`}>{m.description}</div>
+   )}
+ </td>
+ <td className="px-4 py-3.5">{m.level?.title || "-"}</td>
+ <td className="px-4 py-3.5">
+   {Array.isArray(m.courses) && m.courses.length > 0 ? (
+     <div className="flex flex-wrap gap-1">
+       {m.courses.map((c) => (
+         <span
+           key={c.id}
+           className="inline-flex items-center rounded border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-800"
+         >
+           {c.title}
+         </span>
+       ))}
+     </div>
+   ) : (
+     "-"
+   )}
+ </td>
+ <td className="px-4 py-3.5 font-mono text-xs">{m._count?.students ?? 0}</td>
+ <td className="px-4 py-3.5 text-right text-xs font-medium">
+ <div className="inline-flex items-center gap-3">
+ <button
+ type="button"
+ onClick={() => startEditMajor(m)}
+ className="inline-flex items-center rounded border border-zinc-300 px-2.5 py-1 text-[11px] font-mono font-medium hover:bg-zinc-100"
+ >
+ Edit
+ </button>
+ <button
+ type="button"
+ onClick={() => void handleDeleteMajor(m.id, m.title)}
+ className="inline-flex items-center rounded border border-red-200 px-2.5 py-1 text-[11px] font-mono font-medium text-red-600 hover:bg-red-50"
+ >
+ Delete
+ </button>
+ </div>
+ </td>
+ </tr>
+ ))
+ )}
+ </tbody>
+ </table>
+ </div>
+ )}
+
+ {activeTab === "parents" && listStep === "table" && (
  <div className={`rounded-xl border overflow-x-auto ${surfaceClass}`}>
  <table className="w-full text-left text-[13px] font-sans tabular-nums">
  <thead className={`border-b text-[11px] font-medium tracking-[0.06em] uppercase ${mutedTextClass}`}>
@@ -1409,15 +2122,15 @@ export default function AcademicSetupPage() {
  </tr>
  </thead>
  <tbody>
- {parents.length === 0 ? (
+ {filteredParentsList.length === 0 ? (
  <tr>
  <td colSpan={6} className={`px-4 py-6 text-center font-mono ${mutedTextClass}`}>
- No parent records found.
+ No guardian records found.
  </td>
  </tr>
  ) : (
- parents.map((p) => (
- <tr key={p.id} className="border-b last:border-b-0 border-zinc-200/60 dark:border-zinc-800/80 hover:bg-zinc-50/80 dark:hover:bg-zinc-900/50 transition-colors">
+ filteredParentsList.map((p) => (
+ <tr key={p.id} className="border-b last:border-b-0 border-zinc-200/60 hover:bg-zinc-50/80 transition-colors">
  <td className="px-4 py-3.5 font-mono text-xs font-medium tracking-normal">{p.parentCode || "-"}</td>
  <td className="px-4 py-3.5 font-medium">{p.name}</td>
  <td className="px-4 py-3.5 font-mono text-xs font-medium tracking-normal">{p.phone || "-"}</td>
@@ -1432,68 +2145,14 @@ export default function AcademicSetupPage() {
  <button
  type="button"
  onClick={() => startEditParent(p)}
- className="inline-flex items-center rounded border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 text-[11px] font-mono font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800"
+ className="inline-flex items-center rounded border border-zinc-300 px-2.5 py-1 text-[11px] font-mono font-medium hover:bg-zinc-100"
  >
  Edit
  </button>
  <button
  type="button"
  onClick={() => void handleDeleteParent(p.id)}
- className="inline-flex items-center rounded border border-red-200 dark:border-red-900/60 px-2.5 py-1 text-[11px] font-mono font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
- >
- Delete
- </button>
- </div>
- </td>
- </tr>
- ))
- )}
- </tbody>
- </table>
- </div>
- )}
-
- {activeTab === "teachers" && (
- <div className={`rounded-xl border overflow-x-auto ${surfaceClass}`}>
- <table className="w-full text-left text-[13px] font-sans tabular-nums">
- <thead className={`border-b text-[11px] font-medium tracking-[0.06em] uppercase ${mutedTextClass}`}>
- <tr>
- <th className="px-4 py-3.5">Code</th>
- <th className="px-4 py-3.5">Name</th>
- <th className="px-4 py-3.5">Specialty</th>
- <th className="px-4 py-3.5">Phone</th>
- <th className="px-4 py-3.5">Email</th>
- <th className="px-4 py-3.5 text-right text-xs font-medium">Action</th>
- </tr>
- </thead>
- <tbody>
- {teachers.length === 0 ? (
- <tr>
- <td colSpan={6} className={`px-4 py-6 text-center font-mono ${mutedTextClass}`}>
- No teacher records found.
- </td>
- </tr>
- ) : (
- teachers.map((t) => (
- <tr key={t.id} className="border-b last:border-b-0 border-zinc-200/60 dark:border-zinc-800/80 hover:bg-zinc-50/80 dark:hover:bg-zinc-900/50 transition-colors">
- <td className="px-4 py-3.5 font-mono text-xs font-medium tracking-normal">{t.teacherCode || "-"}</td>
- <td className="px-4 py-3.5 font-medium">{t.fullName}</td>
- <td className="px-4 py-3.5">{t.specialty || "-"}</td>
- <td className="px-4 py-3.5 font-mono text-xs font-medium tracking-normal">{t.phone || "-"}</td>
- <td className="px-4 py-3.5">{t.email || "-"}</td>
- <td className="px-4 py-3.5 text-right text-xs font-medium">
- <div className="inline-flex items-center gap-3">
- <button
- type="button"
- onClick={() => startEditTeacher(t)}
- className="inline-flex items-center rounded border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 text-[11px] font-mono font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800"
- >
- Edit
- </button>
- <button
- type="button"
- onClick={() => void handleDeleteTeacher(t.id, t.fullName)}
- className="inline-flex items-center rounded border border-red-200 dark:border-red-900/60 px-2.5 py-1 text-[11px] font-mono font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
+ className="inline-flex items-center rounded border border-red-200 px-2.5 py-1 text-[11px] font-mono font-medium text-red-600 hover:bg-red-50"
  >
  Delete
  </button>
@@ -1514,6 +2173,7 @@ export default function AcademicSetupPage() {
  <tr>
  <th className="px-4 py-3.5">Code</th>
  <th className="px-4 py-3.5">Title</th>
+ <th className="px-4 py-3.5">Level</th>
  <th className="px-4 py-3.5">Description</th>
  <th className="px-4 py-3.5">Status</th>
  <th className="px-4 py-3.5 text-right text-xs font-medium">Action</th>
@@ -1522,15 +2182,16 @@ export default function AcademicSetupPage() {
  <tbody>
  {subjects.length === 0 ? (
  <tr>
- <td colSpan={5} className={`px-4 py-6 text-center font-mono ${mutedTextClass}`}>
+ <td colSpan={6} className={`px-4 py-6 text-center font-mono ${mutedTextClass}`}>
  No subject records found.
  </td>
  </tr>
  ) : (
  subjects.map((sub) => (
- <tr key={sub.id} className="border-b last:border-b-0 border-zinc-200/60 dark:border-zinc-800/80 hover:bg-zinc-50/80 dark:hover:bg-zinc-900/50 transition-colors">
+ <tr key={sub.id} className="border-b last:border-b-0 border-zinc-200/60 hover:bg-zinc-50/80 transition-colors">
  <td className="px-4 py-3.5 font-mono text-xs font-medium tracking-normal">{sub.courseCode || "-"}</td>
  <td className="px-4 py-3.5 font-medium">{sub.title}</td>
+ <td className="px-4 py-3.5">{sub.level?.title || "-"}</td>
  <td className="px-4 py-3.5">{sub.description || "-"}</td>
  <td className="px-4 py-3.5 font-mono text-xs font-medium tracking-normal">{sub.status || "ACTIVE"}</td>
  <td className="px-4 py-3.5 text-right text-xs font-medium">
@@ -1538,14 +2199,14 @@ export default function AcademicSetupPage() {
  <button
  type="button"
  onClick={() => startEditSubject(sub)}
- className="inline-flex items-center rounded border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 text-[11px] font-mono font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800"
+ className="inline-flex items-center rounded border border-zinc-300 px-2.5 py-1 text-[11px] font-mono font-medium hover:bg-zinc-100"
  >
  Edit
  </button>
  <button
  type="button"
  onClick={() => void handleDeleteSubject(sub.id, sub.title)}
- className="inline-flex items-center rounded border border-red-200 dark:border-red-900/60 px-2.5 py-1 text-[11px] font-mono font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
+ className="inline-flex items-center rounded border border-red-200 px-2.5 py-1 text-[11px] font-mono font-medium text-red-600 hover:bg-red-50"
  >
  Delete
  </button>
@@ -1558,20 +2219,136 @@ export default function AcademicSetupPage() {
  </table>
           </div>
             )}
+
+ {activeTab === "campuses" && (
+ <div className={`rounded-xl border overflow-x-auto ${surfaceClass}`}>
+ <table className="w-full text-left text-[13px] font-sans tabular-nums">
+ <thead className={`border-b text-[11px] font-medium tracking-[0.06em] uppercase ${mutedTextClass}`}>
+ <tr>
+ <th className="px-4 py-3.5">Code</th>
+ <th className="px-4 py-3.5">Campus Name</th>
+ <th className="px-4 py-3.5">Address / Phone</th>
+ <th className="px-4 py-3.5">Classes</th>
+ <th className="px-4 py-3.5">Students</th>
+ <th className="px-4 py-3.5">Guides</th>
+ <th className="px-4 py-3.5 text-right text-xs font-medium">Action</th>
+ </tr>
+ </thead>
+ <tbody>
+ {campuses.length === 0 ? (
+ <tr>
+ <td colSpan={7} className={`px-4 py-6 text-center font-mono ${mutedTextClass}`}>
+ No campus records found.
+ </td>
+ </tr>
+ ) : (
+ campuses.map((cmp) => (
+ <tr key={cmp.id} className="border-b last:border-b-0 border-zinc-200/60 hover:bg-zinc-50/80 transition-colors">
+ <td className="px-4 py-3.5 font-mono text-xs font-medium">{cmp.campusCode}</td>
+ <td className="px-4 py-3.5 font-medium">{cmp.name}</td>
+ <td className="px-4 py-3.5 text-xs text-zinc-600">
+   <div>{cmp.address || "-"}</div>
+   {cmp.phone && <div className="font-mono">{cmp.phone}</div>}
+ </td>
+ <td className="px-4 py-3.5 font-mono text-xs">{cmp._count?.classes ?? 0}</td>
+ <td className="px-4 py-3.5 font-mono text-xs">{cmp._count?.students ?? 0}</td>
+ <td className="px-4 py-3.5 font-mono text-xs">{cmp._count?.guides ?? 0}</td>
+ <td className="px-4 py-3.5 text-right text-xs font-medium">
+ <div className="inline-flex items-center gap-3">
+ <button
+ type="button"
+ onClick={() => startEditCampus(cmp)}
+ className="inline-flex items-center rounded border border-zinc-300 px-2.5 py-1 text-[11px] font-mono font-medium hover:bg-zinc-100"
+ >
+ Edit
+ </button>
+ <button
+ type="button"
+ onClick={() => void handleDeleteCampus(cmp.id, cmp.name)}
+ className="inline-flex items-center rounded border border-red-200 px-2.5 py-1 text-[11px] font-mono font-medium text-red-600 hover:bg-red-50"
+ >
+ Delete
+ </button>
+ </div>
+ </td>
+ </tr>
+ ))
+ )}
+ </tbody>
+ </table>
+ </div>
+ )}
+
+ {activeTab === "guides" && (
+ <div className={`rounded-xl border overflow-x-auto ${surfaceClass}`}>
+ <table className="w-full text-left text-[13px] font-sans tabular-nums">
+ <thead className={`border-b text-[11px] font-medium tracking-[0.06em] uppercase ${mutedTextClass}`}>
+ <tr>
+ <th className="px-4 py-3.5">Code</th>
+ <th className="px-4 py-3.5">Guide Name</th>
+ <th className="px-4 py-3.5">Campus</th>
+ <th className="px-4 py-3.5">Specialty</th>
+ <th className="px-4 py-3.5">Phone / Email</th>
+ <th className="px-4 py-3.5">Sessions</th>
+ <th className="px-4 py-3.5 text-right text-xs font-medium">Action</th>
+ </tr>
+ </thead>
+ <tbody>
+ {guides.length === 0 ? (
+ <tr>
+ <td colSpan={7} className={`px-4 py-6 text-center font-mono ${mutedTextClass}`}>
+ No guide records found.
+ </td>
+ </tr>
+ ) : (
+ guides.map((g) => (
+ <tr key={g.id} className="border-b last:border-b-0 border-zinc-200/60 hover:bg-zinc-50/80 transition-colors">
+ <td className="px-4 py-3.5 font-mono text-xs font-medium">{g.guideCode}</td>
+ <td className="px-4 py-3.5 font-medium">{g.fullName}</td>
+ <td className="px-4 py-3.5">{g.campus?.name || "-"}</td>
+ <td className="px-4 py-3.5">{g.specialty || "-"}</td>
+ <td className="px-4 py-3.5 text-xs text-zinc-600">
+   <div>{g.phone || "-"}</div>
+   {g.email && <div>{g.email}</div>}
+ </td>
+ <td className="px-4 py-3.5 font-mono text-xs">{g._count?.attendances ?? 0}</td>
+ <td className="px-4 py-3.5 text-right text-xs font-medium">
+ <div className="inline-flex items-center gap-3">
+ <button
+ type="button"
+ onClick={() => startEditGuide(g)}
+ className="inline-flex items-center rounded border border-zinc-300 px-2.5 py-1 text-[11px] font-mono font-medium hover:bg-zinc-100"
+ >
+ Edit
+ </button>
+ <button
+ type="button"
+ onClick={() => void handleDeleteGuide(g.id, g.fullName)}
+ className="inline-flex items-center rounded border border-red-200 px-2.5 py-1 text-[11px] font-mono font-medium text-red-600 hover:bg-red-50"
+ >
+ Delete
+ </button>
+ </div>
+ </td>
+ </tr>
+ ))
+ )}
+ </tbody>
+ </table>
+ </div>
+ )}
         </div>
       )}
       {drawerOpen && (
- <div className="fixed inset-0 z-40 flex justify-end">
+ <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
  <div
- className="fixed inset-0 bg-black/40"
+ className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
  onClick={() => setDrawerOpen(false)}
  />
- <aside
- className={`relative z-10 h-full w-full max-w-md overflow-y-auto border-l p-6 shadow-2xl space-y-4 ${
- darkMode
- ? "bg-zinc-950 text-zinc-100 border-zinc-800"
- : "bg-white text-zinc-900 border-zinc-200"
- }`}
+ <div
+ role="dialog"
+ aria-modal="true"
+ className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-zinc-200 bg-white p-6 text-zinc-900 shadow-2xl space-y-4"
  >
  <div className="flex items-center justify-between border-b border-zinc-200/60 pb-3">
  <div>
@@ -1585,10 +2362,10 @@ export default function AcademicSetupPage() {
  <button
  type="button"
  onClick={() => setDrawerOpen(false)}
- aria-label="Close drawer"
- className="rounded-md border border-zinc-300 px-2.5 py-1 text-xs font-mono hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+ aria-label="Close modal"
+ className="h-8 w-8 flex items-center justify-center rounded-md border border-zinc-300 bg-white text-sm font-medium text-zinc-700 hover:bg-zinc-100"
  >
- 
+ &times;
  </button>
  </div>
 
@@ -1602,32 +2379,29 @@ export default function AcademicSetupPage() {
  required
  value={studentForm.name}
  onChange={(e) => setStudentForm({ ...studentForm, name: e.target.value })}
- placeholder="Full name"
  className={inputClass}
  />
  </div>
  <div>
  <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
- Student Code (Optional)
+ Student Code
  </label>
  <input
  value={studentForm.uniqueCode}
  onChange={(e) =>
  setStudentForm({ ...studentForm, uniqueCode: e.target.value })
  }
- placeholder="e.g. STU-2026-001"
  className={inputClass}
  />
  </div>
  <div>
  <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
- Email (For Future Account)
+ Email
  </label>
  <input
  type="email"
  value={studentForm.email}
  onChange={(e) => setStudentForm({ ...studentForm, email: e.target.value })}
- placeholder="student@school.edu"
  className={inputClass}
  />
  </div>
@@ -1638,7 +2412,6 @@ export default function AcademicSetupPage() {
  <input
  value={studentForm.phone}
  onChange={(e) => setStudentForm({ ...studentForm, phone: e.target.value })}
- placeholder="Optional phone number"
  className={inputClass}
  />
  </div>
@@ -1649,7 +2422,6 @@ export default function AcademicSetupPage() {
             <input
               value={studentForm.dateOfBirth ?? ""}
               onChange={(e) => setStudentForm({ ...studentForm, dateOfBirth: e.target.value })}
-              placeholder="mm/dd/yyyy"
               className={inputClass}
             />
           </div>
@@ -1660,9 +2432,33 @@ export default function AcademicSetupPage() {
             <input
               value={studentForm.enrollmentDate ?? ""}
               onChange={(e) => setStudentForm({ ...studentForm, enrollmentDate: e.target.value })}
-              placeholder="11/26/2026"
               className={inputClass}
             />
+          </div>
+          <div>
+            <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+              Linked Guardian
+            </label>
+            <select
+              value={studentForm.parentId}
+              onChange={(e) => {
+                const pid = e.target.value;
+                const matchedParent = parents.find((p) => p.id === pid);
+                setStudentForm((prev) => ({
+                  ...prev,
+                  parentId: pid,
+                  guardianContact: matchedParent?.phone || matchedParent?.name || prev.guardianContact,
+                }));
+              }}
+              className={inputClass}
+            >
+              <option value="">-- Optional / Select Guardian --</option>
+              {parents.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} ({p.parentCode}){p.phone ? ` · ${p.phone}` : ""}
+                </option>
+              ))}
+            </select>
           </div>
           <div>
             <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
@@ -1671,9 +2467,25 @@ export default function AcademicSetupPage() {
             <input
               value={studentForm.guardianContact ?? ""}
               onChange={(e) => setStudentForm({ ...studentForm, guardianContact: e.target.value })}
-              placeholder="Phone number or email"
               className={inputClass}
             />
+          </div>
+          <div>
+            <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+              Campus
+            </label>
+            <select
+              value={studentForm.campusId}
+              onChange={(e) => setStudentForm({ ...studentForm, campusId: e.target.value })}
+              className={inputClass}
+            >
+              <option value="">-- Select Campus --</option>
+              {campuses.map((cmp) => (
+                <option key={cmp.id} value={cmp.id}>
+                  {cmp.name} ({cmp.campusCode})
+                </option>
+              ))}
+            </select>
           </div>
           <div>
             <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
@@ -1684,7 +2496,6 @@ export default function AcademicSetupPage() {
               onChange={(e) =>
                 setStudentForm({ ...studentForm, examCandidateNumber: e.target.value })
               }
-              placeholder="e.g. 1042-990"
               className={inputClass}
             />
           </div>
@@ -1692,18 +2503,59 @@ export default function AcademicSetupPage() {
  <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
  Academic Year
  </label>
- <input
+ <select
  value={studentForm.academicYear}
  onChange={(e) =>
- setStudentForm({ ...studentForm, academicYear: e.target.value })
+ setStudentForm((prev) => ({
+ ...prev,
+ academicYear: e.target.value,
+ className: "",
+ }))
  }
- placeholder="2026"
  className={inputClass}
- />
+ >
+ <option value="">-- Select Academic Year --</option>
+ {academicYears.map((y) => (
+ <option key={y.id} value={y.label}>
+ {y.label}
+ </option>
+ ))}
+ {studentForm.academicYear &&
+ !academicYears.some((y) => y.label === studentForm.academicYear) && (
+ <option value={studentForm.academicYear}>
+ {studentForm.academicYear}
+ </option>
+ )}
+ </select>
  </div>
  <div>
  <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
- Cohort
+ Level
+ </label>
+ <select
+ value={studentForm.levelId}
+ onChange={(e) =>
+ setStudentForm((prev) => ({
+ ...prev,
+ levelId: e.target.value,
+ className: "",
+ }))
+ }
+ className={inputClass}
+ >
+ <option value="">-- Select Level --</option>
+ {levels
+ .filter((l) => Boolean(l.id))
+ .map((l) => (
+ <option key={l.id} value={l.id}>
+ {l.title}
+ </option>
+ ))}
+ </select>
+ </div>
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Class
  </label>
  <select
  value={studentForm.className}
@@ -1712,8 +2564,21 @@ export default function AcademicSetupPage() {
  }
  className={inputClass}
  >
- <option value="">-- Select created cohort --</option>
- {classes.map((c) => (
+ <option value="">-- Select created class --</option>
+ {classes
+ .filter((c) => {
+ const yr = (studentForm.academicYear || "").trim().toLowerCase();
+ if (yr) {
+ const cYear = (c.academicYear?.label || "").toLowerCase();
+ if (!cYear || (cYear !== yr && !cYear.includes(yr))) return false;
+ }
+ if (studentForm.levelId) {
+ const cLevelId = c.levelId || c.level?.id || "";
+ if (cLevelId !== studentForm.levelId) return false;
+ }
+ return true;
+ })
+ .map((c) => (
  <option key={c.id} value={c.title}>
  {c.title}
  {c.level?.title ? ` (${c.level.title})` : ""}
@@ -1726,6 +2591,105 @@ export default function AcademicSetupPage() {
  </option>
  )}
  </select>
+ </div>
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Major
+ </label>
+ <select
+ value={studentForm.majorId}
+ onChange={(e) => handleStudentMajorChange(e.target.value)}
+ className={inputClass}
+ >
+ <option value="">-- Optional / No Major --</option>
+ {majors
+ .filter((m) => {
+ if (!studentForm.levelId || showAllStudentOptions) return true;
+ if (m.id === studentForm.majorId) return true;
+ const mLevelId = m.levelId || m.level?.id || "";
+ return !mLevelId || mLevelId === studentForm.levelId;
+ })
+ .map((m) => (
+ <option key={m.id} value={m.id}>
+ {m.title} ({m.majorCode})
+ </option>
+ ))}
+ </select>
+ </div>
+ <div>
+ <div className="flex items-center justify-between mb-1.5">
+ <label className={`block text-xs font-mono ${mutedTextClass}`}>
+ Subjects
+ </label>
+ <div className="flex items-center gap-2">
+ {studentForm.levelId && (
+ <button
+ type="button"
+ onClick={() => setShowAllStudentOptions((prev) => !prev)}
+ className="text-[11px] font-mono underline text-zinc-600 hover:text-zinc-900"
+ >
+ {showAllStudentOptions ? "Filter by level" : "Show all levels"}
+ </button>
+ )}
+ <span className={`text-[11px] font-mono ${mutedTextClass}`}>
+ {studentForm.courseIds.length} selected
+ </span>
+ </div>
+ </div>
+ {subjects.length === 0 ? (
+ <div className="rounded-md border border-dashed border-zinc-300 px-3 py-2 text-xs text-zinc-500">
+ No subjects created yet.
+ </div>
+ ) : (
+ <div className="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto rounded-md border border-zinc-200 p-2 bg-zinc-50">
+ {subjects
+ .filter((sub) => {
+ if (!studentForm.levelId || showAllStudentOptions) return true;
+ if (studentForm.courseIds.includes(sub.id)) return true;
+ const sLevelId = sub.levelId || sub.level?.id || "";
+ return !sLevelId || sLevelId === studentForm.levelId;
+ })
+ .map((sub) => {
+ const checked = studentForm.courseIds.includes(sub.id);
+ const selectedMajor = majors.find((m) => m.id === studentForm.majorId);
+ const inMajor = Boolean(selectedMajor?.courses?.some((c) => c.id === sub.id));
+ return (
+ <label
+ key={sub.id}
+ className={`flex items-center justify-between gap-1.5 rounded border px-2 py-1.5 text-xs cursor-pointer transition ${
+ checked
+ ? "border-zinc-900 bg-zinc-900 text-white"
+ : "border-zinc-200 bg-white text-zinc-800 hover:border-zinc-400"
+ }`}
+ >
+ <span className="flex items-center gap-1.5 min-w-0">
+ <input
+ type="checkbox"
+ checked={checked}
+ onChange={() =>
+ setStudentForm((prev) => ({
+ ...prev,
+ courseIds: toggleCourseId(prev.courseIds, sub.id),
+ }))
+ }
+ className="sr-only"
+ />
+ <span className="truncate font-medium">{sub.title}</span>
+ </span>
+ {inMajor && (
+ <span
+ className={`shrink-0 rounded px-1 py-0.5 text-[9px] font-mono uppercase ${
+ checked ? "bg-white/20 text-white" : "bg-zinc-100 text-zinc-600"
+ }`}
+ >
+ Major
+ </span>
+ )}
+ </label>
+ );
+ })}
+ </div>
+ )}
  </div>
  <div className="flex justify-end gap-2 pt-3 border-t border-zinc-200">
  <button
@@ -1744,24 +2708,14 @@ export default function AcademicSetupPage() {
 
  {activeTab === "classes" && (
           <form onSubmit={editingId !== null ? handleUpdateCohort : handleCreateCohort} className="space-y-5">
-            <div className="space-y-1.5 border-b border-zinc-200 dark:border-zinc-800 pb-4">
-              <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-                <span className="border-l-2 border-zinc-400 pl-2 font-medium">
-                  {editingId !== null ? "EDIT COHORT" : "NEW COHORT"}
-                </span>
-                <span>&bull;</span>
-                <span>DRAFT</span>
-              </div>
-              <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                {editingId !== null ? "Update Academic Cohort" : "Create Academic Cohort"}
+            <div className="border-b border-zinc-200 pb-3">
+              <h3 className="text-base font-semibold text-zinc-900">
+                {editingId !== null ? "Update Academic Class" : "Create Academic Class"}
               </h3>
-              <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                Configure education level, cohort stream, and initial subject offerings.
-              </p>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+              <label className="block text-xs font-medium text-zinc-700 mb-1.5">
                 EDUCATION LEVEL <span className="text-zinc-400">*</span>
               </label>
               <select
@@ -1795,8 +2749,8 @@ export default function AcademicSetupPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                COHORT (SINGLE LETTER ONLY) <span className="text-zinc-400">*</span>
+              <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+                CLASS LETTER <span className="text-zinc-400">*</span>
               </label>
               <input
                 maxLength={1}
@@ -1807,17 +2761,13 @@ export default function AcademicSetupPage() {
                     cohortLetter: e.target.value.replace(/[^a-zA-Z]/g, "").toUpperCase(),
                   })
                 }
-                placeholder="e.g. K, A, B"
                 className={inputClass}
               />
-              <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">
-                Cohort letter only (e.g. K, A, B).
-              </p>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                SUB-COHORT CATEGORY (OPTIONAL NUMBER)
+              <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+                SUB-CLASS NUMBER
               </label>
               <input
                 inputMode="numeric"
@@ -1828,96 +2778,289 @@ export default function AcademicSetupPage() {
                     subCohortNumber: e.target.value.replace(/[^\d]/g, ""),
                   })
                 }
-                placeholder="e.g. 1, 2"
                 className={inputClass}
               />
-              <p className="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                Optional Sub-Cohort Category number (e.g. 1, 2 &mdash; combines into Cohort Identifier like A1, B1, or K2).
-              </p>
             </div>
 
-            <div className="flex items-center justify-between border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 px-3.5 py-2.5 text-xs">
-              <span className="font-medium text-zinc-500 dark:text-zinc-400">
+            <div>
+              <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+                CAMPUS
+              </label>
+              <select
+                value={cohortForm.campusId}
+                onChange={(e) => {
+                  const cid = e.target.value;
+                  const cmp = campuses.find((c) => c.id === cid);
+                  setCohortForm({
+                    ...cohortForm,
+                    campusId: cid,
+                    room: cmp?.name || cohortForm.room,
+                  });
+                }}
+                className={inputClass}
+              >
+                <option value="">-- Select Campus --</option>
+                {campuses.map((cmp) => (
+                  <option key={cmp.id} value={cmp.id}>
+                    {cmp.name} ({cmp.campusCode})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex items-center justify-between border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-xs">
+              <span className="font-medium text-zinc-500">
                 RESULTING IDENTIFIER:
               </span>
-              <span className="border-l border-zinc-300 dark:border-zinc-700 pl-3 font-medium text-zinc-700 dark:text-zinc-200">
+              <span className="border-l border-zinc-300 pl-3 font-medium text-zinc-700">
                 {resultingIdentifier || "?"}
               </span>
             </div>
 
-            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-zinc-200 dark:border-zinc-800">
+            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-zinc-200">
               <button
                 type="button"
                 onClick={() => {
                   setDrawerOpen(false);
                   setEditingId(null);
                 }}
-                className="border border-zinc-300 dark:border-zinc-700 bg-transparent px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                className="border border-zinc-300 bg-transparent px-4 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
               >
                 CANCEL
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="bg-zinc-800 dark:bg-zinc-200 px-4 py-2 text-xs font-medium text-white dark:text-zinc-950 hover:bg-zinc-700 dark:hover:bg-zinc-300 disabled:opacity-50"
+                className="bg-zinc-800 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
               >
                 {saving
                   ? "SAVING..."
                   : editingId !== null
-                    ? "UPDATE COHORT"
-                    : "CREATE COHORT"}
+                    ? "UPDATE CLASS"
+                    : "CREATE CLASS"}
               </button>
             </div>
           </form>
+ )}
+
+ {activeTab === "levels" && (
+ <form onSubmit={(e) => void submitLevel(e, editingId !== null)} className="space-y-4">
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Level Title *
+ </label>
+ <input
+ required
+ placeholder="e.g. IGCSE O Level"
+ value={levelForm.title}
+ onChange={(e) => setLevelForm({ ...levelForm, title: e.target.value })}
+ className={inputClass}
+ />
+ </div>
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Level Code
+ </label>
+ <input
+ placeholder="e.g. LVL-IGCSE"
+ value={levelForm.levelCode}
+ onChange={(e) => setLevelForm({ ...levelForm, levelCode: e.target.value })}
+ className={inputClass}
+ />
+ </div>
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Sort Order
+ </label>
+ <input
+ type="number"
+ value={levelForm.sortOrder}
+ onChange={(e) => setLevelForm({ ...levelForm, sortOrder: e.target.value })}
+ className={inputClass}
+ />
+ </div>
+ </div>
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Stage (Optional)
+ </label>
+ <input
+ placeholder="e.g. Secondary, Sixth Form"
+ value={levelForm.stage}
+ onChange={(e) => setLevelForm({ ...levelForm, stage: e.target.value })}
+ className={inputClass}
+ />
+ </div>
+ <button type="submit" disabled={saving} className={`w-full ${primaryBtnClass}`}>
+ {saving ? "Saving..." : editingId !== null ? "Update Level" : "Save Level"}
+ </button>
+ </form>
+ )}
+
+ {activeTab === "majors" && (
+ <form onSubmit={(e) => void submitMajor(e, editingId !== null)} className="space-y-4">
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Major Title *
+ </label>
+ <input
+ required
+ value={majorForm.title}
+ onChange={(e) => setMajorForm({ ...majorForm, title: e.target.value })}
+ className={inputClass}
+ />
+ </div>
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Major Code
+ </label>
+ <input
+ value={majorForm.majorCode}
+ onChange={(e) => setMajorForm({ ...majorForm, majorCode: e.target.value })}
+ className={inputClass}
+ />
+ </div>
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Description
+ </label>
+ <input
+ value={majorForm.description}
+ onChange={(e) => setMajorForm({ ...majorForm, description: e.target.value })}
+ className={inputClass}
+ />
+ </div>
+ </div>
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Level (Optional)
+ </label>
+ <select
+ value={majorForm.levelId}
+ onChange={(e) => setMajorForm({ ...majorForm, levelId: e.target.value })}
+ className={inputClass}
+ >
+ <option value="">-- All / Any Level --</option>
+ {levels
+ .filter((l) => Boolean(l.id))
+ .map((l) => (
+ <option key={l.id} value={l.id}>
+ {l.title}
+ </option>
+ ))}
+ </select>
+ </div>
+ <div>
+ <div className="flex items-center justify-between mb-1.5">
+ <label className={`block text-xs font-mono ${mutedTextClass}`}>
+ Included Subjects
+ </label>
+ <span className={`text-[11px] font-mono ${mutedTextClass}`}>
+ {majorForm.courseIds.length} selected
+ </span>
+ </div>
+ {subjects.length === 0 ? (
+ <div className="rounded-md border border-dashed border-zinc-300 px-3 py-2 text-xs text-zinc-500">
+ No subjects created yet.
+ </div>
+ ) : (
+ <div className="grid grid-cols-2 gap-1.5 max-h-44 overflow-y-auto rounded-md border border-zinc-200 p-2 bg-zinc-50">
+ {subjects.map((sub) => {
+ const checked = majorForm.courseIds.includes(sub.id);
+ return (
+ <label
+ key={sub.id}
+ className={`flex items-center justify-between gap-1.5 rounded border px-2 py-1.5 text-xs cursor-pointer transition ${
+ checked
+ ? "border-zinc-900 bg-zinc-900 text-white"
+ : "border-zinc-200 bg-white text-zinc-800 hover:border-zinc-400"
+ }`}
+ >
+ <input
+ type="checkbox"
+ checked={checked}
+ onChange={() =>
+ setMajorForm((prev) => ({
+ ...prev,
+ courseIds: toggleCourseId(prev.courseIds, sub.id),
+ }))
+ }
+ className="sr-only"
+ />
+ <span className="truncate font-medium">{sub.title}</span>
+ <span
+ className={`shrink-0 font-mono text-[10px] ${
+ checked ? "text-zinc-300" : "text-zinc-500"
+ }`}
+ >
+ {sub.courseCode}
+ </span>
+ </label>
+ );
+ })}
+ </div>
+ )}
+ </div>
+ <div className="flex justify-end gap-2 pt-3 border-t border-zinc-200">
+ <button
+ type="button"
+ onClick={() => setDrawerOpen(false)}
+ className="rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm text-zinc-900 hover:bg-zinc-100"
+ >
+ Cancel
+ </button>
+ <button type="submit" disabled={saving} className={primaryBtnClass}>
+ {saving ? "Saving..." : editingId !== null ? "Save Major" : "+ Create Major"}
+ </button>
+ </div>
+ </form>
  )}
 
  {activeTab === "parents" && (
  <form onSubmit={editingId !== null ? handleUpdateParent : handleCreateParent} className="space-y-4">
  <div>
  <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
- Parent Name *
+ Guardian Name *
  </label>
  <input
  required
  value={parentForm.name}
  onChange={(e) => setParentForm({ ...parentForm, name: e.target.value })}
- placeholder="e.g. U Kyaw Zin"
  className={inputClass}
  />
  </div>
  <div>
  <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
- Parent ID (Optional)
+ Guardian ID
  </label>
  <input
  value={parentForm.parentCode}
  onChange={(e) =>
  setParentForm({ ...parentForm, parentCode: e.target.value })
  }
- placeholder="Auto-generated if empty"
  className={inputClass}
  />
  </div>
  <div>
  <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
- Phone (Viber / Contact)
+ Phone
  </label>
  <input
  value={parentForm.phone}
  onChange={(e) => setParentForm({ ...parentForm, phone: e.target.value })}
- placeholder="09..."
  className={inputClass}
  />
  </div>
  <div>
  <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
- Email (Future Login)
+ Email
  </label>
  <input
  type="email"
  value={parentForm.email}
  onChange={(e) => setParentForm({ ...parentForm, email: e.target.value })}
- placeholder="parent@hinthar.edu.mm"
  className={inputClass}
  />
  </div>
@@ -1981,137 +3124,7 @@ export default function AcademicSetupPage() {
  Cancel
  </button>
  <button type="submit" disabled={saving} className={primaryBtnClass}>
- {saving ? "Saving..." : editingId !== null ? "Save Parent" : "+ Create Parent"}
- </button>
- </div>
- </form>
- )}
-
- {activeTab === "teachers" && (
- <form onSubmit={editingId !== null ? handleUpdateTeacher : handleCreateTeacher} className="space-y-4">
- <div>
- <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
- Full Name *
- </label>
- <input
- required
- value={teacherForm.fullName}
- onChange={(e) =>
- setTeacherForm({ ...teacherForm, fullName: e.target.value })
- }
- placeholder="Teacher full name"
- className={inputClass}
- />
- </div>
- <div>
- <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
- Teacher Code (Optional)
- </label>
- <input
- value={teacherForm.teacherCode}
- onChange={(e) =>
- setTeacherForm({ ...teacherForm, teacherCode: e.target.value })
- }
- placeholder="e.g. TCH-001"
- className={inputClass}
- />
- </div>
- <div>
- <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
- Email (For Future Account)
- </label>
- <input
- type="email"
- value={teacherForm.email}
- onChange={(e) =>
- setTeacherForm({ ...teacherForm, email: e.target.value })
- }
- placeholder="teacher@school.edu"
- className={inputClass}
- />
- </div>
- <div>
- <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
- Phone
- </label>
- <input
- value={teacherForm.phone}
- onChange={(e) =>
- setTeacherForm({ ...teacherForm, phone: e.target.value })
- }
- placeholder="Optional phone number"
- className={inputClass}
- />
- </div>
-          <div>
-            <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
-              Date of Birth
-            </label>
-            <input
-              value={studentForm.dateOfBirth ?? ""}
-              onChange={(e) => setStudentForm({ ...studentForm, dateOfBirth: e.target.value })}
-              placeholder="mm/dd/yyyy"
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
-              Enrollment Date
-            </label>
-            <input
-              value={studentForm.enrollmentDate ?? ""}
-              onChange={(e) => setStudentForm({ ...studentForm, enrollmentDate: e.target.value })}
-              placeholder="11/26/2026"
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
-              Guardian Contact
-            </label>
-            <input
-              value={studentForm.guardianContact ?? ""}
-              onChange={(e) => setStudentForm({ ...studentForm, guardianContact: e.target.value })}
-              placeholder="Phone number or email"
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
-              Exam Candidate Number (UCI)
-            </label>
-            <input
-              value={studentForm.examCandidateNumber ?? ""}
-              onChange={(e) =>
-                setStudentForm({ ...studentForm, examCandidateNumber: e.target.value })
-              }
-              placeholder="e.g. 1042-990"
-              className={inputClass}
-            />
-          </div>
- <div>
- <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
- Specialty / Subject Focus
- </label>
- <input
- value={teacherForm.specialty}
- onChange={(e) =>
- setTeacherForm({ ...teacherForm, specialty: e.target.value })
- }
- placeholder="e.g. Mathematics, Physics"
- className={inputClass}
- />
- </div>
- <div className="flex justify-end gap-2 pt-3 border-t border-zinc-200">
- <button
- type="button"
- onClick={() => setDrawerOpen(false)}
- className="rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm text-zinc-900 hover:bg-zinc-100"
- >
- Cancel
- </button>
- <button type="submit" disabled={saving} className={primaryBtnClass}>
- {saving ? "Saving..." : editingId !== null ? "Save Teacher" : "+ Create Teacher"}
+ {saving ? "Saving..." : editingId !== null ? "Save Guardian" : "+ Create Guardian"}
  </button>
  </div>
  </form>
@@ -2129,22 +3142,41 @@ export default function AcademicSetupPage() {
  onChange={(e) =>
  setSubjectForm({ ...subjectForm, title: e.target.value })
  }
- placeholder="e.g. Biology, Algebra"
  className={inputClass}
  />
  </div>
  <div>
  <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
- Subject Code (Optional)
+ Subject Code
  </label>
  <input
  value={subjectForm.courseCode}
  onChange={(e) =>
  setSubjectForm({ ...subjectForm, courseCode: e.target.value })
  }
- placeholder="e.g. SUB-BIO"
  className={inputClass}
  />
+ </div>
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Level (Optional)
+ </label>
+ <select
+ value={subjectForm.levelId}
+ onChange={(e) =>
+ setSubjectForm({ ...subjectForm, levelId: e.target.value })
+ }
+ className={inputClass}
+ >
+ <option value="">-- All / Any Level --</option>
+ {levels
+ .filter((l) => Boolean(l.id))
+ .map((l) => (
+ <option key={l.id} value={l.id}>
+ {l.title}
+ </option>
+ ))}
+ </select>
  </div>
  <div>
  <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
@@ -2155,7 +3187,6 @@ export default function AcademicSetupPage() {
  onChange={(e) =>
  setSubjectForm({ ...subjectForm, description: e.target.value })
  }
- placeholder="Optional syllabus notes"
  className={inputClass}
  />
  </div>
@@ -2173,21 +3204,177 @@ export default function AcademicSetupPage() {
  </div>
  </form>
  )}
- </aside>
+
+ {activeTab === "campuses" && (
+ <form onSubmit={(e) => void submitCampus(e, editingId !== null)} className="space-y-4">
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Campus Name *
+ </label>
+ <input
+ required
+ placeholder="e.g. Shwe Padauk"
+ value={campusForm.name}
+ onChange={(e) => setCampusForm({ ...campusForm, name: e.target.value })}
+ className={inputClass}
+ />
+ </div>
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Campus Code
+ </label>
+ <input
+ placeholder="e.g. CMP-SP"
+ value={campusForm.campusCode}
+ onChange={(e) => setCampusForm({ ...campusForm, campusCode: e.target.value })}
+ className={inputClass}
+ />
+ </div>
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Phone
+ </label>
+ <input
+ value={campusForm.phone}
+ onChange={(e) => setCampusForm({ ...campusForm, phone: e.target.value })}
+ className={inputClass}
+ />
+ </div>
+ </div>
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Address
+ </label>
+ <input
+ value={campusForm.address}
+ onChange={(e) => setCampusForm({ ...campusForm, address: e.target.value })}
+ className={inputClass}
+ />
+ </div>
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Notes
+ </label>
+ <input
+ value={campusForm.notes}
+ onChange={(e) => setCampusForm({ ...campusForm, notes: e.target.value })}
+ className={inputClass}
+ />
+ </div>
+ <button type="submit" disabled={saving} className={`w-full ${primaryBtnClass}`}>
+ {saving ? "Saving..." : editingId !== null ? "Update Campus" : "Save Campus"}
+ </button>
+ </form>
+ )}
+
+ {activeTab === "guides" && (
+ <form onSubmit={(e) => void submitGuide(e, editingId !== null)} className="space-y-4">
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Guide Full Name *
+ </label>
+ <input
+ required
+ value={guideForm.fullName}
+ onChange={(e) => setGuideForm({ ...guideForm, fullName: e.target.value })}
+ className={inputClass}
+ />
+ </div>
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Guide Code
+ </label>
+ <input
+ placeholder="e.g. GDE-001"
+ value={guideForm.guideCode}
+ onChange={(e) => setGuideForm({ ...guideForm, guideCode: e.target.value })}
+ className={inputClass}
+ />
+ </div>
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Campus
+ </label>
+ <select
+ value={guideForm.campusId}
+ onChange={(e) => setGuideForm({ ...guideForm, campusId: e.target.value })}
+ className={inputClass}
+ >
+ <option value="">-- Select Campus --</option>
+ {campuses.map((cmp) => (
+ <option key={cmp.id} value={cmp.id}>
+ {cmp.name}
+ </option>
+ ))}
+ </select>
+ </div>
+ </div>
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Phone
+ </label>
+ <input
+ value={guideForm.phone}
+ onChange={(e) => setGuideForm({ ...guideForm, phone: e.target.value })}
+ className={inputClass}
+ />
+ </div>
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Email
+ </label>
+ <input
+ type="email"
+ value={guideForm.email}
+ onChange={(e) => setGuideForm({ ...guideForm, email: e.target.value })}
+ className={inputClass}
+ />
+ </div>
+ </div>
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Specialty / Role
+ </label>
+ <input
+ value={guideForm.specialty}
+ onChange={(e) => setGuideForm({ ...guideForm, specialty: e.target.value })}
+ className={inputClass}
+ />
+ </div>
+ <div>
+ <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+ Hourly Rate (MMK)
+ </label>
+ <input
+ type="number"
+ min={0}
+ value={guideForm.hourlyRate}
+ onChange={(e) => setGuideForm({ ...guideForm, hourlyRate: e.target.value })}
+ className={inputClass}
+ />
+ </div>
+ </div>
+ <button type="submit" disabled={saving} className={`w-full ${primaryBtnClass}`}>
+ {saving ? "Saving..." : editingId !== null ? "Update Guide" : "Save Guide"}
+ </button>
+ </form>
+ )}
+ </div>
  </div>
  )}
  {qrModal && (
  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
  <div
  className={`w-full max-w-sm rounded-xl border p-6 shadow-2xl space-y-4 ${
- darkMode
- ? "bg-zinc-950 text-zinc-100 border-zinc-800"
- : "bg-white text-zinc-900 border-zinc-200"
+ "bg-white text-zinc-900 border-zinc-200"
  }`}
  >
  <div className="flex items-center justify-between border-b border-zinc-200/60 pb-3">
  <div>
- <p className="text-[11px] font-mono uppercase text-zinc-500">Student QR</p>
  <h3 className="text-base font-bold">{qrModal.student.name}</h3>
  <p className={`text-xs font-mono ${mutedTextClass}`}>
  {qrModal.student.uniqueCode}
@@ -2244,10 +3431,167 @@ export default function AcademicSetupPage() {
  </div>
  )}
 
+ {promoteOpen && (
+   <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+     <form
+       onSubmit={handlePromoteStudents}
+       className="w-full max-w-lg rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl space-y-4"
+     >
+       <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
+         <div>
+           <h3 className="text-base font-bold text-zinc-900">Promote Students</h3>
+           <p className="text-xs text-zinc-500">
+             Creates a new year enrollment while preserving previous academic year history.
+           </p>
+         </div>
+         <button
+           type="button"
+           onClick={() => setPromoteOpen(false)}
+           className="rounded border border-zinc-300 px-2.5 py-1 text-xs text-zinc-700 hover:bg-zinc-100"
+         >
+           ✕
+         </button>
+       </div>
+
+       <div className="grid gap-3 sm:grid-cols-2">
+         <div>
+           <label className="mb-1 block text-xs font-medium text-zinc-600">
+             Target Academic Year *
+           </label>
+           <select
+             required
+             value={promoteForm.targetAcademicYearId}
+             onChange={(e) =>
+               setPromoteForm({ ...promoteForm, targetAcademicYearId: e.target.value })
+             }
+             className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+           >
+             <option value="">-- Select Year --</option>
+             {academicYears.map((y) => (
+               <option key={y.id} value={y.id}>
+                 {y.label}
+               </option>
+             ))}
+           </select>
+         </div>
+         <div>
+           <label className="mb-1 block text-xs font-medium text-zinc-600">
+             Target Class (Optional)
+           </label>
+           <select
+             value={promoteForm.targetClassId}
+             onChange={(e) =>
+               setPromoteForm({ ...promoteForm, targetClassId: e.target.value })
+             }
+             className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+           >
+             <option value="">Keep current class</option>
+             {classes.map((c) => (
+               <option key={c.id} value={c.id}>
+                 {c.title}
+               </option>
+             ))}
+           </select>
+         </div>
+         <div>
+           <label className="mb-1 block text-xs font-medium text-zinc-600">
+             Target Campus (Optional)
+           </label>
+           <select
+             value={promoteForm.targetCampusId}
+             onChange={(e) =>
+               setPromoteForm({ ...promoteForm, targetCampusId: e.target.value })
+             }
+             className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+           >
+             <option value="">Keep current campus</option>
+             {campuses.map((c) => (
+               <option key={c.id} value={c.id}>
+                 {c.name}
+               </option>
+             ))}
+           </select>
+         </div>
+         <div>
+           <label className="mb-1 block text-xs font-medium text-zinc-600">Note</label>
+           <input
+             value={promoteForm.notes}
+             onChange={(e) => setPromoteForm({ ...promoteForm, notes: e.target.value })}
+             placeholder="e.g. Promoted for 2027-2028"
+             className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+           />
+         </div>
+       </div>
+
+       <div>
+         <div className="mb-1.5 flex items-center justify-between text-xs">
+           <span className="font-semibold text-zinc-700">
+             Students Selected ({promoteIds.length})
+           </span>
+           <button
+             type="button"
+             onClick={() => {
+               const activeIds = filteredStudentsList.filter((s) => !s.isFrozen).map((s) => s.id);
+               setPromoteIds(promoteIds.length === activeIds.length ? [] : activeIds);
+             }}
+             className="text-zinc-600 underline hover:text-zinc-900"
+           >
+             Toggle All
+           </button>
+         </div>
+         <div className="max-h-48 overflow-y-auto rounded-lg border border-zinc-200 divide-y divide-zinc-100">
+           {filteredStudentsList
+             .filter((s) => !s.isFrozen)
+             .map((s) => {
+               const checked = promoteIds.includes(s.id);
+               return (
+                 <label
+                   key={s.id}
+                   className="flex items-center justify-between px-3 py-2 text-xs hover:bg-zinc-50 cursor-pointer"
+                 >
+                   <span className="flex items-center gap-2">
+                     <input
+                       type="checkbox"
+                       checked={checked}
+                       onChange={() =>
+                         setPromoteIds((prev) =>
+                           checked ? prev.filter((id) => id !== s.id) : [...prev, s.id],
+                         )
+                       }
+                     />
+                     <span className="font-medium text-zinc-900">{s.name}</span>
+                     <span className="font-mono text-zinc-400">{s.uniqueCode}</span>
+                   </span>
+                   <span className="text-zinc-500">{s.className || "-"}</span>
+                 </label>
+               );
+             })}
+         </div>
+       </div>
+
+       <div className="flex justify-end gap-2 border-t border-zinc-200 pt-3">
+         <button
+           type="button"
+           onClick={() => setPromoteOpen(false)}
+           className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+         >
+           Cancel
+         </button>
+         <button
+           type="submit"
+           disabled={saving || promoteIds.length === 0}
+           className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
+         >
+           {saving ? "Promoting..." : `Promote (${promoteIds.length})`}
+         </button>
+       </div>
+     </form>
+   </div>
+ )}
+
  </div>
  </AdminShell>
   );
 }
-
 
 

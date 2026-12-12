@@ -1,0 +1,49 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getAccessToken } from "@/lib/auth";
+
+const BACKEND_URL = process.env.BACKEND_API_URL || "http://127.0.0.1:8000/api/v1";
+
+async function proxyFinance(req: NextRequest, pathSegments: string[]) {
+  const token = await getAccessToken();
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const suffix = pathSegments.length > 0 ? `/${pathSegments.map(encodeURIComponent).join("/")}` : "";
+  const search = req.nextUrl.search || "";
+  const url = `${BACKEND_URL}/finance${suffix}${search}`;
+
+  try {
+    const hasBody = !["GET", "HEAD", "DELETE"].includes(req.method);
+    const body = hasBody ? await req.text() : undefined;
+    const res = await fetch(url, {
+      method: req.method,
+      headers,
+      body,
+      cache: "no-store",
+    });
+    const data = await res.json().catch(() => ({}));
+    return NextResponse.json(data, { status: res.status });
+  } catch {
+    return NextResponse.json({ message: "Cannot reach backend on port 8000" }, { status: 502 });
+  }
+}
+
+export async function GET(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  const { path } = await ctx.params;
+  return proxyFinance(req, path || []);
+}
+
+export async function POST(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  const { path } = await ctx.params;
+  return proxyFinance(req, path || []);
+}
+
+export async function PATCH(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  const { path } = await ctx.params;
+  return proxyFinance(req, path || []);
+}
+
+export async function DELETE(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  const { path } = await ctx.params;
+  return proxyFinance(req, path || []);
+}

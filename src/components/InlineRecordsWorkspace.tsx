@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useBrowserSyncStore } from "@/components/BrowserSyncStoreProvider";
 
 type FormMode = "none" | "student" | "class" | "parent";
 
@@ -24,14 +25,13 @@ type TeacherOption = {
 };
 
 interface InlineRecordsWorkspaceProps {
-  darkMode?: boolean;
   onUpdated?: () => void | Promise<void>;
 }
 
 export function InlineRecordsWorkspace({
-  darkMode = false,
   onUpdated,
 }: InlineRecordsWorkspaceProps) {
+  const { enqueueRequest } = useBrowserSyncStore();
   const [activeForm, setActiveForm] = useState<FormMode>("none");
   const [parents, setParents] = useState<ParentOption[]>([]);
   const [students, setStudents] = useState<StudentOption[]>([]);
@@ -102,9 +102,12 @@ export function InlineRecordsWorkspace({
 
   useEffect(() => {
     if (activeForm !== "none") {
-      setError("");
-      setMessage("");
-      void refreshLookups();
+      const timer = setTimeout(() => {
+        setError("");
+        setMessage("");
+        void refreshLookups();
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [activeForm]);
 
@@ -129,9 +132,9 @@ export function InlineRecordsWorkspace({
     setMessage("");
     setSaving(true);
     try {
-      const res = await fetch("/api/students", {
+      enqueueRequest({
+        url: "/api/students",
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: studentName.trim(),
           uniqueCode: studentCode.trim() || undefined,
@@ -142,23 +145,13 @@ export function InlineRecordsWorkspace({
           parentId: studentParentId || undefined,
         }),
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setError(
-          Array.isArray(data.message)
-            ? data.message.join(", ")
-            : data.message || "Error creating student"
-        );
-        return;
-      }
       setStudentName("");
       setStudentCode("");
       setStudentEmail("");
       setStudentPhone("");
       setClassLabel("");
       setStudentParentId("");
-      setMessage("Student created.");
-      await refreshLookups();
+      setMessage("Student staged in browser (auto-saves on screen switch or refresh).");
       if (onUpdated) await onUpdated();
     } finally {
       setSaving(false);
@@ -171,9 +164,9 @@ export function InlineRecordsWorkspace({
     setMessage("");
     setSaving(true);
     try {
-      const res = await fetch("/api/classes", {
+      enqueueRequest({
+        url: "/api/classes",
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: className.trim(),
           code: classCode.trim() || undefined,
@@ -181,20 +174,11 @@ export function InlineRecordsWorkspace({
           teacherId: classTeacherId || undefined,
         }),
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setError(
-          Array.isArray(data.message)
-            ? data.message.join(", ")
-            : data.message || "Error creating class"
-        );
-        return;
-      }
       setClassName("");
       setClassCode("");
       setClassLevel("");
       setClassTeacherId("");
-      setMessage("Class created.");
+      setMessage("Class staged in browser (auto-saves on screen switch or refresh).");
       if (onUpdated) await onUpdated();
     } finally {
       setSaving(false);
@@ -207,9 +191,9 @@ export function InlineRecordsWorkspace({
     setMessage("");
     setSaving(true);
     try {
-      const res = await fetch("/api/parents", {
+      enqueueRequest({
+        url: "/api/parents",
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           parentCode: parentCode.trim() || undefined,
           name: parentName.trim(),
@@ -218,34 +202,26 @@ export function InlineRecordsWorkspace({
           studentIds: parentStudentIds.map(Number),
         }),
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setError(
-          Array.isArray(data.message)
-            ? data.message.join(", ")
-            : data.message || "Error creating parent"
-        );
-        return;
-      }
       setParentCode("");
       setParentName("");
       setParentPhone("");
       setParentEmail("");
       setParentStudentIds([]);
-      setMessage("Parent created.");
-      await refreshLookups();
+      setMessage("Parent staged in browser (auto-saves on screen switch or refresh).");
       if (onUpdated) await onUpdated();
     } finally {
       setSaving(false);
     }
   }
 
-  const cardClass = darkMode
-    ? "border rounded-xl p-5 space-y-4 bg-black border-zinc-800 text-white"
-    : "border rounded-xl p-5 space-y-4 bg-white border-zinc-200 text-zinc-900";
+  const cardClass = "border rounded-xl p-5 space-y-4 bg-white border-zinc-200 text-zinc-900";
 
   const inputClass =
     "w-full border border-zinc-300 rounded-md px-3 py-2 text-sm text-zinc-900 bg-white";
+
+  if (activeForm === "none" && !error && !message) {
+    return null;
+  }
 
   return (
     <div className="space-y-4">
@@ -295,7 +271,6 @@ export function InlineRecordsWorkspace({
               </label>
               <input
                 required
-                placeholder="Full name"
                 value={studentName}
                 onChange={(e) => setStudentName(e.target.value)}
                 className={inputClass}
@@ -306,7 +281,6 @@ export function InlineRecordsWorkspace({
                 Student Code
               </label>
               <input
-                placeholder="e.g. HIS-025"
                 value={studentCode}
                 onChange={(e) => setStudentCode(e.target.value)}
                 className={inputClass}
@@ -317,7 +291,6 @@ export function InlineRecordsWorkspace({
                 Academic Year
               </label>
               <input
-                placeholder="2026"
                 value={academicYear}
                 onChange={(e) => setAcademicYear(e.target.value)}
                 className={inputClass}
@@ -328,7 +301,6 @@ export function InlineRecordsWorkspace({
                 Class Label
               </label>
               <input
-                placeholder="e.g. Year 7 - K3"
                 value={classLabel}
                 onChange={(e) => setClassLabel(e.target.value)}
                 className={inputClass}
@@ -339,7 +311,6 @@ export function InlineRecordsWorkspace({
                 Phone
               </label>
               <input
-                placeholder="09..."
                 value={studentPhone}
                 onChange={(e) => setStudentPhone(e.target.value)}
                 className={inputClass}
@@ -351,7 +322,6 @@ export function InlineRecordsWorkspace({
               </label>
               <input
                 type="email"
-                placeholder="student@school.edu"
                 value={studentEmail}
                 onChange={(e) => setStudentEmail(e.target.value)}
                 className={inputClass}
@@ -360,7 +330,7 @@ export function InlineRecordsWorkspace({
           </div>
           <div className="max-w-sm">
             <label className="block text-xs font-mono uppercase text-zinc-500 mb-1">
-              Parent / Guardian (Optional)
+              Parent / Guardian
             </label>
             <select
               value={studentParentId}
@@ -408,7 +378,6 @@ export function InlineRecordsWorkspace({
               </label>
               <input
                 required
-                placeholder="e.g. Year 7 - K3"
                 value={className}
                 onChange={(e) => setClassName(e.target.value)}
                 className={inputClass}
@@ -419,7 +388,6 @@ export function InlineRecordsWorkspace({
                 Class Code
               </label>
               <input
-                placeholder="e.g. CLS-Y7-K3"
                 value={classCode}
                 onChange={(e) => setClassCode(e.target.value)}
                 className={inputClass}
@@ -430,7 +398,6 @@ export function InlineRecordsWorkspace({
                 Level / Year
               </label>
               <input
-                placeholder="e.g. Year 7 / 2026"
                 value={classLevel}
                 onChange={(e) => setClassLevel(e.target.value)}
                 className={inputClass}
@@ -486,7 +453,6 @@ export function InlineRecordsWorkspace({
                 Parent ID
               </label>
               <input
-                placeholder="Auto if blank"
                 value={parentCode}
                 onChange={(e) => setParentCode(e.target.value)}
                 className={inputClass}
@@ -498,7 +464,6 @@ export function InlineRecordsWorkspace({
               </label>
               <input
                 required
-                placeholder="e.g. U Kyaw Zin"
                 value={parentName}
                 onChange={(e) => setParentName(e.target.value)}
                 className={inputClass}
@@ -509,7 +474,6 @@ export function InlineRecordsWorkspace({
                 Phone
               </label>
               <input
-                placeholder="09..."
                 value={parentPhone}
                 onChange={(e) => setParentPhone(e.target.value)}
                 className={inputClass}
@@ -521,7 +485,6 @@ export function InlineRecordsWorkspace({
               </label>
               <input
                 type="email"
-                placeholder="parent@hinthar.edu.mm"
                 value={parentEmail}
                 onChange={(e) => setParentEmail(e.target.value)}
                 className={inputClass}

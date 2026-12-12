@@ -14,7 +14,12 @@ export async function GET(req: NextRequest) {
   const headers = authHeaders(token);
   const { searchParams } = new URL(req.url);
   const day = searchParams.get("dayOfWeek");
-  const url = day ? `${BACKEND_URL}/schedules?dayOfWeek=${encodeURIComponent(day)}` : `${BACKEND_URL}/schedules`;
+  const status = searchParams.get("status");
+  const qs = new URLSearchParams();
+  if (day) qs.set("dayOfWeek", day);
+  if (status) qs.set("status", status);
+  const query = qs.toString();
+  const url = query ? `${BACKEND_URL}/schedules?${query}` : `${BACKEND_URL}/schedules`;
   try {
     const [schedulesRes, metaRes] = await Promise.all([
       fetch(url, { cache: "no-store", headers }),

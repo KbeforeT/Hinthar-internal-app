@@ -9,6 +9,26 @@ function authHeaders(token: string | null): Record<string, string> {
   return headers;
 }
 
+export async function PATCH(
+  req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const { id } = await context.params;
+  const token = await getAccessToken();
+  try {
+    const body = await req.json();
+    const res = await fetch(`${BACKEND_URL}/majors/` + encodeURIComponent(id), {
+      method: "PATCH",
+      headers: authHeaders(token),
+      body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    return NextResponse.json(data, { status: res.status });
+  } catch {
+    return NextResponse.json({ message: "Cannot reach backend on port 8000" }, { status: 502 });
+  }
+}
+
 export async function DELETE(
   _req: NextRequest,
   context: { params: Promise<{ id: string }> }

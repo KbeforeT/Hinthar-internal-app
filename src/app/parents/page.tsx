@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
+import { useBrowserSyncStore } from "@/components/BrowserSyncStoreProvider";
 
 type StudentOption = {
   id: number;
@@ -31,7 +32,7 @@ type ParentItem = {
 };
 
 export default function ParentsPage() {
-  const [darkMode, setDarkMode] = useState(false);
+  const { enqueueRequest } = useBrowserSyncStore();
   const [createOpen, setCreateOpen] = useState(false);
   const [parents, setParents] = useState<ParentItem[]>([]);
   const [students, setStudents] = useState<StudentOption[]>([]);
@@ -47,17 +48,6 @@ export default function ParentsPage() {
     studentIds: [] as number[],
   });
 
-  useEffect(() => {
-    const handleThemeChange = (event: Event) => {
-      const customEvent = event as CustomEvent<{ darkMode?: boolean }>;
-      if (typeof customEvent.detail?.darkMode === "boolean") {
-        setDarkMode(customEvent.detail.darkMode);
-      }
-    };
-    window.addEventListener("hinthar:theme-changed", handleThemeChange);
-    return () => window.removeEventListener("hinthar:theme-changed", handleThemeChange);
-  }, []);
-
   async function loadData() {
     const res = await fetch("/api/parents", { cache: "no-store" });
     const data = await res.json().catch(() => ({}));
@@ -68,7 +58,10 @@ export default function ParentsPage() {
   }
 
   useEffect(() => {
-    void loadData();
+    const timer = setTimeout(() => {
+      void loadData();
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   function addSelectedStudent() {
@@ -94,30 +87,33 @@ export default function ParentsPage() {
     setError("");
     setSaving(true);
     try {
-      const res = await fetch("/api/parents", {
+      const payload = {
+        parentCode: form.parentCode || undefined,
+        name: form.name,
+        phone: form.phone || undefined,
+        email: form.email || undefined,
+        studentIds: form.studentIds.map(Number),
+      };
+      enqueueRequest({
+        url: "/api/parents",
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          parentCode: form.parentCode || undefined,
-          name: form.name,
-          phone: form.phone || undefined,
-          email: form.email || undefined,
-          studentIds: form.studentIds.map(Number),
-        }),
+        body: JSON.stringify(payload),
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setError(
-          Array.isArray(data.message)
-            ? data.message.join(", ")
-            : data.message || "Error creating parent"
-        );
-        return;
-      }
+      setParents((prev) => [
+        {
+          id: `temp-${Date.now()}`,
+          parentCode: payload.parentCode || "NEW",
+          name: payload.name,
+          phone: payload.phone ?? null,
+          email: payload.email ?? null,
+          accountStatus: "ACTIVE",
+          students: students.filter((s) => payload.studentIds.includes(Number(s.id))),
+        },
+        ...prev,
+      ]);
       setForm({ parentCode: "", name: "", phone: "", email: "", studentIds: [] });
       setSelectedStudentId("");
       setCreateOpen(false);
-      await loadData();
     } finally {
       setSaving(false);
     }
@@ -125,8 +121,10 @@ export default function ParentsPage() {
 
   async function handleDelete(id: string) {
     if (!confirm("Delete this parent record? Linked students will remain intact.")) return;
-    await fetch(`/api/parents/${encodeURIComponent(id)}`, { method: "DELETE" });
-    await loadData();
+    if (!id.startsWith("temp-")) {
+      enqueueRequest({ url: `/api/parents/${encodeURIComponent(id)}`, method: "DELETE" });
+    }
+    setParents((prev) => prev.filter((p) => p.id !== id));
   }
 
   const filteredParents = parents.filter((p) => {
@@ -145,11 +143,10 @@ export default function ParentsPage() {
   const selectedStudentObjs = students.filter((st) => form.studentIds.includes(Number(st.id)));
 
   return (
-    <AdminShell title="Parents Directory (Account-Ready)">
-      <div className={darkMode ? "space-y-6 text-white" : "space-y-6 text-zinc-900"}>
+    <AdminShell title="Parents Directory">
+      <div className={"space-y-6 text-zinc-900"}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <input
-            placeholder="Search by Parent ID, parent name, phone, or student name..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full md:w-96 border border-zinc-300 rounded-md px-3 py-2 text-sm bg-white text-zinc-900"
@@ -169,7 +166,7 @@ export default function ParentsPage() {
 
         <div
           className={`border rounded-xl overflow-x-auto ${
-            darkMode ? "bg-black border-zinc-800" : "bg-white border-zinc-200"
+            "bg-white border-zinc-200"
           }`}
         >
           <table className="w-full text-sm text-left">
@@ -241,13 +238,15 @@ export default function ParentsPage() {
         </div>
 
         {createOpen && (
-          <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
+            onClick={() => setCreateOpen(false)}
+          >
             <div
-              className={`w-full max-w-lg h-full overflow-y-auto p-6 shadow-2xl border-l flex flex-col justify-between ${
-                darkMode
-                  ? "bg-zinc-950 text-white border-zinc-800"
-                  : "bg-white text-zinc-900 border-zinc-200"
-              }`}
+              role="dialog"
+              aria-modal="true"
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl p-6 shadow-2xl border flex flex-col justify-between bg-white text-zinc-900 border-zinc-200"
             >
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
@@ -270,10 +269,9 @@ export default function ParentsPage() {
 
                 <div>
                   <label className="block text-xs font-mono uppercase text-zinc-500 mb-1">
-                    Parent ID (Optional)
+                    Parent ID
                   </label>
                   <input
-                    placeholder="Auto-generated if empty"
                     value={form.parentCode}
                     onChange={(e) => setForm({ ...form, parentCode: e.target.value })}
                     className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm text-zinc-900 bg-white"
@@ -286,7 +284,6 @@ export default function ParentsPage() {
                   </label>
                   <input
                     required
-                    placeholder="e.g. U Kyaw Zin"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm text-zinc-900 bg-white"
@@ -295,10 +292,9 @@ export default function ParentsPage() {
 
                 <div>
                   <label className="block text-xs font-mono uppercase text-zinc-500 mb-1">
-                    Phone (Viber / Contact)
+                    Phone
                   </label>
                   <input
-                    placeholder="09..."
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                     className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm text-zinc-900 bg-white"
@@ -307,11 +303,10 @@ export default function ParentsPage() {
 
                 <div>
                   <label className="block text-xs font-mono uppercase text-zinc-500 mb-1">
-                    Email (Future Login)
+                    Email
                   </label>
                   <input
                     type="email"
-                    placeholder="parent@hinthar.edu.mm"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                     className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm text-zinc-900 bg-white"

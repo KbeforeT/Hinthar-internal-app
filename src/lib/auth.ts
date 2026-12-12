@@ -1,12 +1,14 @@
 import { SignJWT, jwtVerify } from "jose";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 export const COOKIE_NAME = "hinthar_checkin_session";
 export const ACCESS_TOKEN_COOKIE = "hinthar_access_token";
 
-const secret = new TextEncoder().encode(
-  process.env.JWT_SECRET || "hinthar-core-super-secret-key-change-in-production"
-);
+function getSecret() {
+  const s = process.env.JWT_SECRET?.trim();
+  if (!s || s.length < 32) throw new Error("JWT_SECRET missing or too short (<32 chars)");
+  return new TextEncoder().encode(s);
+}
 
 export interface SessionPayload {
   userId: number;
@@ -26,23 +28,25 @@ export async function createSessionCookie(
   })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("7d")
-    .sign(secret);
+    .setExpirationTime("24h")
+    .sign(getSecret());
 
   const store = await cookies();
   store.set(COOKIE_NAME, token, {
     httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: 60 * 60 * 24,
   });
 
   if (accessToken) {
     store.set(ACCESS_TOKEN_COOKIE, accessToken, {
       httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
-      maxAge: 60 * 60 * 24 * 7,
+      maxAge: 60 * 60 * 24,
     });
   } else {
     store.delete(ACCESS_TOKEN_COOKIE);
@@ -57,6 +61,12 @@ export async function clearSessionCookie() {
 
 export async function getAccessToken(): Promise<string | null> {
   try {
+    const hdrs = await headers();
+    const authHeader = hdrs.get("authorization");
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      const bearer = authHeader.slice(7).trim();
+      if (bearer) return bearer;
+    }
     const store = await cookies();
     return store.get(ACCESS_TOKEN_COOKIE)?.value || null;
   } catch {
@@ -69,7 +79,7 @@ export async function verifySessionToken(
 ): Promise<SessionPayload | null> {
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, secret);
+    const { payload } = await jwtVerify(token, getSecret());
     return payload as unknown as SessionPayload;
   } catch {
     return null;
