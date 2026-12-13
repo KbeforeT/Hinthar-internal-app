@@ -17,7 +17,7 @@ type ClassItem = {
 type Year = { id: string; label: string; batchSeries?: string | null; startDate: string; endDate: string; isCurrent: boolean; isClosed?: boolean; terms: Term[]; classes: ClassItem[] };
 type Course = { id: string; courseCode: string; title: string; level?: { title: string }; term?: { name: string } };
 
-const CAMPUSES = ["Shwe Padauk Campus", "Shwe Hinthar Campus", "Ywama Campus", "Online"];
+const CAMPUSES = ["Shwe Padauk Campus", "Shwe Hinthar Campus", "Ywama Campus"];
 
 const PRESETS: CoverPresetId[] = ["cobalt-pixels", "sky-plaid", "amber-hex", "slate-circles", "ochre-triangles", "cool-facets"];
 const TERM_BAR_COLORS = ["bg-[#007AFF]", "bg-[#34C759]", "bg-[#FF9500]", "bg-[#AF52DE]", "bg-[#5856D6]"];
@@ -62,7 +62,12 @@ export default function AcademicYearPage() {
   const [showAddYear, setShowAddYear] = useState(false);
   const [showAddCohort, setShowAddCohort] = useState(false);
   const [showSubjects, setShowSubjects] = useState(false);
-  const [cohortForm, setCohortForm] = useState({ title: "", levelId: "", room: CAMPUSES[0] });
+  const [cohortForm, setCohortForm] = useState({
+    title: "",
+    levelId: "",
+    room: CAMPUSES[0],
+    deliveryMode: "IN_PERSON" as "IN_PERSON" | "ONLINE",
+  });
 
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
@@ -652,16 +657,17 @@ function extractClassRows(payload: unknown): ClassItem[] {
                           title: cohortForm.title.trim(),
                           levelId: cohortForm.levelId || null,
                           room: cohortForm.room || null,
+                          deliveryMode: cohortForm.deliveryMode,
                           academicYearId: selectedYear.id,
                         }),
                       });
                       const data = await res.json().catch(() => ({}));
                       if (!res.ok) throw new Error(data.message || data.error || "Failed to create class");
-                      setCohortForm({ title: "", levelId: "", room: CAMPUSES[0] });
+                      setCohortForm({ title: "", levelId: "", room: CAMPUSES[0], deliveryMode: "IN_PERSON" });
                       setShowAddCohort(false);
                     }, "Class created and linked to this academic year.");
                   }}
-                  className="grid gap-3 rounded-xl border border-black/[0.06] bg-[#F5F5F7]/50 p-3 sm:grid-cols-4 sm:items-end"
+                  className="grid gap-3 rounded-xl border border-black/[0.06] bg-[#F5F5F7]/50 p-3 sm:grid-cols-5 sm:items-end"
                 >
                   <div>
                     <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">Class Name *</label>
@@ -700,6 +706,19 @@ function extractClassRows(payload: unknown): ClassItem[] {
                           {campus}
                         </option>
                       ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">Mode</label>
+                    <select
+                      value={cohortForm.deliveryMode}
+                      onChange={(e) =>
+                        setCohortForm({ ...cohortForm, deliveryMode: e.target.value as "IN_PERSON" | "ONLINE" })
+                      }
+                      className="w-full rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#007AFF]"
+                    >
+                      <option value="IN_PERSON">In-Person</option>
+                      <option value="ONLINE">Online</option>
                     </select>
                   </div>
                   <button

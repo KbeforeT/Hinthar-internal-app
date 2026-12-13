@@ -73,6 +73,7 @@ export default function FinancePage() {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
   });
   const [campusId, setCampusId] = useState("");
+  const [activeApp, setActiveApp] = useState<"hub" | "accounting" | "payment">("hub");
   const [tab, setTab] = useState<"invoices" | "expenses" | "fees">("invoices");
 
   const [campuses, setCampuses] = useState<CampusItem[]>([]);
@@ -277,15 +278,96 @@ export default function FinancePage() {
     }
   }
 
+  const titleMap = {
+    hub: "Finance",
+    accounting: "Finance & Accounting",
+    payment: "Payment",
+  } as const;
+
   return (
-    <AdminShell title="Finance & Accounting">
+    <AdminShell title={titleMap[activeApp]}>
+      {activeApp === "hub" ? (
+        <div className="space-y-4 pt-2">
+          <div>
+            <h1 className="text-xl font-bold text-zinc-900">Finance</h1>
+            <p className="text-xs text-zinc-500">Select a mini app to open.</p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 max-w-2xl">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveApp("accounting");
+                setTab("expenses");
+              }}
+              className="group flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-zinc-900 hover:shadow-md min-h-[128px]"
+            >
+              <div>
+                <p className="text-sm font-bold text-zinc-900">Finance</p>
+                <p className="mt-1 text-xs text-zinc-500">
+                  Monthly net summary, expenses &amp; fee structures.
+                </p>
+              </div>
+              <span className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-[#007AFF] group-hover:underline">
+                Open &rarr;
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveApp("payment");
+                setTab("invoices");
+              }}
+              className="group flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-zinc-900 hover:shadow-md min-h-[128px]"
+            >
+              <div>
+                <p className="text-sm font-bold text-zinc-900">Payment</p>
+                <p className="mt-1 text-xs text-zinc-500">
+                  Student invoices &amp; payment records.
+                </p>
+              </div>
+              <span className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-[#007AFF] group-hover:underline">
+                Open &rarr;
+              </span>
+            </button>
+
+            <Link
+              href="/payroll"
+              className="group flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-zinc-900 hover:shadow-md min-h-[128px]"
+            >
+              <div>
+                <p className="text-sm font-bold text-zinc-900">Payroll</p>
+                <p className="mt-1 text-xs text-zinc-500">
+                  Teacher hours, monthly lock &amp; MMK pay.
+                </p>
+              </div>
+              <span className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-[#007AFF] group-hover:underline">
+                Open &rarr;
+              </span>
+            </Link>
+          </div>
+        </div>
+      ) : (
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-bold text-zinc-900">Finance &amp; Accounting (MMK)</h1>
-            <p className="text-xs text-zinc-500">
-              Append-only student fee payments, campus expenses, and monthly net summary.
-            </p>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setActiveApp("hub")}
+              className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-100"
+            >
+              &larr; Back
+            </button>
+            <div>
+              <h1 className="text-xl font-bold text-zinc-900">
+                {activeApp === "payment" ? "Payment (MMK)" : "Finance & Accounting (MMK)"}
+              </h1>
+              <p className="text-xs text-zinc-500">
+                {activeApp === "payment"
+                  ? "Student invoices and append-only payment records."
+                  : "Campus expenses, fee structures, and monthly net summary."}
+              </p>
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <select
@@ -312,39 +394,6 @@ export default function FinancePage() {
               ))}
             </select>
           </div>
-        </div>
-
-        {/* Finance is the parent app: Payroll and Payment open from here. */}
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Link
-            href="/payroll"
-            className="group flex items-center justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-5 transition hover:border-zinc-900 hover:shadow-sm"
-          >
-            <div className="min-w-0">
-              <p className="text-sm font-bold text-zinc-900">Payroll</p>
-              <p className="mt-0.5 text-xs text-zinc-500">
-                Teacher hours (combined classes counted once), monthly lock, and MMK pay.
-              </p>
-            </div>
-            <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-[#007AFF] group-hover:underline">
-              Open &rarr;
-            </span>
-          </Link>
-          <button
-            type="button"
-            onClick={() => setTab("invoices")}
-            className="group flex items-center justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-5 text-left transition hover:border-zinc-900 hover:shadow-sm"
-          >
-            <div className="min-w-0">
-              <p className="text-sm font-bold text-zinc-900">Payment</p>
-              <p className="mt-0.5 text-xs text-zinc-500">
-                Student invoices and append-only payment records.
-              </p>
-            </div>
-            <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-[#007AFF] group-hover:underline">
-              Open &rarr;
-            </span>
-          </button>
         </div>
 
         {error && (
@@ -391,22 +440,24 @@ export default function FinancePage() {
           </div>
         </div>
 
-        <div className="flex gap-2 border-b border-zinc-200 pb-2">
-          {(["invoices", "expenses", "fees"] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setTab(t)}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
-                tab === t
-                  ? "bg-zinc-900 text-white"
-                  : "border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
-              }`}
-            >
-              {t === "fees" ? "Fee Structures" : t}
-            </button>
-          ))}
-        </div>
+        {activeApp === "accounting" && (
+          <div className="flex gap-2 border-b border-zinc-200 pb-2">
+            {(["expenses", "fees"] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTab(t)}
+                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
+                  tab === t
+                    ? "bg-zinc-900 text-white"
+                    : "border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
+                }`}
+              >
+                {t === "fees" ? "Fee Structures" : t}
+              </button>
+            ))}
+          </div>
+        )}
 
         {tab === "invoices" && (
           <div className="space-y-4">
@@ -791,6 +842,7 @@ export default function FinancePage() {
           </div>
         )}
       </div>
+      )}
     </AdminShell>
   );
 }
