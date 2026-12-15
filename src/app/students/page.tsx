@@ -6,6 +6,11 @@ import { AdminShell } from "@/components/AdminShell";
 
 const YEAR_TABS = ["All", "Year 7", "Year 8", "Year 9", "O Level", "A Level"] as const;
 type YearTab = (typeof YEAR_TABS)[number];
+type StatusFilter = "ACTIVE" | "FROZEN" | "ALL";
+
+function isStudentFrozen(s: Record<string, unknown>): boolean {
+  return Boolean(s?.isFrozen) || String(s?.accountStatus || "").toUpperCase() === "FROZEN";
+}
 
 function toSafeText(val: unknown): string {
   if (typeof val === "string") return val;
@@ -70,6 +75,7 @@ function resolveClassDisplay(student: Record<string, unknown>, classes: Record<s
 }
 
 export default function StudentsPage() {
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("ACTIVE");
   const [selectedYear, setSelectedYear] = useState<YearTab>("All");
   const [search, setSearch] = useState("");
   const [students, setStudents] = useState<Record<string, unknown>[]>([]);
@@ -113,7 +119,16 @@ export default function StudentsPage() {
     return () => clearTimeout(timer);
   }, []);
 
-  const filtered = students.filter((s) => {
+  const frozenCount = students.filter(isStudentFrozen).length;
+  const activeCount = students.length - frozenCount;
+
+  const statusScoped = students.filter((s) => {
+    if (statusFilter === "FROZEN") return isStudentFrozen(s);
+    if (statusFilter === "ACTIVE") return !isStudentFrozen(s);
+    return true;
+  });
+
+  const filtered = statusScoped.filter((s) => {
     const yr = normalizeYear(s);
     const matchesYear = selectedYear === "All" || yr === selectedYear;
     const name = toSafeText(s?.full_name || s?.name || "").toLowerCase();
@@ -154,13 +169,48 @@ export default function StudentsPage() {
           </div>
         </div>
 
+        <div className="inline-flex rounded-xl border border-black/[0.08] bg-white p-1 shadow-2xs">
+          {(
+            [
+              { key: "ACTIVE", label: "Active", count: activeCount },
+              { key: "FROZEN", label: "Frozen", count: frozenCount },
+              { key: "ALL", label: "All", count: students.length },
+            ] as const
+          ).map((tab) => {
+            const isSelected = statusFilter === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setStatusFilter(tab.key)}
+                className={`inline-flex items-center gap-2 rounded-lg px-4 py-1.5 text-xs font-semibold transition ${
+                  isSelected
+                    ? tab.key === "FROZEN"
+                      ? "bg-sky-600 text-white"
+                      : "bg-[#007AFF] text-white"
+                    : "text-zinc-700 hover:bg-zinc-100"
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span
+                  className={`rounded px-1.5 py-0.5 text-[11px] font-mono ${
+                    isSelected ? "bg-white/20 text-white" : "bg-zinc-100 text-zinc-700"
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex flex-wrap gap-2">
           {YEAR_TABS.map((tab) => {
             const active = selectedYear === tab;
             const count =
               tab === "All"
-                ? students.length
-                : students.filter((s) => normalizeYear(s) === tab).length;
+                ? statusScoped.length
+                : statusScoped.filter((s) => normalizeYear(s) === tab).length;
             return (
               <button
                 key={tab}
@@ -236,10 +286,13 @@ export default function StudentsPage() {
                     className={"hover:bg-zinc-50 text-zinc-900"}
                   >
                     <td className={`px-4 py-3 font-mono text-xs ${"text-zinc-700"}`}>
-                      {toSafeText(s.uniqueCode || s.student_id || s.code || s.id) || "-"}
+                      <Link href={`/students/${String(s.id ?? "")}`} className="hover:underline">
+                        {toSafeText(s.uniqueCode || s.student_id || s.code || s.id) || "-"}
+                      </Link>
                     </td>
                     <td className="px-4 py-3">
                       {(() => {
+                        const frozen = isStudentFrozen(s);
                         const dob = toSafeText(s.dateOfBirth || s.date_of_birth).trim();
                         const enrolled = toSafeText(s.enrollmentDate || s.enrollment_date).trim();
                         const guardian = toSafeText(s.guardianContact || s.guardian_contact).trim();
@@ -255,8 +308,18 @@ export default function StudentsPage() {
 
                         return (
                           <>
-                            <div className="font-medium">
-                              {toSafeText(s.name || s.full_name) || "-"}
+                            <div className="flex items-center gap-2 font-medium">
+                              <Link
+                                href={`/students/${String(s.id ?? "")}`}
+                                className="hover:text-[#007AFF] hover:underline transition"
+                              >
+                                {toSafeText(s.name || s.full_name) || "-"}
+                              </Link>
+                              {frozen && (
+                                <span className="inline-block rounded-md border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[10px] font-mono font-semibold uppercase text-sky-700">
+                                  FROZEN
+                                </span>
+                              )}
                             </div>
                             {metaParts.length > 0 && (
                               <div

@@ -9,42 +9,41 @@ export async function POST(req: NextRequest) {
     const res = await fetch(`${BACKEND_URL}/auth/google`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ idToken: body?.idToken, appType: "internal" }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       return NextResponse.json(data, { status: res.status });
     }
-
-    if (body?.appType !== "portal" && data?.accessToken) {
-      const user = data.user || {};
-      const userId = Number(user.id ?? 0);
-      const userEmail = String(user.email ?? "");
-      const userRole = String(user.role || "ADMIN");
-      await createSessionCookie({ userId, email: userEmail, role: userRole }, data.accessToken);
-      return NextResponse.json(
-        { ok: true, user: { id: userId, email: userEmail, role: userRole } },
-        { status: 200 },
-      );
-    }
-
-    const response = NextResponse.json(
-      { ok: true, portalUser: data.portalUser },
-      { status: 200 },
-    );
-    if (body?.appType === "portal" && data?.accessToken) {
-      response.cookies.set("hinthar_portal_token", data.accessToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        maxAge: 60 * 60 * 24,
+    if (data.otpRequired) {
+      return NextResponse.json({
+        ok: true,
+        otpRequired: true,
+        challengeId: data.challengeId,
+        maskedEmail: data.maskedEmail,
+        expiresInSeconds: data.expiresInSeconds,
       });
     }
-    return response;
+
+    const user = data.user || {};
+    const userId = Number(user.id ?? 0);
+    const userEmail = String(user.email ?? "");
+    const userRole = String(user.role || "").trim().toUpperCase();
+    if (!userRole || !data?.accessToken) {
+      return NextResponse.json({ message: "Missing staff role on account." }, { status: 403 });
+    }
+    await createSessionCookie(
+      { userId, email: userEmail, role: userRole },
+      data.accessToken,
+      data.refreshToken
+    );
+    return NextResponse.json(
+      { ok: true, user: { id: userId, email: userEmail, role: userRole } },
+      { status: 200 },
+    );
   } catch {
     return NextResponse.json(
-      { message: "Cannot reach backend on port 8000" },
+      { message: "Cannot reach backend service" },
       { status: 502 },
     );
   }

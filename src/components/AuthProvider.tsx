@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { apiFetch, resetUnauthorizedFlag } from "@/core/transport/api-client";
 
 type AuthUser = {
   id: number;
@@ -22,36 +23,21 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-let fetchPatched = false;
-function ensureApiAuthRedirectPatched() {
-  if (typeof window === "undefined" || fetchPatched) return;
-  fetchPatched = true;
-  const originalFetch = window.fetch.bind(window);
-  window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-    const url =
-      typeof input === "string"
-        ? input
-        : input instanceof URL
-          ? input.pathname + input.search
-          : input.url;
-
-    const isSameOriginApi = url.startsWith("/api/") && !url.startsWith("/api/auth/login");
-    if (!isSameOriginApi) {
-      return originalFetch(input, init);
-    }
-
-    const res = await originalFetch(input, init);
-    if (res.status === 401 && !url.startsWith("/api/auth/me")) {
-      if (window.location.pathname !== "/login") {
-        window.location.replace("/login");
-      }
-    }
-    return res;
-  };
-}
+const KNOWN_INTERNAL_ROLES = new Set([
+  "SUPER_ADMIN",
+  "ADMIN",
+  "STUDENT_SERVICE_ADMIN",
+  "ACADEMIC_ADMIN",
+  "FINANCE_ADMIN",
+  "RECEPTION",
+  "GATE_KIOSK",
+  "TEACHER",
+  "STAFF",
+]);
 
 function getRoleHomePath(role?: string): string {
   const normalized = (role || "").toUpperCase();
+  if (!KNOWN_INTERNAL_ROLES.has(normalized)) return "/login";
   if (normalized === "GATE_KIOSK") return "/terminal";
   if (normalized === "RECEPTION") return "/pending";
   return "/";
@@ -59,6 +45,7 @@ function getRoleHomePath(role?: string): string {
 
 function getStationRedirect(role?: string, pathname?: string): string | null {
   const normalized = (role || "").toUpperCase();
+  if (!KNOWN_INTERNAL_ROLES.has(normalized)) return "/login";
   if (normalized === "GATE_KIOSK" && pathname !== "/terminal") return "/terminal";
   if (normalized === "RECEPTION" && pathname !== "/pending") return "/pending";
   return null;
@@ -72,7 +59,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
-    ensureApiAuthRedirectPatched();
+    const onUnauthorized = () => {
+      setUser(null);
+      if (window.location.pathname !== "/login") {
+        router.replace("/login");
+      }
+    };
+    window.addEventListener("hinthar:unauthorized", onUnauthorized);
+    return () => window.removeEventListener("hinthar:unauthorized", onUnauthorized);
+  }, [router]);
+
+  useEffect(() => {
     let active = true;
 
     async function verifySession() {
@@ -80,8 +77,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const res = await fetch("/api/auth/me", { cache: "no-store" });
         if (!res.ok) throw new Error("Session invalid");
         const data = await res.json();
+        const role = String(data?.user?.role || "").toUpperCase();
+        if (!data?.user || !KNOWN_INTERNAL_ROLES.has(role)) {
+          throw new Error("Unknown or missing staff role");
+        }
         if (!active) return;
-        setUser(data.user || null);
+        resetUnauthorizedFlag();
+        setUser(data.user);
       } catch {
         if (!active) return;
         setUser(null);
@@ -140,6 +142,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const completeSession = useCallback(
     (data: { user?: AuthUser }) => {
+      resetUnauthorizedFlag();
       setUser(data.user || null);
       router.replace(getRoleHomePath(data.user?.role));
     },
@@ -148,7 +151,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(
     async (email: string, password: string): Promise<OtpChallenge | null> => {
-      const res = await fetch("/api/auth/login", {
+      const res = await apiFetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -175,7 +178,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const verifyOtp = useCallback(
     async (challengeId: string, code: string) => {
-      const res = await fetch("/api/auth/verify-otp", {
+      const res = await apiFetch("/api/auth/verify-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ challengeId, code }),
@@ -190,7 +193,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const resendOtp = useCallback(async (challengeId: string): Promise<OtpChallenge> => {
-    const res = await fetch("/api/auth/resend-otp", {
+    const res = await apiFetch("/api/auth/resend-otp", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ challengeId }),
@@ -206,6 +209,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(() => {
     setUser(null);
+    if (typeof window !== "undefined") {
+      // Clear cached school/student PII on logout (safe for shared kiosk/office browsers).
+      try {
+        window.localStorage.removeItem("hinthar_attendance_store_v1");
+        window.localStorage.removeItem("hinthar_schedule_store_v1");
+        window.localStorage.removeItem("hinthar_browser_sync_queue_v1");
+      } catch {
+        // Ignore storage access errors
+      }
+    }
     void fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
     router.replace("/login");
   }, [router]);

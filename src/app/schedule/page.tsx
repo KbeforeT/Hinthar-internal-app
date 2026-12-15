@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { AdminShell } from "@/components/AdminShell";
+import { schoolDate } from "@/lib/date-utils";
 import { useAuth } from "@/components/AuthProvider";
 import { CoverCard, type CoverPresetId } from "@/components/CoverCard";
 import {
@@ -124,6 +125,7 @@ export default function SchedulePage() {
   const [pendingSchedules, setPendingSchedules] = useState<VersionedScheduleItem[]>([]);
   const [archivedSchedules, setArchivedSchedules] = useState<VersionedScheduleItem[]>([]);
   const [versionBusyId, setVersionBusyId] = useState<string | null>(null);
+  const [footerMenu, setFooterMenu] = useState<"delete" | "save" | null>(null);
 
   const [majorFilter, setMajorFilter] = useState<string>("ALL");
 
@@ -160,8 +162,9 @@ export default function SchedulePage() {
   useEffect(() => {
     const timer = setTimeout(() => {
       const now = new Date();
-      const today = now.toISOString().slice(0, 10);
-      const endMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10);
+      const today = schoolDate(now);
+      const [y, m] = today.split("-").map(Number);
+      const endMonth = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
       setTodayStr(today);
       setFromDate(today);
       setToDate(endMonth);
@@ -1576,62 +1579,122 @@ export default function SchedulePage() {
                 )}
               </div>
 
-              <div className="p-4 border-t border-zinc-200 flex items-center justify-between gap-2 bg-zinc-50">
+              <div className="shrink-0 px-4 py-3 border-t border-black/[0.08] bg-[#F5F5F7]/80 flex items-center justify-between gap-2">
                 {editingCol ? (
                   <button
                     type="button"
                     disabled={cohortSchedules.some((s) => s.startTime === editingCol.start)}
                     onClick={() => handleDeleteColumn(editingCol)}
-                    className="px-3 py-2 rounded-md border border-red-300 text-red-600 text-xs font-medium hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="h-9 px-3 rounded-xl border border-red-200 bg-white text-red-600 text-xs font-semibold hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap transition"
                   >
                     Delete Column
                   </button>
                 ) : editingSlot ? (
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => void handleDeleteSlot(editingSlot.id)}
-                      className="px-3 py-2 rounded-md border border-red-300 text-red-600 text-xs font-medium hover:bg-red-50"
-                    >
-                      Delete
-                    </button>
+                  <div className="relative">
                     <button
                       type="button"
                       disabled={saving}
-                      onClick={() => void handleStageDelete(editingSlot.id)}
-                      className="px-3 py-2 rounded-md border border-amber-300 bg-amber-50 text-amber-800 text-xs font-medium hover:bg-amber-100 disabled:opacity-50"
+                      onClick={() => setFooterMenu((m) => (m === "delete" ? null : "delete"))}
+                      className="inline-flex h-9 items-center gap-1.5 px-3 rounded-xl border border-red-200 bg-white text-red-600 text-xs font-semibold hover:bg-red-50 disabled:opacity-50 whitespace-nowrap transition"
                     >
-                      Stage Delete
+                      <span>Delete</span>
+                      <span aria-hidden="true" className="text-[10px]">&#9662;</span>
                     </button>
+                    {footerMenu === "delete" && (
+                      <div className="absolute bottom-full left-0 mb-2 w-48 rounded-xl border border-black/[0.08] bg-white p-1 shadow-lg z-20">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFooterMenu(null);
+                            void handleDeleteSlot(editingSlot.id);
+                          }}
+                          className="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 transition"
+                        >
+                          Delete now
+                        </button>
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => {
+                            setFooterMenu(null);
+                            void handleStageDelete(editingSlot.id);
+                          }}
+                          className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-amber-800 hover:bg-amber-50 disabled:opacity-50 transition"
+                        >
+                          Stage delete (Coming)
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <span />
                 )}
-                <div className="flex flex-wrap gap-2">
+
+                <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
-                    onClick={() => setDrawerOpen(false)}
-                    className="px-4 py-2 rounded-md border border-zinc-300 bg-white text-xs font-medium hover:bg-zinc-100"
+                    onClick={() => {
+                      setFooterMenu(null);
+                      setDrawerOpen(false);
+                    }}
+                    className="h-9 px-3.5 rounded-xl border border-black/[0.1] bg-white text-[#1D1D1F] text-xs font-medium hover:bg-black/[0.03] whitespace-nowrap transition"
                   >
                     Cancel
                   </button>
-                  {!editingCol && (
+
+                  {editingCol ? (
                     <button
-                      type="button"
+                      type="submit"
                       disabled={saving}
-                      onClick={() => void handleStagePending()}
-                      className="px-4 py-2 rounded-xl border border-amber-500 bg-amber-50 text-amber-900 text-xs font-semibold hover:bg-amber-100 disabled:opacity-50"
+                      onClick={() => setFooterMenu(null)}
+                      className="h-9 px-4 rounded-xl bg-[#007AFF] text-white text-xs font-semibold hover:bg-[#0062CC] disabled:opacity-50 whitespace-nowrap transition"
                     >
-                      {saving ? "SAVING..." : "Save as Coming (Pending)"}
+                      {saving ? "Saving..." : "Update Time"}
                     </button>
+                  ) : (
+                    <div className="relative inline-flex items-stretch">
+                      <button
+                        type="submit"
+                        disabled={saving}
+                        onClick={() => setFooterMenu(null)}
+                        className="h-9 px-4 rounded-l-xl bg-[#007AFF] text-white text-xs font-semibold hover:bg-[#0062CC] disabled:opacity-50 whitespace-nowrap transition"
+                      >
+                        {saving ? "Saving..." : "Save"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={saving}
+                        aria-label="More save options"
+                        onClick={() => setFooterMenu((m) => (m === "save" ? null : "save"))}
+                        className="h-9 px-2 rounded-r-xl bg-[#007AFF] text-white border-l border-white/25 hover:bg-[#0062CC] disabled:opacity-50 transition"
+                      >
+                        <span aria-hidden="true" className="text-[10px]">&#9662;</span>
+                      </button>
+                      {footerMenu === "save" && (
+                        <div className="absolute bottom-full right-0 mb-2 w-52 rounded-xl border border-black/[0.08] bg-white p-1 shadow-lg z-20">
+                          <button
+                            type="submit"
+                            disabled={saving}
+                            onClick={() => setFooterMenu(null)}
+                            className="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7] disabled:opacity-50 transition"
+                          >
+                            Apply now
+                          </button>
+                          <button
+                            type="button"
+                            disabled={saving}
+                            onClick={() => {
+                              setFooterMenu(null);
+                              void handleStagePending();
+                            }}
+                            className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-amber-800 hover:bg-amber-50 disabled:opacity-50 transition"
+                          >
+                            Save as Coming (Pending)
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   )}
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="px-5 py-2 rounded-xl bg-[#007AFF] text-white text-xs font-semibold hover:bg-[#0062CC] disabled:opacity-50"
-                  >
-                    {saving ? "SAVING..." : editingCol || editingSlot ? "UPDATE TIME" : "SAVE PERIOD"}
-                  </button>
                 </div>
               </div>
             </form>

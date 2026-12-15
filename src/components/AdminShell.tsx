@@ -1,32 +1,23 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useScheduleStore } from "@/components/ScheduleStoreProvider";
 import { useAttendanceStore } from "@/components/AttendanceStoreProvider";
 import { useBrowserSyncStore } from "@/components/BrowserSyncStoreProvider";
 import { useAuth } from "@/components/AuthProvider";
-
-const CORE_MODULES = [
-  { href: "/", label: "Admin Hub", icon: "hub" },
-  { href: "/academic-setup", label: "Directory", icon: "directory" },
-  { href: "/schedule", label: "Schedules", icon: "schedule" },
-  { href: "/teachers", label: "Teachers", icon: "teachers" },
-  { href: "/attendance", label: "Student Attendance", icon: "attendance" },
-  { href: "/teacher-attendance", label: "Teacher Attendance", icon: "teacher-attendance" },
-  { href: "/guide-attendance", label: "Guide Attendance", icon: "teacher-attendance" },
-  { href: "/finance", label: "Finance", icon: "payroll" },
-  { href: "/grading", label: "Exams & Grades", icon: "attendance" },
-  { href: "/academic-year", label: "Academic Calendar", icon: "calendar" },
-] as const;
-
-// Payroll is a sub-app of Finance (Finance > Payroll / Payment).
-const FINANCE_SUBMODULES = [{ href: "/payroll", label: "Payroll" }] as const;
-const FINANCE_ROLES = ["ADMIN", "FINANCE_ADMIN"];
+import {
+  canAccessFinanceSubmenu,
+  canAccessGateCheckIn,
+  FINANCE_SUBMODULES,
+  getVisibleModulesForRole,
+  type CoreNavIcon,
+} from "@/constant/routing/role-menu-registry";
 
 type NavIconName =
-  | (typeof CORE_MODULES)[number]["icon"]
+  | CoreNavIcon
   | "qr"
   | "scan"
   | "pending"
@@ -61,6 +52,15 @@ function NavIcon({ name, className = "h-4 w-4 shrink-0" }: { name: NavIconName; 
           <circle cx="9" cy="7" r="4" />
           <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
           <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      );
+    case "snowflake":
+      return (
+        <svg {...props}>
+          <line x1="12" y1="2" x2="12" y2="22" />
+          <line x1="2" y1="12" x2="22" y2="12" />
+          <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+          <line x1="19.07" y1="4.93" x2="4.93" y2="19.07" />
         </svg>
       );
     case "schedule":
@@ -110,6 +110,20 @@ function NavIcon({ name, className = "h-4 w-4 shrink-0" }: { name: NavIconName; 
           <line x1="8" y1="2" x2="8" y2="6" />
           <line x1="3" y1="10" x2="21" y2="10" />
           <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" />
+        </svg>
+      );
+    case "megaphone":
+      return (
+        <svg {...props}>
+          <path d="M3 11l18-5v12L3 13v-2z" />
+          <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+        </svg>
+      );
+    case "shield":
+      return (
+        <svg {...props}>
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <path d="m9 12 2 2 4-4" />
         </svg>
       );
     case "qr":
@@ -187,23 +201,11 @@ export function AdminShell({
   const { flushAttendance } = useAttendanceStore();
   const { flushQueue } = useBrowserSyncStore();
   const { user } = useAuth();
-  const role = (user?.role || "ADMIN").toUpperCase();
+  const role = (user?.role || "").toUpperCase();
 
-  const visibleModules = CORE_MODULES.filter((item) => {
-    if (role === "ADMIN") return true;
-    if (role === "STUDENT_SERVICE_ADMIN") {
-      return ["/", "/academic-setup", "/attendance"].includes(item.href);
-    }
-    if (role === "ACADEMIC_ADMIN") {
-      return ["/", "/academic-setup", "/schedule", "/teachers", "/teacher-attendance", "/guide-attendance", "/grading", "/academic-year"].includes(item.href);
-    }
-    if (role === "FINANCE_ADMIN") {
-      return ["/", "/academic-setup", "/finance"].includes(item.href);
-    }
-    return item.href === "/";
-  });
-
-  const canAccessCheckIn = role === "ADMIN" || role === "STUDENT_SERVICE_ADMIN";
+  const visibleModules = getVisibleModulesForRole(role);
+  const canAccessCheckIn = canAccessGateCheckIn(role);
+  const showFinanceSubmenu = canAccessFinanceSubmenu(role);
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   useEffect(() => {
@@ -222,18 +224,26 @@ export function AdminShell({
           <div className="space-y-6">
             <div className="flex items-center justify-between gap-2 px-1">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#007AFF] to-[#5856D6] text-white shadow-xs">
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-                    <path d="M6 12v5c3 3 9 3 12 0v-5" />
-                  </svg>
+                <div className="relative h-9 w-9 shrink-0 flex items-center justify-center">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -inset-1 rounded-full bg-[radial-gradient(circle,rgba(201,162,39,0.28)_0%,rgba(30,58,138,0.14)_58%,transparent_78%)] blur-xs"
+                  />
+                  <Image
+                    src="/hinthar-logo-mark.png"
+                    alt="Hinthar Logo"
+                    width={36}
+                    height={36}
+                    priority
+                    className="relative h-9 w-9 object-contain select-none"
+                  />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#86868B]">
+                  <h2
+                    style={{ fontFamily: "var(--font-cinzel), Georgia, serif" }}
+                    className="text-[13px] font-bold leading-tight tracking-[0.12em] uppercase bg-gradient-to-r from-[#13295B] via-[#1E3A8A] to-[#B8922E] bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(30,58,138,0.22)] select-none"
+                  >
                     Hinthar Education
-                  </p>
-                  <h2 className="text-[14px] font-semibold tracking-tight text-[#1D1D1F] truncate">
-                    Education SMS
                   </h2>
                 </div>
               </div>
@@ -288,7 +298,7 @@ export function AdminShell({
                   </Link>
                 );
 
-                if (item.href !== "/finance" || !FINANCE_ROLES.includes(role)) {
+                if (item.href !== "/finance" || !showFinanceSubmenu) {
                   return moduleLink;
                 }
 

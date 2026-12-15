@@ -21,8 +21,15 @@ export async function POST(req: NextRequest) {
   const user = data.user || {};
   const userId = Number(user.id ?? 0);
   const userEmail = String(user.email ?? "");
-  const userRole = String(user.role || "ADMIN");
-  await createSessionCookie({ userId, email: userEmail, role: userRole }, data.accessToken);
+  const userRole = String(user.role || "").trim().toUpperCase();
+  if (!userRole) {
+    return NextResponse.json({ error: "Missing staff role on account." }, { status: 403 });
+  }
+  await createSessionCookie(
+    { userId, email: userEmail, role: userRole },
+    data.accessToken,
+    data.refreshToken
+  );
   return NextResponse.json({
     ok: true,
     user: { id: userId, email: userEmail, role: userRole },

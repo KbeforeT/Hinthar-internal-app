@@ -33,6 +33,16 @@ export default function AdminLoginPage() {
         setLoading(false);
         return;
       }
+      if (data.otpRequired) {
+        setChallenge({
+          challengeId: data.challengeId,
+          maskedEmail: data.maskedEmail,
+          expiresInSeconds: data.expiresInSeconds,
+        });
+        setPassword("");
+        setLoading(false);
+        return;
+      }
       window.location.href = "/";
     } catch {
       setError("Network error during Google sign-in.");
@@ -110,15 +120,31 @@ export default function AdminLoginPage() {
         onSubmit={handleSubmit}
         className="w-full max-w-[350px] rounded-2xl bg-white px-7 py-8 sm:px-8 sm:py-9 shadow-[0_24px_60px_rgba(15,23,42,0.12)]"
       >
-        <div className="flex justify-center pb-6">
-          <Image
-            src="/hinthar-logo-mark.png"
-            alt="Hinthar Logo"
-            width={120}
-            height={120}
-            priority
-            className="h-28 w-28 object-contain select-none"
-          />
+        <div className="flex flex-col items-center pb-6">
+          <div className="relative">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(201,162,39,0.22)_0%,rgba(30,58,138,0.10)_55%,transparent_75%)] blur-md"
+            />
+            <Image
+              src="/hinthar-logo-mark.png"
+              alt="Hinthar Logo"
+              width={120}
+              height={120}
+              priority
+              className="relative h-24 w-24 object-contain select-none"
+            />
+          </div>
+          <h1
+            style={{ fontFamily: "var(--font-cinzel), Georgia, serif" }}
+            className="mt-3 text-center text-[22px] font-bold tracking-[0.18em] bg-gradient-to-r from-[#13295B] via-[#1E3A8A] to-[#B8922E] bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(30,58,138,0.18)] select-none"
+          >
+            HINTHAR
+          </h1>
+          <div className="my-1.5 h-[1.5px] w-16 bg-gradient-to-r from-transparent via-[#C9A227] to-transparent" />
+          <p className="text-center text-[10.5px] font-semibold tracking-[0.38em] text-[#4E5E7E] uppercase select-none">
+            Education
+          </p>
         </div>
 
         {error && (
@@ -167,11 +193,13 @@ export default function AdminLoginPage() {
           </div>
         ) : (        <div className="space-y-2.5">
           <input
+            id="email"
+            name="email"
             type="email"
             required
             aria-label="Email"
             placeholder="Email"
-            autoComplete="email"
+            autoComplete="username"
             inputMode="email"
             autoCapitalize="none"
             autoCorrect="off"
@@ -182,6 +210,8 @@ export default function AdminLoginPage() {
             className="h-[40px] w-full rounded-lg border border-[#C5CCD6] bg-[#FAFBFD] px-3.5 text-[14px] text-[#1D1D1F] placeholder:text-[#7A818B] transition focus:bg-white focus:border-[#3B6CB7] focus:outline-none focus:ring-3 focus:ring-[#3B6CB7]/15"
           />
           <input
+            id="password"
+            name="password"
             type="password"
             required
             aria-label="Password"

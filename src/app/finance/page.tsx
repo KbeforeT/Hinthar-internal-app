@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AdminShell } from "@/components/AdminShell";
+import { schoolDate } from "@/lib/date-utils";
 
 type CampusItem = { id: string; name: string };
 type StudentItem = { id: number; uniqueCode: string; name: string; className?: string | null };
@@ -103,7 +104,7 @@ export default function FinancePage() {
     category: "OPERATIONS",
     amountMmk: "",
     campusId: "",
-    spentAt: new Date().toISOString().slice(0, 10),
+    spentAt: schoolDate(),
   }));
 
   const [feeForm, setFeeForm] = useState({
@@ -286,6 +287,9 @@ export default function FinancePage() {
 
   return (
     <AdminShell title={titleMap[activeApp]}>
+      <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
+        <strong>Preview Only:</strong> Fees, invoices, and expenses rules are pending Hinthar Finance Department sign-off. <strong>Payroll</strong> rules are active and verified separately.
+      </div>
       {activeApp === "hub" ? (
         <div className="space-y-4 pt-2">
           <div>

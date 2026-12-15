@@ -1,5 +1,6 @@
 "use client";
 
+import { schoolDate } from "@/lib/date-utils";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
@@ -133,7 +134,7 @@ type PersistedState = {
 };
 
 function todayIso() {
-  return new Date().toISOString().slice(0, 10);
+  return schoolDate();
 }
 
 function applyPendingOps(

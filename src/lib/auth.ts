@@ -3,6 +3,7 @@ import { cookies, headers } from "next/headers";
 
 export const COOKIE_NAME = "hinthar_checkin_session";
 export const ACCESS_TOKEN_COOKIE = "hinthar_access_token";
+export const REFRESH_TOKEN_COOKIE = "hinthar_refresh_token";
 
 function getSecret() {
   const s = process.env.JWT_SECRET?.trim();
@@ -13,22 +14,27 @@ function getSecret() {
 export interface SessionPayload {
   userId: number;
   email: string;
-  role?: string;
+  role: string;
   exp?: number;
 }
 
 export async function createSessionCookie(
-  payload: { userId: number; email: string; role?: string },
-  accessToken?: string
+  payload: { userId: number; email: string; role: string },
+  accessToken?: string,
+  refreshToken?: string
 ) {
+  const cleanRole = payload.role?.trim().toUpperCase();
+  if (!cleanRole) {
+    throw new Error("Cannot create session cookie without an explicit staff role.");
+  }
   const token = await new SignJWT({
     userId: payload.userId,
     email: payload.email,
-    role: payload.role || "admin",
+    role: cleanRole,
   })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("24h")
+    .setExpirationTime("7d")
     .sign(getSecret());
 
   const store = await cookies();
@@ -37,7 +43,7 @@ export async function createSessionCookie(
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24,
+    maxAge: 60 * 60 * 24 * 7,
   });
 
   if (accessToken) {
@@ -46,10 +52,22 @@ export async function createSessionCookie(
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
-      maxAge: 60 * 60 * 24,
+      maxAge: 60 * 15,
     });
   } else {
     store.delete(ACCESS_TOKEN_COOKIE);
+  }
+
+  if (refreshToken) {
+    store.set(REFRESH_TOKEN_COOKIE, refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7,
+    });
+  } else if (accessToken === undefined) {
+    store.delete(REFRESH_TOKEN_COOKIE);
   }
 }
 
@@ -57,6 +75,16 @@ export async function clearSessionCookie() {
   const store = await cookies();
   store.delete(COOKIE_NAME);
   store.delete(ACCESS_TOKEN_COOKIE);
+  store.delete(REFRESH_TOKEN_COOKIE);
+}
+
+export async function getRefreshToken(): Promise<string | null> {
+  try {
+    const store = await cookies();
+    return store.get(REFRESH_TOKEN_COOKIE)?.value || null;
+  } catch {
+    return null;
+  }
 }
 
 export async function getAccessToken(): Promise<string | null> {

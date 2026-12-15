@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
+import { schoolDate } from "@/lib/date-utils";
 
 type GradeRule = {
   id: string;
@@ -58,7 +59,7 @@ export default function GradingPage() {
     classId: "",
     courseId: "",
     levelId: "",
-    examDate: new Date().toISOString().slice(0, 10),
+    examDate: schoolDate(),
     maxMarks: "100",
   });
 

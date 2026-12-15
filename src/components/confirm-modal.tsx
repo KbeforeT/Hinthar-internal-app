@@ -10,6 +10,7 @@ export function ConfirmModal({
   onConfirm,
   onCancel,
   loading = false,
+  confirmLabel = "Confirm Revert",
 }: {
   open: boolean
   title: string
@@ -17,6 +18,7 @@ export function ConfirmModal({
   onConfirm: () => void | Promise<void>
   onCancel: () => void
   loading?: boolean
+  confirmLabel?: string
 }) {
   if (!open) return null
 
@@ -45,7 +47,7 @@ export function ConfirmModal({
             className="inline-flex h-8 items-center gap-1.5 rounded-sm bg-red-600 px-3 font-mono text-xs font-semibold text-white uppercase hover:bg-red-700 disabled:opacity-50"
           >
             {loading && <Loader2 className="size-3.5 animate-spin" />}
-            Confirm Revert
+            {confirmLabel}
           </button>
         </div>
       </div>

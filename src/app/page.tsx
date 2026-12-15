@@ -4,9 +4,10 @@ import React, { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AdminShell } from "@/components/AdminShell";
-import { CoverCard, type CoverPresetId } from "@/components/CoverCard";
+import { CoverCard } from "@/components/CoverCard";
 import { cachedFetchJson } from "@/lib/client-cache";
 import { InlineRecordsWorkspace } from "@/components/InlineRecordsWorkspace";
+import { DashboardSummaryStrip } from "@/features/dashboard/DashboardSummaryStrip";
 
 type StudentRecord = {
   id: string | number;
@@ -447,12 +448,8 @@ export default function AdminHubPage() {
       if (fetchedQr.src.startsWith("data:image")) {
         return fetchedQr.src;
       }
-      if (fetchedQr.failed) {
-        const fallbackValue =
-          toSafeText((selectedStudent as Record<string, unknown>).checkInToken) ||
-          getStudentCode(selectedStudent);
-        return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(fallbackValue)}`;
-      }
+      // Never send check-in bearer tokens to third-party QR services (e.g. api.qrserver.com).
+      return "";
     }
     return "";
   }, [selectedStudent, fetchedQr]);
@@ -530,7 +527,9 @@ export default function AdminHubPage() {
         <InlineRecordsWorkspace onUpdated={loadStudents} />
 
         {view === "hub" ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 max-w-3xl mx-auto pt-2">
+          <div className="space-y-6">
+            <DashboardSummaryStrip />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 max-w-3xl mx-auto pt-2">
             <CoverCard
               cardKey="admin:hub:students"
               title="Student Information"
@@ -552,6 +551,7 @@ export default function AdminHubPage() {
               defaultPreset="cobalt-pixels"
               href="/teacher-timetable"
             />
+            </div>
           </div>
         ) : (
           <div className="space-y-5">

@@ -2,84 +2,91 @@
 
 Record durable architectural, security, and product decisions here with their date, rationale, and consequences.
 
-## 2026-11-30 (Baseline) â€” Centralized NestJS + PostgreSQL Backend (`Hinthar-core-backend`)
+## 2026-11-30 to 2026-12-12 — Foundational Platform Decisions (Summary)
 
-- **Decision**: Consolidate school data, authentication, student directory, academic setup, scheduling, and attendance persistence into `Hinthar-core-backend` (NestJS 11 + Prisma 6 + PostgreSQL on port `8000` with `/api/v1` prefix) instead of maintaining separate databases per Next.js app.
-- **Reason**: Allow `hinthar-checkin-standalone` and `hinthar-student-service-admin` (and planned future modules) to share one PostgreSQL schema (`hinthar_core`) and unified JWT authentication.
-- **Consequences**:
-  - `hinthar-checkin-standalone` route handlers proxy to `BACKEND_API_URL`; its local `prisma/schema.prisma` and `src/lib/prisma.ts` are legacy artifacts no longer used by runtime routes.
-  - Both frontend apps depend on `Hinthar-core-backend` being reachable on port `8000` (returning `502` or `503` if down).
+- **Centralized NestJS + Prisma + PostgreSQL Core (`8000`)** with Next.js 16 BFF `/api/*` proxies (`httpOnly` cookies) and PostgreSQL-backed `PendingScan` → `CheckIn` multi-station gate verification.
+- **Combined-Cohort Teacher Deduplication**: Simultaneous teaching across multiple classes (`K2B + K4`) deduplicates by `(teacherId, date, startTime, endTime)` as **1 session** for hours taught and `MMK` payroll.
+- **History-Safe Schedule Versioning**: `ClassSchedule` tracks `ACTIVE | PENDING | ARCHIVED` with `effectiveFrom`/`effectiveTo` and `ScheduleSession` snapshots so timetable edits never rewrite historical attendance.
+- **Local JWKS Google Sign-In & Email OTP**: Internal Email + Password login (`POST /auth/login`) signs in directly without OTP, while internal **Continue with Google** (`POST /auth/google`) verifies Google ID tokens locally against Google's JWKS and requires a single-use 6-digit email OTP (`OTP_ENABLED=true` in production).
+- **Payroll as a Sub-App of Finance**: `/payroll` lives under `/finance` (`FINANCE_SUBMODULES`).
 
-## 2026-11-30 (Baseline) â€” PostgreSQL-Backed `PendingScan` Queue for Multi-Station Check-In
+## 2026-12-14 — BuilderPros Monorepo Split & `@hinthar/sdk` Boundary
 
-- **Decision**: Persist Station 1 kiosk scans in the `PendingScan` table (`unique` per `studentId`) via `POST /api/v1/attendance/pending` and `GET /api/v1/attendance/pending`, rather than keeping pending scans only in browser/process memory.
-- **Reason**: Support separate Gate Kiosk (`/terminal`) and Reception Verification (`/pending`) stations across devices/tabs without losing queued scans on refresh.
-- **Consequences**: Reception polls `/api/pending-scans` every 2 seconds; committing a check-in atomically creates `CheckIn` and cleans up `PendingScan`.
+- **Decision**: Consolidate the separate backend and frontend repositories into **one TypeScript monorepo** modeled after `theBuilderPros/TheFlutterBuilderProsApp`: unified root `AGENTS.md` + `context/` + `docs/<sub-feature>/`, pure `packages/hinthar-sdk` (`@hinthar/sdk` enforced by `sdk-import-boundary.test.mjs`), `apps/core-backend`, `apps/internal-admin` (`constant/`, `core/`, `features/<mini-app>/`), and target `apps/external-mobile`.
+- **Reason**: Eliminates cross-repo TypeScript contract drift across Backend, Internal Web, and the upcoming External Mobile app while enforcing strict feature modularity and a single source of documentation truth.
+- **Consequences**: All tasks run and verify from the monorepo root (`npm run test:sdk`, `npm run typecheck`, `npm run lint`, `npm run test:smoke`) and update the single root `context/` folder.
 
-## 2026-11-30 (Baseline) â€” Next.js BFF API Proxy Pattern
+## 2026-12-14 — Shwe Padauk Single-Campus Default Mode (`CMP-SP`)
 
-- **Decision**: Keep client components in both Next.js apps calling local `/api/*` Route Handlers instead of calling `Hinthar-core-backend` directly from the browser.
-- **Reason**: Keep auth cookies `httpOnly`, avoid exposing backend tokens to client JavaScript, and allow BFF enrichment/fallback logic (e.g., merging `/attendance/roll` with `/student-management`, or falling back from `/student-management` to `/students`).
-- **Consequences**:
-  - `hinthar-student-service-admin` stores the backend JWT in `hinthar_access_token` alongside `hinthar_checkin_session`.
-  - `hinthar-checkin-standalone` re-signs a local `hinthar_checkin_session` JWT without `role`, which currently causes `403 Forbidden` on backend `@Roles(StaffRole.ADMIN)` endpoints (tracked as an open defect in [current-state.md](./current-state.md) and [progress-tracker.md](./progress-tracker.md)).
+- **Decision**: Operate in single-campus default mode for **Shwe Padauk (`CMP-SP`)** first: defer multi-campus UI selectors while resolving `CMP-SP` automatically in `ScopeGuard` and `BaseScopedRepository` whenever a staff user's `campusId` is `null`.
+- **Reason**: All `162` real students, `23` classes, and `285` schedules belong to Shwe Padauk; previously, `campusId: null` on seeded staff caused `ScopeGuard` to block non-admin roles with `403`.
+- **Consequences**: Operational staff (`RECEPTION`, `GATE_KIOSK`, `STUDENT_SERVICE_ADMIN`, `ACADEMIC_ADMIN`, `FINANCE_ADMIN`) work immediately on Shwe Padauk data while `campusId` remains populated in PostgreSQL for zero-rework multi-branch expansion later.
 
-## 2026-11-30 (Baseline) â€” Monochrome Zinc + Tailwind CSS v4 UI System
+## 2026-12-14 — Retirement of `admin@hinthar.edu.mm` & Two-Place `SUPER_ADMIN`-Only Account Creation
 
-- **Decision**: Standardize both Next.js interfaces on Tailwind CSS v4 with a monochrome Zinc palette (`bg-zinc-50`, `bg-white`, `bg-zinc-900`/`950`, `font-mono` metadata/codes) and semantic status colors (`emerald`, `amber`, `sky`, `red`) for attendance states.
-- **Reason**: Keep kiosk, reception, and admin views crisp, readable, and consistent across apps without introducing heavy component libraries.
-- **Consequences**: Shared UI primitives are lightweight local components per app; no shared cross-repo UI package exists.
+- **Decision**: Permanently delete `admin@hinthar.edu.mm`, promote `kthu00415@gmail.com` to `StaffRole.SUPER_ADMIN`, restrict **all** internal account creation/management exclusively to `SUPER_ADMIN`, and split creation across **two separate places**:
+  1. `/staff-accounts` (`POST /api/v1/auth/staff`) for `ADMIN` and operational staff (`SUPER_ADMIN` forbidden).
+  2. `/super-admins` inside `/profile` (`POST /api/v1/auth/super-admins`) requiring the caller's current `SUPER_ADMIN` password + `ConfirmModal` + `AuditLog`.
+- **Reason**: Prevents accidental or unauthorized creation of `SUPER_ADMIN` or `ADMIN` accounts and eliminates default/shared `admin@hinthar.edu.mm` credentials.
+- **Consequences**: Regular `ADMIN` accounts manage daily school operations but receive `403` on `/auth/staff` and `/auth/super-admins`.
 
-## 2026-11-30 â€” Workspace-Level `context/` and `AGENTS.md` Documentation Structure
+## 2026-12-14 — Single Subject Truth (`Course`), Zero-Loss `onDelete: Restrict`, and Target Expo React Native SuperApp
 
-- **Decision**: Add `AGENTS.md` and `context/*.md` at the workspace root (`c:\Users\D3LL\Desktop\The Project`) covering all three sub-projects, while preserving `hinthar-student-service-admin/AGENTS.md` (auto-managed by Next.js 16).
-- **Reason**: Provide a single source of truth for product scope, verified runtime state, architecture, standards, UI conventions, decisions, and progress across all three repositories.
-- **Consequences**: Every implementation task must update the affected `context/` files in the same task and report both updated context files and verification commands run.
+- **Decision**:
+  1. Retire unused `Subject` and `ClassSubject` (`0` rows) so `Course` (`37` rows) is the sole subject table, paired with `StudentSubjectEnrollment`.
+  2. Replace `onDelete: Cascade` on historical evidence tables with `onDelete: Restrict` + `deletedAt` soft-deletes.
+  3. Keep `apps/internal-admin` as a **Next.js 16 Web App** for office staff (removing `/portal` from it) and target **React Native (`Expo`)** (`apps/external-mobile`, Android APK/Play Store + iOS App Store) for Students, Parents, and Teachers with native `DevicePushToken` (`EXPO | FCM | APNS`) notifications triggered on Gate `CheckIn` confirmation, `ONLINE`-only exam answer-photo uploads, and frozen Finance rules pending Finance team interview.
+- **Reason**: Native Expo mobile delivers reliable KBZPay-style lock-screen arrival alerts on both Android and iOS without Safari PWA home-screen workarounds, while scoping file storage strictly to `ONLINE` exams avoids storage bloat.
+- **Consequences**: `POST /api/v1/attendance/commit` already records `GATE_ARRIVAL` parent `Notification` rows in PostgreSQL; live FCM/APNs push dispatch and `apps/external-mobile` screens will be built in the next phase.
 
-## 2026-11-30 â€” Client-Side Editable Cover Photos on Dashboard Cards (`CoverCard`)
+## 2026-12-14 — Event Announcements & Direct Student Notices Policy (Target Design)
 
-- **Decision**: Render hub, setup, schedule year, and check-in cohort boxes using a shared `CoverCard` component per app with 6 built-in SVG geometric cover presets and client-side image upload compressed via `<canvas>` and persisted in `localStorage` (`hinthar.boxCovers.v1` / `hinthar.checkin.boxCovers.v1`).
-- **Reason**: Provide immediate photo customization directly in the card photo area without requiring backend schema or file-storage changes.
-- **Consequences**: Custom card cover photos are now persisted in PostgreSQL (`CardCover` via `/api/v1/card-covers` + `/api/card-covers` BFF routes) and cached in `localStorage` (`hinthar.boxCovers.v1` / `hinthar.checkin.boxCovers.v1`) so uploaded covers sync across all Chrome profiles and devices.
+- **Decision**:
+  1. **Recipients for Direct Student Notices**: Every individual student notice/warning automatically notifies **both the Student AND their linked Parent(s)**.
+  2. **Sender Authority**: Owned by **`STUDENT_SERVICE_ADMIN`** (plus `ADMIN` / `SUPER_ADMIN` by hierarchy); **`TEACHER` cannot send** student notices or broadcast announcements.
+  3. **Phase-1 Delivery Mode**: Persist announcements, student notices, and `Notification` records in **PostgreSQL only** (no email blast right now) until `apps/external-mobile` delivers native push notifications.
+- **Reason**: Keeps official disciplinary/attendance notices controlled by Student Service with automatic parent visibility while avoiding premature email spam before the mobile app launches.
+- **Consequences**: Implementation is queued in `context/progress-tracker.md` after the initial GitHub repository setup.
 
-## 2026-11-30 â€” Major Bundle + Per-Student Subject Override Assignment Model
+## 2026-12-14 — Phased Product Scope & Teacher Exam Mark Editing
 
-- **Decision**: Retain the `Major` (`Major` <-> `Course[]`) curriculum grouping in `Hinthar-core-backend` and pair it with per-student `courseIds` assignment (`Student` <-> `Course[]`) and Cohort/Level inference inspired by the `KbeforeT/Hinthar-dashboard` Subject Catalog + per-student drop/add enrollment flow.
-- **Reason**: Selecting a Major pre-selects that Major's included Subjects on the student record, while explicit `courseIds` lets administrators drop individual Major subjects or add extra electives without duplicating Major definitions.
-- **Consequences**: `StudentManagementService` (`create` and `updateStudent`) auto-resolves Major courses when `courseIds` is omitted and persists exact `courseIds` whenever provided; standalone `StudentSubjectEnrollment` timetable conflict checking from `Hinthar-dashboard` is not implemented yet because `Schedule` uses cohort/teacher/room slots rather than per-student enrollment conflict queries.
+- **Decision**:
+  1. **Delivery Order**: Phase 1 targets **internal office users** (`apps/internal-admin` + `apps/core-backend`); complete Phase 1 hardening (**Rotate/Revoke QR Card**, **Pagination**, **Swagger Docs**, **automated tests**) **before** starting Phase 2 (`apps/external-mobile` for **Students, Teachers, and Parents**).
+  2. **Teacher Exam Marks**: Teachers **enter and can edit** student exam marks for their assigned courses (edits recorded in `AuditLog` for zero-data-loss traceability).
+- **Reason**: Stabilizes the API contract and operations layer before building the mobile SuperApp, while matching Hinthar's classroom workflow where teachers own their exam marks.
+- **Consequences**: Captured as the authoritative product spec in [`../docs/scope-and-spec.md`](../docs/scope-and-spec.md).
 
-## 2026-12-04 — Multi-Portal Role Architecture (Option 3)
+## 2026-12-14 — Retirement of Docker Deployment Path
 
-- **Decision**: Adopt **Option 3 (Separate Portals by Audience)** as the target RBAC architecture: keep `hinthar-student-service-admin` for scoped management admins (`STUDENT_SERVICE_ADMIN`, `ACADEMIC_ADMIN`, `FINANCE_ADMIN`), lock `hinthar-checkin-standalone` stations by role/device (`GATE_KIOSK` -> `/terminal` only, `RECEPTION` -> `/pending` only, `STUDENT_SERVICE_ADMIN` -> `/`), and plan a separate user portal for `TEACHER`, `STUDENT`, and `PARENT` users.
-- **Reason**: Prevents gate phones or reception tablets from ever reaching admin/financial controls, and avoids exposing internal admin UI to students, parents, or teachers.
-- **Consequences**: Implementation requires expanding `StaffRole` in `Hinthar-core-backend`, adding `JwtAuthGuard` + `@Roles(...)` to all backend controllers, locking `/terminal` on gate phones, and eventually building the third end-user portal app.
+- **Decision**: Remove unused Docker files (`deploy/docker-compose.yml`, `apps/*/Dockerfile`, `apps/*/.dockerignore`) and standardize `deploy/README.md` on **non-Docker deployment** (Managed Cloud: Vercel + Render/Railway + Neon Postgres, or Single Linux VPS with Node 22 + PostgreSQL 16 + `systemd` + Nginx).
+- **Reason**: Docker is not required for Hinthar's deployment target and maintaining an unused `docker-compose.yml` caused documentation contradictions and workspace-hoisting build drift.
+- **Consequences**: `deploy/README.md` is now the single authoritative deployment runbook with zero Docker contradiction across `docs/` and `context/`.
 
-## 2026-12-01 — Additive Per-Session Attendance & Academic Year Model
-- **Decision:** Added AcademicYear/Term, Subject, ClassSubject, StudentSessionAttendance, TeacherSessionAttendance, and ImportBatch to Prisma without changing existing models' behavior. `AcademicLevel.stage` (e.g. IGCSE, AS, A2) and `ClassGroup.academicYearId`/`ClassSchedule.classSubjectId` are optional links. Attendance keys on existing `ScheduleSession` (one session = one dated period).
-- **Reason:** Attendance is taken manually per period; teacher hours must be traceable; QR will later write the same rows (`source` = MANUAL/QR/IMPORT). Excel imports are traceable via `ImportBatch` + `sourceRow`.
-- **Consequences:** Daily gate `CheckIn`/`TeacherAttendance` remain for gate-style use. One student belongs to one class (cohort). Legacy `Student.academicYear`/`className` strings are not yet migrated. Schema applied with `prisma db push` (no migrations folder).
+## 2026-12-14 — Split Back to Standalone Micro-Repositories (`Hinthar-core-backend` & `hinthar-student-service-admin`)
 
-## 2026-12-01 — Manual 0 / 0.5 / 1 Attendance Scoring & Teaching Hour Rate
-- **Decision:** Manual attendance for both students and teachers defaults to `PRESENT` (`1`) and records one of three values: `1` (`PRESENT`), `0.5` (`LEAVE`, or legacy `EXCUSED`/`LATE`), or `0` (`ABSENT`). Teacher `LEAVE` (`0.5`) records half of the scheduled session minutes unless `arrivedAt`/`leftAt` are explicitly supplied.
-- **Reason:** Manual entry should be fast (Present by default) while computing accurate student `%` attendance rates and teacher teaching hour rates (`minutesTaught / scheduledMinutes`) plus attendance rates (`scoreSum / sessions`).
-- **Consequences:** `STUDENT_STATUSES` in `Hinthar-core-backend/src/academics/dto/academics.dto.ts` includes `LEAVE`; `GET /academics/reports/students` and `GET /academics/reports/teacher-hours` return session counts (`presentCount`, `leaveCount`, `absentCount`), `scoreSum`, and `%` rates.
+- **Decision**: Keep `KbeforeT/hinthar-education-superapp` on GitHub as a read-only monorepo backup, and operate day-to-day in **two standalone repositories** connected to their original GitHub remotes (`KbeforeT/Hinthar-core-backend` and `KbeforeT/hinthar-student-service-admin`) with shared SDK contracts inlined into `hinthar-student-service-admin/src/lib/sdk/`.
+- **Reason**: Matches the maintainer's familiar standalone repo workflow (`npm install` + `npm run dev` per project, zero workspace hoisting) while preserving 100% of today's new features, tests, security fixes, and commit history.
+- **Consequences**: Each repository has its own `package-lock.json`, `node_modules`, and `.github/workflows/ci.yml`.
 
-## 2026-12-01 — Mixed-Major Cohort Subject Rosters, Academic Calendar Batches & Teacher Hourly Rates
-- **Decision:** Linked `ClassSchedule` directly to `Course` (`ClassSchedule.courseId` auto-resolved from `subject` title/code or passed explicitly), added `AcademicYear.batchSeries` (e.g. `K Series`, `L Series`) + cohort assignment (`PATCH /academics/classes/:classId/academic-year`), and added `Teacher.hourlyRate` (`Float?`).
-- **Reason:** Students inside the same cohort (`K2`, `K3`, `L1`, `L2`) take different majors and subjects; attendance for a subject must filter the cohort down to only the students taking that `Course`, while teacher attendance needs exact session durations (`1h`, `1h 30m`, or arrived/left override) multiplied by hourly rate.
-- **Consequences:** `GET /academics/cohorts/:classId/subjects`, `/sessions`, `/report`, and `GET /academics/sessions/:sessionId/roster` filter by `Course` (`Student.courses` / `courseId` / `Major.courses`). `AcademicCalendar` (`/academic-year`) manages batches and cohort links without introducing a duplicate `Subject` catalog.
+## 2026-12-14 — DB-Backed `tokenVersion`, Live `PortalJwtGuard` Revocation, and Split `JWT_SECRET`
 
-## 2026-12-01 — Combined-Cohort Teacher Session Deduplication & Active-Only Cohort Rosters
-- **Decision:** Exclude `accountStatus = "INACTIVE"` students from `AcademicsService.getCohortStudents`, and group `ClassSchedule` / `ScheduleSession` / `TeacherSessionAttendance` rows by `(teacher, dayOfWeek/date, startTime, endTime)` in `teacherSchedule`, `teacherSessionsForDate`, and `teacherHours`, joining distinct cohort titles with `" + "`.
-- **Reason:** Inactive/transferred students remain in the directory for auditability but must not lower active cohort attendance denominators; teachers frequently teach combined cohorts simultaneously (e.g. `K2A + K4`, `K2B + K3`, `K1 + K3` Biology, `K1 + K2A + K2B + K3 + K4` EFL), which share one teaching time slot and must be counted once in teacher hours and pay.
-- **Consequences:** Cohort/subject attendance rosters match exact active headcounts (`K1=21, K2A=11, K2B=20, K3=18, K4=9, L1=19, L2A=6, L2B=19, L3=18, L4=8, L Online=7`), and teacher registers/hour reports never double-count combined periods.
+- **Decision**:
+  1. Remove in-memory `SERVER_BOOT_ID` (`src/common/boot-id.ts`) and add `StaffUser.tokenVersion Int @default(1)` (migration `20261214142655_add_staff_token_version`). Increment `tokenVersion` on password change, admin password reset, and account deactivation.
+  2. Require `payload.aud === "internal"` explicitly in `JwtAuthGuard` and rethrow explicit `UnauthorizedException` messages.
+  3. Add live DB verification to `PortalJwtGuard` (reject deleted/frozen students, deleted parents, and deleted/archived teachers immediately).
+  4. Rotate `hinthar-student-service-admin/.env.local` `JWT_SECRET` so it differs from `Hinthar-core-backend/.env`.
+- **Reason**: `SERVER_BOOT_ID` logged out all users on every restart and blocked multi-instance horizontal scaling; signature-only portal tokens let frozen students retain access for 24h; sharing `JWT_SECRET` let the frontend env sign backend/portal tokens.
+- **Consequences**: Sessions survive server restarts and revoke immediately on deactivation/password change. Users signed in before migration must sign in once to receive a `tokenVersion` claim.
 
-## 2026-12-01 — Editable Teacher Session List & Substitution (`ScheduleSession.actualTeacherId` + `dayOfWeek: 0` Cover Containers)
-- **Decision:** Model teacher cover/substitution on a scheduled class via `ScheduleSession.actualTeacherId` (preserving the original `ScheduleSession.teacherId`), model ad-hoc extra/cover classes using non-repeating `ClassSchedule` containers (`dayOfWeek: 0`) filtered out of weekly timetable queries (`dayOfWeek: { gte: 1, lte: 7 }`), and soft-cancel (`status: "CANCELLED"`) rather than hard-delete sessions that already hold `StudentSessionAttendance` rows.
-- **Reason:** When one teacher covers another teacher's class slot or takes an extra session, the covering teacher must get the `Present` credit, hours taught, and pay while keeping weekly timetables and historical student attendance intact.
-- **Consequences:** `GET /academics/cohorts/:classId/teachers/:teacherId/sessions` includes both `REGULAR` and `COVER` (`actualTeacherId === teacherId`) rows plus muted `SUBSTITUTED_OUT` indicators for the original teacher, while excluding `SUBSTITUTED_OUT` and `CANCELLED` sessions from that teacher's `Present / Total` denominator.
+## 2026-12-14 — Explicit `Asia/Yangon` Calendar Date Rule
 
-## 2026-12-01 — History-Safe Schedule Versioning & Global Client Schedule Store
-- **Decision:** Added `effectiveFrom`, `effectiveTo`, and `isActive` to `ClassSchedule`, added snapshot fields (`subject`, `courseId`, `room`) to `ScheduleSession`, updated `SchedulesService` (`updateSlot`, `remove`, `batchSync`) to archive old schedule versions instead of mutating/deleting when past or marked sessions exist, and added `ScheduleStoreProvider` in `hinthar-student-service-admin` backed by `localStorage` and a single `POST /api/schedules/batch` sync on Save / navigation / `pagehide`.
-- **Reason:** Timetable period times and assignments change frequently; past attendance lists must retain their exact pre-change period time, subject, room, and teacher, while editing `/schedule` should not spam the backend or lose unsaved drafts on refresh or screen change.
-- **Consequences:** Active weekly timetable queries filter `isActive: true`; session auto-materialization filters `effectiveFrom <= date <= effectiveTo`; `ScheduleSession` queries for attendance lists and reports continue to read archived `ClassSchedule` rows and session snapshots untouched.
+- **Decision**: Pin all business calendar date/month/hour calculations to `Asia/Yangon` (`+06:30`) via `schoolDate()`, `schoolMonth()`, and `getSchoolTimeParts()` on both backend (`src/common/utils/date.util.ts`) and frontend (`src/lib/date-utils.ts`), pin `Environment=TZ=Asia/Yangon` in systemd units, and validate attendance `date` DTOs with `@Matches(/^\d{4}-\d{2}-\d{2}$/)`. Keep pure UTC cursor arithmetic only for looping over already-parsed `YYYY-MM-DD` strings.
+- **Reason**: Mixing server-local, UTC, and browser-local clocks corrupts date keys (`CheckIn.date`, `DailyArchive.date`, finance months) and shifts the 4:30 PM auto-archive by 6.5 hours on a UTC Linux VPS.
+- **Consequences**: Consistent date/month bucketing across local Windows dev and UTC Linux production, and a clean contract for future `.csv` data import/export.
+
+## 2026-12-14 — Shwe Padauk Pilot Scope & Deferred Multi-Campus `DailyArchive`
+
+- **Decision**: Keep `DailyArchive` and attendance queues single-campus for the **Shwe Padauk (`CMP-SP`)** pilot (deferring `DailyArchive.campusId` schema migration until a second campus goes live). Record `.csv` import/export as a planned future onboarding feature.
+- **Reason**: Avoids unnecessary schema churn and operational complexity during the single-campus pilot while keeping multi-campus boundaries enforced on `teachers` and `parents`.
+- **Consequences**: `teachers` and `parents` are now fully campus-scoped via `ScopeGuard`; `DailyArchive` multi-campus migration stays on the post-pilot backlog.
+

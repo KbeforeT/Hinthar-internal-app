@@ -2,9 +2,12 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import QRCode from "qrcode";
 import { AdminShell } from "@/components/AdminShell";
+import { ConfirmModal } from "@/components/confirm-modal";
+import { StudentNoticePanel } from "@/features/communications/components/StudentNoticePanel";
+import { StudentYearlyReportPanel } from "@/features/reports/StudentYearlyReportPanel";
 
 type CourseItem = {
   id: string;
@@ -39,6 +42,8 @@ type StudentDetail = {
   academicYearId?: string | null;
   className?: string | null;
   checkInToken?: string;
+  isFrozen?: boolean;
+  accountStatus?: string;
   level?: { id: string; title: string } | null;
   major?: { id: string; title: string; majorCode?: string } | null;
   campus?: { id: string; name: string; campusCode?: string } | null;
@@ -206,6 +211,7 @@ function classifyStatus(status: string): "present" | "leave" | "absent" {
 }
 
 export default function StudentProfilePage() {
+  const router = useRouter();
   const params = useParams<{ id: string }>();
   const studentId = Number(params?.id);
 
@@ -217,6 +223,8 @@ export default function StudentProfilePage() {
   const [report, setReport] = useState<AttendanceReport | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const [regeneratingQr, setRegeneratingQr] = useState(false);
+  const [freezeModalOpen, setFreezeModalOpen] = useState(false);
+  const [freezeBusy, setFreezeBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -606,23 +614,80 @@ export default function StudentProfilePage() {
   const presentArc = (presentPct / 100) * circumference;
   const leaveArc = (leavePct / 100) * circumference;
 
+  const isFrozen = Boolean(student?.isFrozen) || (student?.accountStatus || "").toUpperCase() === "FROZEN";
+
+  async function handleToggleFreeze() {
+    if (!student) return;
+    setFreezeBusy(true);
+    setError("");
+    try {
+      const nextFrozen = !isFrozen;
+      const res = await fetch(`/api/students/${student.id}/freeze`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isFrozen: nextFrozen }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data?.message || data?.error || "Failed to update student status.");
+        return;
+      }
+      setStudent((prev) =>
+        prev
+          ? {
+              ...prev,
+              isFrozen: nextFrozen,
+              accountStatus: nextFrozen ? "FROZEN" : "ACTIVE",
+            }
+          : prev
+      );
+      setFreezeModalOpen(false);
+    } catch {
+      setError("Network error updating student status.");
+    } finally {
+      setFreezeBusy(false);
+    }
+  }
+
   return (
     <AdminShell title="Student Profile">
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link
-            href="/"
+          <button
+            type="button"
+            onClick={() => {
+              if (typeof window !== "undefined" && window.history.length > 1) {
+                router.back();
+              } else {
+                router.push(isFrozen ? "/frozen-students" : "/academic-setup");
+              }
+            }}
             className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-white text-sm font-semibold text-zinc-900 hover:border-black hover:bg-zinc-100 transition"
-            title="Back to Admin Hub"
+            title="Go Back"
           >
             &larr;
-          </Link>
-          <Link
-            href="/academic-setup"
-            className="rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-100 transition"
-          >
-            Directory
-          </Link>
+          </button>
+          <div className="flex items-center gap-2">
+            {student && (
+              <button
+                type="button"
+                onClick={() => setFreezeModalOpen(true)}
+                className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${
+                  isFrozen
+                    ? "border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                    : "border-sky-300 bg-sky-50 text-sky-700 hover:bg-sky-100"
+                }`}
+              >
+                {isFrozen ? "Unfreeze Student" : "Freeze Student"}
+              </button>
+            )}
+            <Link
+              href="/academic-setup"
+              className="rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-100 transition"
+            >
+              Directory
+            </Link>
+          </div>
         </div>
 
         {!isValidStudentId ? (
@@ -644,9 +709,16 @@ export default function StudentProfilePage() {
               <div className="lg:col-span-2 rounded-2xl border border-zinc-200 bg-white p-5 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-2 border-b border-zinc-100 pb-3">
                   <div>
-                    <span className="inline-block rounded bg-zinc-900 px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-white">
-                      {student.uniqueCode}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-block rounded bg-zinc-900 px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-white">
+                        {student.uniqueCode}
+                      </span>
+                      {isFrozen && (
+                        <span className="inline-block rounded-md border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-sky-700">
+                          FROZEN
+                        </span>
+                      )}
+                    </div>
                     <h3 className="mt-1.5 text-xl font-bold text-zinc-900">{student.name}</h3>
                   </div>
                   <div className="text-right text-xs font-mono text-zinc-500">
@@ -1105,9 +1177,43 @@ export default function StudentProfilePage() {
                 )}
               </div>
             </div>
+
+            <div className="mt-6">
+              <StudentYearlyReportPanel
+                studentId={student.id}
+                studentName={student.name}
+                defaultAcademicYearId={student.academicYearId}
+                enrollments={student.enrollments}
+                studentEnrollments={student.studentEnrollments}
+              />
+            </div>
+
+            <div className="mt-6">
+              <StudentNoticePanel
+                studentId={student.id}
+                studentName={student.name}
+                parentName={student.parent?.name}
+              />
+            </div>
           </>
         )}
       </div>
+
+      <ConfirmModal
+        open={freezeModalOpen && Boolean(student)}
+        title={isFrozen ? "Unfreeze Student Account" : "Freeze Student Account"}
+        description={
+          student
+            ? isFrozen
+              ? `Restore active status for ${student.name} (${student.uniqueCode})? They will be allowed to scan QR at the gate and appear in active rolls again.`
+              : `Freeze ${student.name} (${student.uniqueCode})? Their profile, enrollment, and attendance history will stay safely saved, while gate QR check-in is blocked.`
+            : ""
+        }
+        confirmLabel={isFrozen ? "Unfreeze" : "Freeze"}
+        loading={freezeBusy}
+        onCancel={() => setFreezeModalOpen(false)}
+        onConfirm={handleToggleFreeze}
+      />
     </AdminShell>
   );
 }

@@ -1,5 +1,7 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
-import { clearSessionCookie } from "@/lib/auth";
+import { clearSessionCookie, getRefreshToken } from "@/lib/auth";
+
+const BACKEND_URL = process.env.BACKEND_API_URL || "http://127.0.0.1:8000/api/v1";
 
 function getLoginRedirectUrl(req: NextRequest): URL {
   const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
@@ -14,12 +16,25 @@ function getLoginRedirectUrl(req: NextRequest): URL {
   return url;
 }
 
-export async function POST(req: NextRequest) {
+async function revokeAndClear() {
+  const refreshToken = await getRefreshToken();
+  if (refreshToken) {
+    await fetch(`${BACKEND_URL}/auth/logout`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refreshToken }),
+      cache: "no-store",
+    }).catch(() => {});
+  }
   await clearSessionCookie();
+}
+
+export async function POST(req: NextRequest) {
+  await revokeAndClear();
   return NextResponse.redirect(getLoginRedirectUrl(req), 303);
 }
 
 export async function GET(req: NextRequest) {
-  await clearSessionCookie();
+  await revokeAndClear();
   return NextResponse.redirect(getLoginRedirectUrl(req), 303);
 }

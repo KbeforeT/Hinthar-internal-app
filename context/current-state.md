@@ -1,45 +1,82 @@
-# Current State (Frontend)
+# Current State
 
-Last synchronized: 2026-12-09
+Last synchronized: 2026-12-14
 
-Authoritative record of what is implemented, verified, incomplete, or unverified in `hinthar-student-service-admin`.
+Authoritative record of what is implemented, verified, incomplete, or `unverified` across the two standalone Hinthar repositories: **`Hinthar-core-backend`** (NestJS 11 + Prisma 6 + PostgreSQL) and **`hinthar-student-service-admin`** (Next.js 16 App Router BFF + internal staff console).
 
-## Implemented Routes & Features (Port `3000`)
+## Repository Layout
 
-- **Login (`/login`)**: Centered white rounded card (`rounded-2xl`) on a soft light gray gradient backdrop, featuring a larger text-free Hinthar circular emblem (`/hinthar-logo-mark.png`, right-click saveable), compact rectangular `Email` / `Password` inputs (`rounded-lg`), and a rectangular blue gradient `Log In` button.
-- **UI Terminology:** User-facing `Cohort` / `Cohorts` labels across `/academic-setup`, `/academic-year`, `/attendance`, `/check-in`, `/schedule`, `/teacher-timetable`, `daily-history-grid.tsx`, and `TeacherCohortWorkspace.tsx` updated to `Class` / `Classes` (preserving internal API routes and `cardKey` identifiers).
-- **Schedules (`/schedule`)**: Replaced the class pill row with a compact **Class dropdown + `+ Add Slot`** button, and replaced the fixed-period matrix `<table>` with a **7-day (`MON`–`SUN`) dynamic slot column grid** using `SUBJECT_PALETTE` colors where **Subject** and single-line **Time** (`10:30 am – 12:00 pm`) appear first on every card, followed by teacher, student count, and room. Added **Schedule Versioning** tabs (`Current Schedule` | `Coming Schedule` | `History & Restore`), `Save as Coming (Pending)` & `Stage Delete` drawer actions, a 7-day `Coming Schedule Preview`, `Confirm`/`Discard` controls, `ADMIN`-only `Restore` in `History & Restore`, and `?status` forwarding in `GET /api/schedules`.
+- **`Hinthar-core-backend`**: Standalone NestJS 11 API (`:8000`, `/api/v1`) with its own `package-lock.json`, `prisma/`, `scripts/`, `deploy/`, and `.github/workflows/ci.yml`.
+- **`hinthar-student-service-admin`**: Standalone Next.js 16 admin console (`:3000`) with shared SDK contracts inlined under `src/lib/sdk/`.
+- Both repos have separate `JWT_SECRET` values (frontend `.env.local` rotated to a distinct 96-character hex secret on 2026-12-14).
 
-- **Admin Hub (`/`)**: `Student Information` Year/Level drilldown + centered Student Details modal with on-demand QR (`GET /api/students/[id]/qr`) and PNG download, `Teacher Timetable` card, and `InlineRecordsWorkspace`.
-- **Gate Check-In (Consolidated 2026-12-05)**:
-  - `/check-in`: Campus Check-In & Scan Ledger (`CoverCard` cohort roll, Scan Log, 4:30 PM Daily History, Freeze/Unfreeze, Manual Check-In, Medical Leave, `ConfirmModal` undo/bulk-undo).
-  - `/terminal`: Gate Entry Kiosk with webcam QR scanner (`QrScanner` / `jsqr`) + manual lookup (`GATE_KIOSK` station-locked in `AuthProvider`).
-  - `/pending`: Reception Verification polling `/api/pending-scans` every 2s (`RECEPTION` station-locked in `AuthProvider`).
-- **Academic & Faculty Routes**: `/academic-setup` (`+ Add Student` modal uses cascading **Academic Year → Level → Class** dropdowns; `O-LEVEL` / `A-LEVEL` standardized to `IGCSE O Level` / `IAL` and duplicate test levels/empty `CLS-PMOST` cleaned up), `/academic-year` (`Assign class...` lists only unassigned classes `!c.academicYearId`; `+ Add Class` creates classes directly inside the selected Academic Year), `/schedule` (connected directly to Academic Calendar `AcademicYear` records via `SchedulesService.getMeta()` with strict `academicYearId` cohort isolation and no cross-calendar fallback), `/teacher-timetable`, `/teachers`, `/teacher-attendance` (3-way `Present` | `On Leave` | `Absent` segmented pill with `null` unmarked default and `0` hours/pay for `On Leave`), `/attendance` (3-way `Present` | `On Leave` | `Absent` segmented pill per student with `On Leave` counted as `0` credit like `Absent` and `Total · Present · On Leave · Absent` live summary), `/classes`, `/courses`, `/levels`, `/majors`, `/parents`, `/students`, `/profile`, `/login`.
-- **BFF API Routes (`src/app/api/**`)**: Thin proxies to `Hinthar-core-backend` (`127.0.0.1:8000/api/v1`) reading Bearer JWTs via `getAccessToken()`, including `/api/events/stream`, `/api/card-covers`, `/api/students/[id]/qr`, `/api/pending-scans`, `/api/check-ins/**`, `/api/daily-history`, and `/api/academics/[...path]`.
-- **Real-Time & Auth**: Per-tab `sessionStorage` auth (`AuthProvider`) with automatic Bearer injection, `250ms` per-entity debounced SSE (`hinthar:sync`), and `localStorage`-backed offline/batch stores (`BrowserSyncStoreProvider`, `ScheduleStoreProvider`, `AttendanceStoreProvider`).
+## Database & Seeded Shwe Padauk Dataset (`Hinthar-core-backend/prisma/`)
 
-## Known Gaps & Unverified Areas
+- **Migrations (`prisma/migrations/`)**:
+  1. `20261212000000_baseline`
+  2. `20261212035929_teacher_campus`
+  3. `20261213181931_superadmin_zero_loss_course_unification` (`StaffRole.SUPER_ADMIN`, `onDelete: Restrict` + `deletedAt` soft-delete columns on historical evidence models, removal of unused `Subject`/`ClassSubject`, addition of `StudentSubjectEnrollment`, `Notification`, and `DevicePushToken`).
+  4. `20261214054658_communications_announcements_student_notices` (`Announcement` and `StudentNotice` models with `deletedAt` soft-deletes).
+  5. `20261214142655_add_staff_token_version` (adds `StaffUser.tokenVersion Int @default(1)` for DB-backed session revocation).
+- **Staff Accounts (`StaffUser`)**:
+  - **`admin@hinthar.edu.mm` Removed**: Deleted from PostgreSQL, removed from `prisma/seed.ts`, and blocked in `AuthService` (`RETIRED_EMAILS`).
+  - **`kthu00415@gmail.com` (`id: 13`)**: `SUPER_ADMIN`.
+  - **Shwe Padauk Operational Staff (`CMP-SP`)**: `student-service@hinthar.edu.mm`, `academic@hinthar.edu.mm`, `finance@hinthar.edu.mm`, `reception@hinthar.edu.mm`, `gate@hinthar.edu.mm`, `teacher@hinthar.edu.mm`.
+- **Historical Seeded Dataset**: `162` students, `37` subjects (`Course`), `23` classes (`ClassGroup`), `41` teachers, `285` weekly `ClassSchedule`s, `1,903` `ScheduleSession`s, `9,140` `StudentSessionAttendance` rows (*not re-queried in the latest pass; from earlier verified DB check*).
 
-1. **Camera QR Scanning Flow**: Live webcam hardware scanning on `/terminal` remains `unverified` in this environment.
-2. **Future Planned UI**: Bulk printable Student QR ID badge sheets (Phase 1), extended student profile fields (Phase 2), Class Attendance QR scanner & `TEACHER` self-service views (Phase 3), Finance UI (Phase 4), and Student/Parent portals (Phase 5) — see [vision-road.md](./vision-road.md).
+## Implemented Backend Behavior (`Hinthar-core-backend`, Port `8000`)
 
-## Verification Record
+- **Auth & Revocation (`src/modules/auth/`, `src/common/guards/`)**:
+  - `POST /auth/login` issues internal staff JWTs (`aud: "internal"`) carrying `tokenVersion`.
+  - `JwtAuthGuard` verifies signature, strictly requires `payload.aud === "internal"`, re-fetches live `StaffUser` (`isActive`, `role`, `campusId`, `tokenVersion`), rejects mismatched/missing `tokenVersion`, and rethrows explicit `UnauthorizedException` messages.
+  - `AuthService` increments `tokenVersion` on `changePassword`, `resetStaffPassword`, `updateStaffStatus` (deactivate), and `updateSuperAdminStatus` (deactivate).
+  - `PortalJwtGuard` verifies `aud: "portal"` AND checks live DB state (`STUDENT`: exists, `!deletedAt`, `!isFrozen`; `GUARDIAN`: exists, `!deletedAt`; `TEACHER`: exists, `!deletedAt`, `status !== "ARCHIVED"`).
+  - Obsolete in-memory `SERVER_BOOT_ID` (`src/common/boot-id.ts`) has been removed so sessions survive restarts and scale across multiple instances.
+  - Two-place `SUPER_ADMIN`-only account management (`/api/v1/auth/staff` and `/api/v1/auth/super-admins` with current-password re-verification + `AuditLog`).
+- **Campus Scoping & DTO Validation**:
+  - `ScopeGuard` + `BaseScopedRepository` default operational staff to `Shwe Padauk` (`CMP-SP`) and filter `deletedAt: null`.
+  - `TeachersController` / `TeachersService`: guarded by `ScopeGuard`, validates updates with `UpdateTeacherDto extends PartialType(CreateTeacherDto)`, blocks cross-campus mutations, and blocks updating soft-deleted teachers.
+  - `ParentsController` / `ParentsService`: guarded by `ScopeGuard`, scopes `findAll` / `getMeta` to the caller's campus, blocks linking students from another campus on `create`, and blocks deleting parents linked to another campus on `remove`.
+- **Explicit `Asia/Yangon` Timezone (`src/common/utils/date.util.ts`)**:
+  - Exports `schoolDate()` (`YYYY-MM-DD`), `schoolMonth()` (`YYYY-MM`), `toLocalDateString()`, and `getSchoolTimeParts()` pinned to `SCHOOL_TIME_ZONE` (default `"Asia/Yangon"`).
+  - Used across `attendance.service.ts` (4:30 PM auto-archive check), `finance.controller.ts`, `finance.service.ts`, `grading.service.ts`, `schedules.service.ts` (today helper), `academics-teachers.service.ts`, and `academics-workflow.service.ts`.
+  - `deploy/systemd/hinthar-api.service` and `hinthar-web.service` pin `Environment=TZ=Asia/Yangon` and reference the two-repo paths.
+  - `CommitCheckInDto.date` and `ArchiveDailyDto.date` validate `@Matches(/^\d{4}-\d{2}-\d{2}$/)`.
+- **Academics Decomposition (`src/academics/`)**:
+  - Original 3,014-line `academics.service.ts` split into a thin facade (`~130` lines) delegating to `academics-shared.ts`, `academics-years.service.ts`, `academics-cohorts.service.ts`, `academics-teachers.service.ts`, `academics-reports.service.ts`, and `academics-workflow.service.ts`.
+- **Finance Hardening (`src/finance/finance.service.ts`)**:
+  - Invoice numbers use `crypto.randomBytes(4)` hex suffix + `Asia/Yangon` year-month (`INV-YYYYMM-XXXXXXXX`).
+  - `getMonthlySummary` scopes `outstandingMmk` to the requested month (matching payments/expenses) and also returns `allTimeOutstandingMmk`.
+- **Communications & Gate Check-In**:
+  - `POST /api/v1/attendance/commit` transactionally commits `CheckIn`, clears `PendingScan`, and inserts `Notification(type = "GATE_ARRIVAL")` for linked parents.
+  - `CommunicationsModule` handles announcements (`DRAFT → PUBLISHED`) and student notices (notifying both Student and linked Parent); `TEACHER` rejected with `403`.
+- **Startup Hygiene**:
+  - `src/main.ts` logs the Swagger URL only when `!isProd`.
+  - `src/app.module.ts` cleaned of stale `// FinanceModule` comment.
 
-- **2026-12-01**: `HTTP 200` SSR across all admin routes and logged-in Chromium verification across `/`, `/academic-year`, `/attendance`, and `/teacher-attendance` (`0` HTTP/console errors).
-- **2026-12-05 (P1–P3 + Check-In Consolidation)**:
-  - `npx tsc --noEmit` -> **passed** (exit `0`).
-  - `npm run lint` -> **passed** (exit `0`; `0 errors, 8 warnings`).
-  - `npm run build` (`next build`) -> **passed** (exit `0`; `43/43` routes).
-  - Live Chromium E2E on production build (`127.0.0.1:3000` + `127.0.0.1:8000`):
-    - `ADMIN`: Student Details modal rendered `data:image/png;base64` QR (`0` `api.qrserver.com` requests); `/check-in` loaded `162` students, `12` cohort cards, `Daily History (3)`, `0` console errors.
-    - `GATE_KIOSK` (`gate@hinthar.edu.mm`): Locked to `/terminal`; `/` redirected to `/terminal`; `Logout` returned to `/login`.
-    - `RECEPTION` (`reception@hinthar.edu.mm`): Locked to `/pending` with `GET /api/pending-scans` returning `HTTP 200`; `/` redirected to `/pending`; `Logout` returned to `/login`.
+## Implemented Internal Web Console (`hinthar-student-service-admin`, Port `3000`)
 
-## Update 2026-12-12 (Security & Deployment)
+- **BFF & Auth**: `httpOnly` cookie session via `src/lib/auth.ts` and centralized `proxyToBackend` / `backendFetch` in `src/lib/backend-fetch.ts` (returns generic `"Cannot reach backend service"` on `502`).
+- **Explicit `Asia/Yangon` Dates**: `src/lib/date-utils.ts` pins `SCHOOL_TIME_ZONE = "Asia/Yangon"` across `schoolDate()`, `schoolMonth()`, `toLocalDateString()`, `formatTime()`, and `formatDateTime()`.
+- **Feature Modules (`src/features/`)**:
+  - `staff-accounts/`, `super-admins/`, `communications/`, `frozen-students/`.
+  - `academic-setup/`: extracted `types.ts`, `QrPreviewModal.tsx`, `PromoteStudentsModal.tsx`, 8 table components (`components/tables/*`), and 8 form components (`components/forms/*`), reducing `src/app/academic-setup/page.tsx` from `3,598` to `1,942` lines with zero URL/RBAC changes.
 
-- Login is two-step (password then email OTP) via the BFF routes; the token still lives in `sessionStorage` (known debt, with `?token=` on the SSE stream).
-- Production build uses `output: "standalone"`; see `../deploy/README.md`.
-- **Google Sign-In (2026-12-12)**: The `/login` Google button stores the access token under the same exported `TAB_TOKEN_KEY` that `AuthProvider` reads; it previously wrote `hinthar.auth.token`, so a Google login was immediately discarded and the user bounced back to `/login`. `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is configured in `.env.local`; the button only renders when it is present. Live Google sign-in with a real Google account is still `unverified`.
-- **Login UI verified (2026-12-12)**: Browser-driven run of `/login` → email + password → 6-digit OTP screen → `Verify` → Admin Hub with the `ADMIN` sidebar. The Google button renders but Google returns `403` with `[GSI_LOGGER]: The given origin is not allowed for the given client ID` until `http://localhost:3000` is saved under the OAuth client's Authorized JavaScript origins.
-- **Finance owns Payroll (2026-12-12)**: Payroll is now a sub-app of Finance. `/finance` opens with two launcher cards — **Payroll** (`/payroll`) and **Payment** (switches to the invoices tab where payments are recorded) — and the sidebar renders `Payroll` as an indented child of `Finance` for `ADMIN` and `FINANCE_ADMIN` instead of a sibling entry.
+## Incomplete, Deferred, or `unverified` Areas
+
+- **Multi-Campus `DailyArchive` & `Attendance` Scoping**: Deferred intentionally — Shwe Padauk (`CMP-SP`) is the sole pilot campus for now.
+- **CSV Data Import/Export**: Planned future feature for onboarding real Shwe Padauk data.
+- **External Mobile App (Expo React Native)**: Not yet built.
+- **Finance Business Rules**: Pending final sign-off from Hinthar's Finance department.
+- **Live Verification Gaps (`unverified`)**: `npm run test:smoke` against a live server, Brevo SMTP credentials, Google OAuth browser sign-in, physical webcam QR scanning, and interactive browser walkthrough of `/academic-setup` after the refactor.
+- **Remaining Frontend Monoliths**: `TeacherCohortWorkspace.tsx` (`~2,200` lines) and `src/app/schedule/page.tsx` (`~1,600` lines).
+- **Git Commit Pending**: Git indexes were recovered via `git reset` (`134` backend / `123` frontend tracked files), awaiting manual review and commit by the maintainer.
+
+## Verification Record (2026-12-14)
+
+- **Backend `npm run typecheck`** (`tsc --noEmit`) → passed.
+- **Backend `npm run test:guards`** (includes `build:tsc`) → **12 / 12 passed** (including `tokenVersion` revocation, missing `aud`, and frozen student `PortalJwtGuard` rejection).
+- **Backend `npm run test:domain`** (includes `build:tsc`) → **17 / 17 passed** (including `Teachers`/`Parents` cross-campus isolation, `changePassword` `tokenVersion` increment, and fixed-instant `Asia/Yangon` day/month boundary tests).
+- **Frontend `npm run typecheck`** (`next typegen && tsc --noEmit`) → passed.
+- **Frontend `npm run lint` / `npm run build`** → not re-run after the latest form extraction (`unverified` on final snapshot; previously green before extraction).
+- **Backend `npm run test:smoke`** → `unverified` on this snapshot.

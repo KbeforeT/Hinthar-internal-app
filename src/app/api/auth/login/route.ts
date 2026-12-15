@@ -29,9 +29,13 @@ export async function POST(req: NextRequest) {
   const user = data.user || data.staff || data;
   const userId = Number(user?.id ?? user?.userId ?? 0);
   const userEmail = String(user?.email ?? email);
-  const userRole = String(user?.role || "ADMIN");
+  const userRole = String(user?.role || "").trim().toUpperCase();
+  if (!userRole) {
+    return NextResponse.json({ error: "Missing staff role on account." }, { status: 403 });
+  }
   const accessToken = data.access_token || data.accessToken || undefined;
-  await createSessionCookie({ userId, email: userEmail, role: userRole }, accessToken);
+  const refreshToken = data.refreshToken || undefined;
+  await createSessionCookie({ userId, email: userEmail, role: userRole }, accessToken, refreshToken);
   return NextResponse.json({
     ok: true,
     user: { id: userId, email: userEmail, role: userRole },
