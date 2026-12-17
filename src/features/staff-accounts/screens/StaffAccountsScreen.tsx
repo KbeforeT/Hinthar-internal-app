@@ -15,7 +15,7 @@ import {
 export function StaffAccountsScreen() {
   const { user } = useAuth();
   const isSuperAdmin = (user?.role || "").toUpperCase() === "SUPER_ADMIN";
-  const { staff, loading, error, invite, setStatus, resetPassword } = useStaffAccounts();
+  const { staff, loading, error, invite, resendInvite, setStatus, resetPassword } = useStaffAccounts();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -79,6 +79,34 @@ export function StaffAccountsScreen() {
       setFormMsg({
         kind: "err",
         text: err instanceof Error ? err.message : "Failed to update account status.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleResendInvite(acc: StaffAccountRow) {
+    setOpenMenuId(null);
+    setFormMsg(null);
+    setSubmitting(true);
+    try {
+      const res = await resendInvite(acc.id);
+      const fullLink =
+        typeof window !== "undefined" && res.invitePath
+          ? `${window.location.origin}${res.invitePath}`
+          : res.invitePath;
+      setFormMsg({
+        kind: "ok",
+        text:
+          res.emailSent === false
+            ? `New invite link ready for ${acc.email} (share below):`
+            : `Invitation resent to ${acc.email} (valid for 72 hours).`,
+        invitePath: fullLink,
+      });
+    } catch (err) {
+      setFormMsg({
+        kind: "err",
+        text: err instanceof Error ? err.message : "Failed to resend invitation.",
       });
     } finally {
       setSubmitting(false);
@@ -266,10 +294,19 @@ export function StaffAccountsScreen() {
                         </button>
                         {openMenuId === acc.id && (
                           <div
-                            className={`absolute right-4 w-44 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-xl z-30 flex flex-col gap-1 text-left ${
+                            className={`absolute right-4 w-48 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-xl z-30 flex flex-col gap-1 text-left ${
                               openUp ? "bottom-full mb-1.5" : "top-full mt-1"
                             }`}
                           >
+                            {acc.isInvited && (
+                              <button
+                                type="button"
+                                onClick={() => void handleResendInvite(acc)}
+                                className="block w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-[#2E4777] bg-[#2E4777]/10 hover:bg-[#2E4777]/15 transition whitespace-nowrap"
+                              >
+                                Resend / Get Invite Link
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => {

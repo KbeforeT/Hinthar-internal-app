@@ -5,6 +5,7 @@ import {
   createStaffAccount,
   fetchStaffAccounts,
   inviteStaffAccount,
+  resendStaffInvite,
   resetStaffAccountPassword,
   toggleStaffAccountStatus,
   type AssignableStaffRole,
@@ -83,9 +84,13 @@ export function useStaffAccounts() {
     [reload]
   );
 
+  const resendInvite = useCallback(async (id: number) => {
+    return resendStaffInvite(id);
+  }, []);
+
   const resetPassword = useCallback(async (id: number, newPassword: string) => {
     await resetStaffAccountPassword(id, newPassword);
   }, []);
 
-  return { staff, loading, error, reload, create, invite, setStatus, resetPassword };
+  return { staff, loading, error, reload, create, invite, resendInvite, setStatus, resetPassword };
 }

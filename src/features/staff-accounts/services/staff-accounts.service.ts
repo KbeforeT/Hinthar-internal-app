@@ -75,6 +75,19 @@ export async function inviteStaffAccount(input: {
   return { staff: data.staff, invitePath: data.invitePath, emailSent: data.emailSent };
 }
 
+export async function resendStaffInvite(
+  id: number,
+): Promise<{ invitePath: string; emailSent?: boolean }> {
+  const res = await apiFetch(`/api/staff/${id}/resend-invite`, {
+    method: "POST",
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.message || data.error || "Could not resend invitation.");
+  }
+  return { invitePath: data.invitePath, emailSent: data.emailSent };
+}
+
 export async function toggleStaffAccountStatus(
   id: number,
   isActive: boolean
