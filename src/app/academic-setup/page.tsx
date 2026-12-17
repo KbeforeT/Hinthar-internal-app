@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import QRCode from "qrcode";
 import { AdminShell } from "@/components/AdminShell";
+import { useAuth } from "@/components/AuthProvider";
 import { CoverCard, type CoverPresetId } from "@/components/CoverCard";
 import { useBrowserSyncStore } from "@/components/BrowserSyncStoreProvider";
 import {
@@ -24,6 +25,14 @@ import {
 } from "@/features/academic-setup/types";
 import { QrPreviewModal } from "@/features/academic-setup/components/QrPreviewModal";
 import { PromoteStudentsModal } from "@/features/academic-setup/components/PromoteStudentsModal";
+import {
+  FreezeStudentModal,
+  type FreezeFormState,
+} from "@/features/academic-setup/components/FreezeStudentModal";
+import {
+  InactiveStudentModal,
+  type InactiveFormPayload,
+} from "@/features/academic-setup/components/InactiveStudentModal";
 import { StudentsTable } from "@/features/academic-setup/components/tables/StudentsTable";
 import { ClassesTable } from "@/features/academic-setup/components/tables/ClassesTable";
 import { LevelsTable } from "@/features/academic-setup/components/tables/LevelsTable";
@@ -42,6 +51,9 @@ import { CampusForm } from "@/features/academic-setup/components/forms/CampusFor
 import { GuideForm } from "@/features/academic-setup/components/forms/GuideForm";
 
 export default function AcademicSetupPage() {
+  const { user } = useAuth();
+  const canManageInactive =
+    user?.role === "ADMIN" || user?.role === "SUPER_ADMIN";
   const { enqueueRequest } = useBrowserSyncStore();
   const [activeTab, setActiveTab] = useState<TabKey>("students");
   const [listStep, setListStep] = useState<"levels" | "table">("levels");
@@ -57,6 +69,11 @@ export default function AcademicSetupPage() {
  qrImageUrl?: string;
  loading: boolean;
   } | null>(null);
+  const [freezeTarget, setFreezeTarget] = useState<StudentItem | null>(null);
+  const [inactiveTarget, setInactiveTarget] = useState<{
+    student: StudentItem;
+    mode: "deactivate" | "reactivate";
+  } | null>(null);
 
   const [students, setStudents] = useState<StudentItem[]>([]);
   const [classes, setClasses] = useState<ClassItem[]>([]);
@@ -68,6 +85,7 @@ export default function AcademicSetupPage() {
   const [campuses, setCampuses] = useState<CampusItem[]>([]);
   const [guides, setGuides] = useState<GuideItem[]>([]);
   const [showFrozenStudents, setShowFrozenStudents] = useState(false);
+  const [showInactiveStudents, setShowInactiveStudents] = useState(false);
   const [customLevels, setCustomLevels] = useState<LevelOption[]>([]);
   const [newLevelTitle, setNewLevelTitle] = useState("");
   const [addingLevel, setAddingLevel] = useState(false);
@@ -81,6 +99,8 @@ export default function AcademicSetupPage() {
  name: "",
  email: "",
  phone: "",
+ address: "",
+ remark: "",
  academicYear: "",
  levelId: "",
  majorId: "",
@@ -344,6 +364,8 @@ export default function AcademicSetupPage() {
      name: "",
      email: "",
      phone: "",
+     address: "",
+     remark: "",
      academicYear: defaultYear,
      levelId: defaultLevel,
      majorId: "",
@@ -486,6 +508,8 @@ export default function AcademicSetupPage() {
  name: studentForm.name.trim(),
  email: studentForm.email.trim() || undefined,
  phone: studentForm.phone.trim() || undefined,
+ address: (studentForm.address ?? "").trim() || undefined,
+ remark: (studentForm.remark ?? "").trim() || undefined,
  academicYear: studentForm.academicYear.trim() || undefined,
  academicYearId: matchedYear?.id || undefined,
  levelId: studentForm.levelId || undefined,
@@ -511,6 +535,8 @@ export default function AcademicSetupPage() {
  name: "",
  email: "",
  phone: "",
+ address: "",
+ remark: "",
  academicYear: studentForm.academicYear || "",
  levelId: studentForm.levelId || "",
  majorId: "",
@@ -643,32 +669,92 @@ export default function AcademicSetupPage() {
 
   async function handleToggleFreezeStudent(s: StudentItem) {
     const nextFrozen = !(s.isFrozen || s.accountStatus === "FROZEN");
-    const actionLabel = nextFrozen ? "Freeze" : "Unfreeze";
-    if (
-      !confirm(
-        `${actionLabel} student "${s.name}"? ${
-          nextFrozen
-            ? "Their record will remain saved in Directory, and they will be excluded from active attendance and check-in."
-            : "They will return to active attendance and check-in rosters."
-        }`
-      )
-    ) {
+    if (nextFrozen) {
+      setError("");
+      setBanner("");
+      setFreezeTarget(s);
       return;
     }
+    if (!confirm(`Unfreeze student "${s.name}"? They will return to active attendance and check-in rosters.`)) {
+      return;
+    }
+    await submitFreezeStatus(s, { isFrozen: false });
+  }
+
+  async function submitFreezeStatus(
+    s: StudentItem,
+    payload: { isFrozen: boolean } & Partial<FreezeFormState>
+  ) {
     setError("");
     setBanner("");
-    const res = await fetch(`/api/students/${encodeURIComponent(String(s.id))}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ isFrozen: nextFrozen }),
-    });
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      setError(data?.message || `Could not ${actionLabel.toLowerCase()} student.`);
-      return;
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/students/${encodeURIComponent(String(s.id))}/freeze`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(data?.message || "Could not update student status.");
+        return;
+      }
+      setBanner(
+        payload.isFrozen
+          ? `Student "${s.name}" marked as left (frozen) for this academic year.`
+          : `Student "${s.name}" is active again.`
+      );
+      setFreezeTarget(null);
+      await loadAll();
+    } finally {
+      setSaving(false);
     }
-    setBanner(`Student "${s.name}" ${nextFrozen ? "frozen (archived)" : "unfrozen (active)"}.`);
-    await loadAll();
+  }
+
+  async function handleFreezeSubmit(form: FreezeFormState) {
+    if (!freezeTarget) return;
+    await submitFreezeStatus(freezeTarget, { isFrozen: true, ...form });
+  }
+
+  function handleToggleInactiveStudent(s: StudentItem) {
+    setError("");
+    setBanner("");
+    const isInactive = !s.isFrozen && s.accountStatus === "INACTIVE";
+    setInactiveTarget({
+      student: s,
+      mode: isInactive ? "reactivate" : "deactivate",
+    });
+  }
+
+  async function handleInactiveSubmit(payload: InactiveFormPayload) {
+    if (!inactiveTarget) return;
+    setError("");
+    setBanner("");
+    setSaving(true);
+    try {
+      const res = await fetch(
+        `/api/students/${encodeURIComponent(String(inactiveTarget.student.id))}/inactive`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        },
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data?.message || "Could not update Inactive status.");
+        return;
+      }
+      setBanner(
+        payload.isInactive
+          ? `Student "${inactiveTarget.student.name}" marked as Inactive (left school on ${payload.date}).`
+          : `Student "${inactiveTarget.student.name}" reactivated to Active.`,
+      );
+      setInactiveTarget(null);
+      await loadAll();
+    } finally {
+      setSaving(false);
+    }
   }
 
   function startEditCampus(cmp: CampusItem) {
@@ -890,6 +976,8 @@ export default function AcademicSetupPage() {
  name: s.name || "",
  email: s.email || "",
  phone: s.phone || "",
+ address: s.address || "",
+ remark: s.remark || "",
  academicYear: s.academicYear || matchedCls?.academicYear?.label || academicYears[0]?.label || "",
  levelId: s.levelId || s.level?.id || matchedCls?.levelId || matchedCls?.level?.id || "",
  majorId: s.majorId || s.major?.id || "",
@@ -979,6 +1067,8 @@ export default function AcademicSetupPage() {
  name: studentForm.name.trim(),
  email: studentForm.email.trim() || undefined,
  phone: studentForm.phone.trim() || undefined,
+ address: (studentForm.address ?? "").trim() || undefined,
+ remark: (studentForm.remark ?? "").trim() || undefined,
  academicYear: studentForm.academicYear.trim() || undefined,
  academicYearId: matchedYear?.id || null,
  levelId: studentForm.levelId || undefined,
@@ -1438,9 +1528,19 @@ export default function AcademicSetupPage() {
     [students]
   );
 
+  const inactiveCount = useMemo(
+    () =>
+      students.filter(
+        (s) => !s.isFrozen && s.accountStatus === "INACTIVE",
+      ).length,
+    [students],
+  );
+
   const filteredStudentsList = students.filter((s) => {
     const isFrozen = Boolean(s.isFrozen || s.accountStatus === "FROZEN");
+    const isInactive = !isFrozen && s.accountStatus === "INACTIVE";
     if (!showFrozenStudents && isFrozen) return false;
+    if (!showInactiveStudents && isInactive) return false;
     if (!matchesStudentYearAndLevel(s, selectedYearFilter, selectedLevelFilter)) return false;
     const q = studentSearch.trim().toLowerCase();
     if (!q) return true;
@@ -1543,7 +1643,7 @@ export default function AcademicSetupPage() {
                   type="button"
                   onClick={() => {
                     const activeFiltered = filteredStudentsList
-                      .filter((s) => !s.isFrozen)
+                      .filter((s) => !s.isFrozen && s.accountStatus !== "INACTIVE")
                       .map((s) => s.id);
                     setPromoteIds(activeFiltered);
                     setPromoteForm({
@@ -1662,13 +1762,18 @@ export default function AcademicSetupPage() {
      studentSearch={studentSearch}
      showFrozenStudents={showFrozenStudents}
      frozenCount={frozenCount}
+     showInactiveStudents={showInactiveStudents}
+     inactiveCount={inactiveCount}
+     canManageInactive={canManageInactive}
      surfaceClass={surfaceClass}
      mutedTextClass={mutedTextClass}
      onSearchChange={setStudentSearch}
      onToggleShowFrozen={() => setShowFrozenStudents((prev) => !prev)}
+     onToggleShowInactive={() => setShowInactiveStudents((prev) => !prev)}
      onViewQr={(s) => void handleViewOrGenerateQr(s, false)}
      onEdit={startEditStudent}
      onToggleFreeze={(s) => void handleToggleFreezeStudent(s)}
+     onToggleInactive={handleToggleInactiveStudent}
    />
  )}
 
@@ -1914,6 +2019,25 @@ export default function AcademicSetupPage() {
      primaryBtnClass={primaryBtnClass}
      onClose={() => setQrModal(null)}
      onRegenerate={(student) => void handleViewOrGenerateQr(student, true)}
+   />
+ )}
+
+ {freezeTarget && (
+   <FreezeStudentModal
+     student={freezeTarget}
+     saving={saving}
+     onClose={() => setFreezeTarget(null)}
+     onSubmit={handleFreezeSubmit}
+   />
+ )}
+
+ {inactiveTarget && (
+   <InactiveStudentModal
+     student={inactiveTarget.student}
+     mode={inactiveTarget.mode}
+     saving={saving}
+     onClose={() => setInactiveTarget(null)}
+     onSubmit={handleInactiveSubmit}
    />
  )}
 

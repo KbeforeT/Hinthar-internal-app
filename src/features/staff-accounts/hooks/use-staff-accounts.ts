@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   createStaffAccount,
   fetchStaffAccounts,
+  inviteStaffAccount,
   resetStaffAccountPassword,
   toggleStaffAccountStatus,
   type AssignableStaffRole,
@@ -61,6 +62,19 @@ export function useStaffAccounts() {
     [reload]
   );
 
+  const invite = useCallback(
+    async (input: {
+      name: string;
+      email: string;
+      role: AssignableStaffRole;
+    }) => {
+      const result = await inviteStaffAccount(input);
+      await reload();
+      return result;
+    },
+    [reload]
+  );
+
   const setStatus = useCallback(
     async (id: number, isActive: boolean) => {
       await toggleStaffAccountStatus(id, isActive);
@@ -73,5 +87,5 @@ export function useStaffAccounts() {
     await resetStaffAccountPassword(id, newPassword);
   }, []);
 
-  return { staff, loading, error, reload, create, setStatus, resetPassword };
+  return { staff, loading, error, reload, create, invite, setStatus, resetPassword };
 }

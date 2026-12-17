@@ -128,7 +128,7 @@ export function DashboardSummaryStrip() {
               setError("");
               setSelectedYearId(e.target.value);
             }}
-            className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-900 focus:border-[#007AFF] focus:bg-white focus:outline-none"
+            className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-900 focus:border-[#2E4777] focus:bg-white focus:outline-none"
           >
             {(data?.academicYears ?? []).map((yr) => (
               <option key={yr.id} value={yr.id}>
@@ -222,7 +222,7 @@ export function DashboardSummaryStrip() {
               </div>
               <Link
                 href="/staff-accounts"
-                className="text-xs font-medium text-[#007AFF] hover:underline"
+                className="text-xs font-medium text-[#2E4777] hover:underline"
               >
                 Manage Staff Accounts →
               </Link>
@@ -273,7 +273,7 @@ export function DashboardSummaryStrip() {
                         <td className="px-3 py-2 text-right">
                           <Link
                             href={`/students/${row.studentId}`}
-                            className="font-medium text-[#007AFF] hover:underline"
+                            className="font-medium text-[#2E4777] hover:underline"
                           >
                             View / PDF
                           </Link>

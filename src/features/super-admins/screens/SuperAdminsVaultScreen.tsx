@@ -83,7 +83,7 @@ export function SuperAdminsVaultScreen() {
         <div className="flex items-center justify-between">
           <Link
             href="/profile"
-            className="text-xs font-semibold text-[#007AFF] hover:underline"
+            className="text-xs font-semibold text-[#2E4777] hover:underline"
           >
             &larr; Back to Admin Profile
           </Link>

@@ -187,7 +187,7 @@ export default function StudentsPage() {
                   isSelected
                     ? tab.key === "FROZEN"
                       ? "bg-sky-600 text-white"
-                      : "bg-[#007AFF] text-white"
+                      : "bg-[#2E4777] text-white"
                     : "text-zinc-700 hover:bg-zinc-100"
                 }`}
               >
@@ -311,7 +311,7 @@ export default function StudentsPage() {
                             <div className="flex items-center gap-2 font-medium">
                               <Link
                                 href={`/students/${String(s.id ?? "")}`}
-                                className="hover:text-[#007AFF] hover:underline transition"
+                                className="hover:text-[#2E4777] hover:underline transition"
                               >
                                 {toSafeText(s.name || s.full_name) || "-"}
                               </Link>

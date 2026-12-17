@@ -115,34 +115,35 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="min-h-[100dvh] bg-[radial-gradient(circle_at_top,#F4F5F7_0%,#E6E8EC_100%)] flex items-center justify-center px-4 py-8">
+    <main className="min-h-[100dvh] bg-[radial-gradient(circle_at_top,#F4F7FB_0%,#E3E9F3_100%)] flex items-center justify-center px-4 py-8">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-[350px] rounded-2xl bg-white px-7 py-8 sm:px-8 sm:py-9 shadow-[0_24px_60px_rgba(15,23,42,0.12)]"
+        className="w-full max-w-[350px] rounded-2xl border border-[#2E4777]/12 bg-white px-7 py-8 sm:px-8 sm:py-9 shadow-[0_24px_60px_rgba(46,71,119,0.14)]"
       >
         <div className="flex flex-col items-center pb-6">
           <div className="relative">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(201,162,39,0.22)_0%,rgba(30,58,138,0.10)_55%,transparent_75%)] blur-md"
+              className="pointer-events-none absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(230,239,187,0.65)_0%,rgba(46,71,119,0.14)_58%,transparent_76%)] blur-md"
             />
             <Image
-              src="/hinthar-logo-mark.png"
+              src="/hinthar-logo.webp"
               alt="Hinthar Logo"
-              width={120}
-              height={120}
+              width={256}
+              height={245}
+              unoptimized
               priority
-              className="relative h-24 w-24 object-contain select-none"
+              className="relative h-24 w-24 rounded-full object-contain select-none"
             />
           </div>
           <h1
             style={{ fontFamily: "var(--font-cinzel), Georgia, serif" }}
-            className="mt-3 text-center text-[22px] font-bold tracking-[0.18em] bg-gradient-to-r from-[#13295B] via-[#1E3A8A] to-[#B8922E] bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(30,58,138,0.18)] select-none"
+            className="mt-3 text-center text-[22px] font-bold tracking-[0.18em] bg-gradient-to-r from-[#1B2B4B] via-[#2E4777] to-[#4A689E] bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(46,71,119,0.18)] select-none"
           >
             HINTHAR
           </h1>
-          <div className="my-1.5 h-[1.5px] w-16 bg-gradient-to-r from-transparent via-[#C9A227] to-transparent" />
-          <p className="text-center text-[10.5px] font-semibold tracking-[0.38em] text-[#4E5E7E] uppercase select-none">
+          <div className="my-1.5 h-[1.5px] w-16 bg-gradient-to-r from-transparent via-[#2E4777]/50 to-transparent" />
+          <p className="text-center text-[10.5px] font-semibold tracking-[0.38em] text-[#2E4777]/80 uppercase select-none">
             Education
           </p>
         </div>
@@ -228,7 +229,7 @@ export default function AdminLoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="mt-5 h-[42px] w-full rounded-lg bg-gradient-to-b from-[#558BE0] to-[#3465B8] text-[15px] font-semibold text-white shadow-[0_6px_16px_rgba(52,101,184,0.32)] transition hover:from-[#4A80D6] hover:to-[#2C59A8] active:scale-[0.99] disabled:opacity-50"
+          className="mt-5 h-[42px] w-full rounded-lg bg-gradient-to-b from-[#3A5991] to-[#2E4777] text-[15px] font-semibold text-white shadow-[0_6px_16px_rgba(46,71,119,0.32)] transition hover:from-[#334F82] hover:to-[#243960] active:scale-[0.99] disabled:opacity-50"
         >
           {loading ? "Please wait..." : challenge ? "Verify" : "Log In"}
         </button>

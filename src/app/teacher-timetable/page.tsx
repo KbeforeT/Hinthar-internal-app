@@ -181,8 +181,8 @@ export default function TeacherTimetablePage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <Link
-                  href="/"
-                  aria-label="Back to Admin Hub"
+                  href="/academic"
+                  aria-label="Back to Academic App"
                   className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-black/[0.08] bg-white text-sm font-semibold text-[#1D1D1F] shadow-sm transition hover:bg-black/[0.03]"
                 >
                   &larr;
@@ -192,7 +192,7 @@ export default function TeacherTimetablePage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search"
-                  className="w-full min-w-[260px] max-w-sm rounded-xl border border-black/[0.08] bg-white px-3.5 py-2 text-sm text-[#1D1D1F] shadow-sm outline-none focus:border-[#007AFF]"
+                  className="w-full min-w-[260px] max-w-sm rounded-xl border border-black/[0.08] bg-white px-3.5 py-2 text-sm text-[#1D1D1F] shadow-sm outline-none focus:border-[#2E4777]"
                 />
               </div>
             </div>
@@ -230,7 +230,7 @@ export default function TeacherTimetablePage() {
                   type="button"
                   onClick={() => setSelectedTeacherId(null)}
                   aria-label="Back to Teachers"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-black/[0.08] bg-white text-sm font-semibold text-[#1D1D1F] shadow-sm transition hover:bg-black/[0.03]"
+                  className="print:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-black/[0.08] bg-white text-sm font-semibold text-[#1D1D1F] shadow-sm transition hover:bg-black/[0.03]"
                 >
                   &larr;
                 </button>
@@ -238,13 +238,22 @@ export default function TeacherTimetablePage() {
                   <h2 className="text-lg font-semibold tracking-tight text-[#1D1D1F]">
                     {selectedTeacher.name}
                   </h2>
-                  <span className="rounded-full bg-[#007AFF]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#007AFF]">
+                  <span className="rounded-full bg-[#2E4777]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#2E4777]">
                     Master Timetable
                   </span>
                 </div>
               </div>
-              <div className="text-xs font-medium text-[#6E6E73]">
-                {mergedSchedules.length} Weekly Classes
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-medium text-[#6E6E73]">
+                  {mergedSchedules.length} Weekly Classes
+                </span>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="print:hidden rounded-xl border border-black/[0.08] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1D1D1F] shadow-sm transition hover:bg-black/[0.03]"
+                >
+                  Print Timetable
+                </button>
               </div>
             </div>
 
@@ -292,12 +301,12 @@ export default function TeacherTimetablePage() {
                                     {items.map((item) => (
                                       <div
                                         key={item.key}
-                                        className="rounded-xl border border-[#007AFF]/15 bg-[#007AFF]/[0.05] px-2.5 py-2"
+                                        className="rounded-xl border border-[#2E4777]/15 bg-[#2E4777]/[0.05] px-2.5 py-2"
                                       >
                                         <div className="font-semibold text-[#1D1D1F]">
                                           {item.subject}
                                         </div>
-                                        <div className="mt-0.5 text-[11px] font-medium text-[#007AFF]">
+                                        <div className="mt-0.5 text-[11px] font-medium text-[#2E4777]">
                                           {item.cohortsLabel}
                                         </div>
                                         {item.room && (

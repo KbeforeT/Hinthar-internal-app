@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
+import { WeeklyAbsenceAlertPanel } from "@/features/reports/WeeklyAbsenceAlertPanel";
 import { CoverCard, type CoverPresetId } from "@/components/CoverCard";
 import { cachedFetchJson } from "@/lib/client-cache";
 
@@ -268,6 +269,7 @@ export default function AttendancePage() {
   return (
     <AdminShell title="Student Attendance">
       <div className="mx-auto max-w-4xl space-y-5">
+        <WeeklyAbsenceAlertPanel />
         {/* Screen 1: Batch List */}
         {!selectedBatch && !selectedCohort && (
           <div className="space-y-4">
@@ -298,7 +300,7 @@ export default function AttendancePage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-[15px] font-semibold text-[#1D1D1F]">{y.label}</span>
                         {y.batchSeries && (
-                          <span className="rounded-full bg-[#007AFF]/10 px-2.5 py-0.5 text-xs font-medium text-[#007AFF]">
+                          <span className="rounded-full bg-[#2E4777]/10 px-2.5 py-0.5 text-xs font-medium text-[#2E4777]">
                             {y.batchSeries}
                           </span>
                         )}
@@ -341,7 +343,7 @@ export default function AttendancePage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="text-base font-semibold text-[#1D1D1F]">{selectedBatch.label}</h2>
                   {selectedBatch.batchSeries && (
-                    <span className="rounded-full bg-[#007AFF]/10 px-2.5 py-0.5 text-xs font-medium text-[#007AFF]">
+                    <span className="rounded-full bg-[#2E4777]/10 px-2.5 py-0.5 text-xs font-medium text-[#2E4777]">
                       {selectedBatch.batchSeries}
                     </span>
                   )}
@@ -494,7 +496,7 @@ export default function AttendancePage() {
                                 )
                               );
                             }}
-                            className="text-xs font-semibold text-[#007AFF] hover:underline"
+                            className="text-xs font-semibold text-[#2E4777] hover:underline"
                           >
                             {allSkipped ? "Restore day" : "No class today"}
                           </button>
@@ -533,7 +535,7 @@ export default function AttendancePage() {
                                     ) : (
                                       <>
                                         {s.wasEntered && (
-                                          <span className="rounded-full bg-[#007AFF]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#007AFF]">
+                                          <span className="rounded-full bg-[#2E4777]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#2E4777]">
                                             Entered
                                           </span>
                                         )}
@@ -668,7 +670,7 @@ export default function AttendancePage() {
                                           )
                                         );
                                       }}
-                                      className="pt-1 text-xs font-semibold text-[#007AFF] hover:underline"
+                                      className="pt-1 text-xs font-semibold text-[#2E4777] hover:underline"
                                     >
                                       {s.skip ? "Restore this session" : "Cancel this session"}
                                     </button>
@@ -699,7 +701,7 @@ export default function AttendancePage() {
                   type="button"
                   disabled={monthLoading || monthDays.length === 0}
                   onClick={() => setMonthConfirmOpen(true)}
-                  className="w-full rounded-xl bg-[#007AFF] py-3 text-sm font-semibold text-white hover:bg-[#0062CC] disabled:opacity-50"
+                  className="w-full rounded-xl bg-[#2E4777] py-3 text-sm font-semibold text-white hover:bg-[#243960] disabled:opacity-50"
                 >
                   Save Whole Month
                 </button>
@@ -737,7 +739,7 @@ export default function AttendancePage() {
                   </p>
                 ) : (
                   <>
-                    <div className="rounded-2xl bg-gradient-to-br from-[#007AFF] to-[#5856D6] p-5 text-center text-white shadow-sm">
+                    <div className="rounded-2xl bg-gradient-to-br from-[#2E4777] to-[#5856D6] p-5 text-center text-white shadow-sm">
                       <div className="text-3xl font-bold tabular-nums">
                         {liveData.avgPresentPct === null
                           ? "—"
@@ -807,7 +809,7 @@ export default function AttendancePage() {
               type="button"
               disabled={monthSaving}
               onClick={() => void handleMonthSave()}
-              className="w-full rounded-xl bg-[#007AFF] py-3 text-sm font-semibold text-white hover:bg-[#0062CC] disabled:opacity-50"
+              className="w-full rounded-xl bg-[#2E4777] py-3 text-sm font-semibold text-white hover:bg-[#243960] disabled:opacity-50"
             >
               {monthSaving ? "Saving…" : "Yes, Save"}
             </button>

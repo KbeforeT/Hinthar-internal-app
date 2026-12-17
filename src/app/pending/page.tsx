@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ClipboardCheck, LogOut } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { formatTime } from "@/lib/date-utils";
 
 interface PendingScan {
   id: string;
@@ -133,7 +134,7 @@ export default function PendingConfirmationPage() {
               </Link>
             )}
             <div className="flex items-center gap-2 text-xs font-semibold tracking-tight">
-              <ClipboardCheck className="size-4 text-[#007AFF]" />
+              <ClipboardCheck className="size-4 text-[#2E4777]" />
               <span>HINTHAR // RECEPTION VERIFICATION</span>
             </div>
           </div>
@@ -206,7 +207,7 @@ export default function PendingConfirmationPage() {
                           </span>
                         </div>
                         <p className="font-mono text-xs text-zinc-500">
-                          Scanned at {new Date(item.scannedAt).toLocaleTimeString()}
+                          Scanned at {formatTime(item.scannedAt)}
                         </p>
                       </div>
 

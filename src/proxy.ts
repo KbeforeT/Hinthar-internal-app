@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const SESSION_COOKIE = "hinthar_checkin_session";
-const PUBLIC_PATHS = new Set(["/login"]);
+const PUBLIC_PATHS = new Set(["/login", "/admin-login", "/accept-invite"]);
 
 function isPublicAsset(pathname: string): boolean {
   return (

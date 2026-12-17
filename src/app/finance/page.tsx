@@ -311,7 +311,7 @@ export default function FinancePage() {
                   Monthly net summary, expenses &amp; fee structures.
                 </p>
               </div>
-              <span className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-[#007AFF] group-hover:underline">
+              <span className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-[#2E4777] group-hover:underline">
                 Open &rarr;
               </span>
             </button>
@@ -330,7 +330,7 @@ export default function FinancePage() {
                   Student invoices &amp; payment records.
                 </p>
               </div>
-              <span className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-[#007AFF] group-hover:underline">
+              <span className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-[#2E4777] group-hover:underline">
                 Open &rarr;
               </span>
             </button>
@@ -345,7 +345,7 @@ export default function FinancePage() {
                   Teacher hours, monthly lock &amp; MMK pay.
                 </p>
               </div>
-              <span className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-[#007AFF] group-hover:underline">
+              <span className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-[#2E4777] group-hover:underline">
                 Open &rarr;
               </span>
             </Link>

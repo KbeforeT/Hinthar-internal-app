@@ -1,0 +1,74 @@
+import React from "react";
+import { listAuditLogs } from "@/core/people/queries";
+
+export default async function AuditLogPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const params = await searchParams;
+  const logs = await listAuditLogs(params.q);
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-xl font-bold tracking-tight text-[#1D1D1F]">Audit Log</h1>
+        <p className="text-xs text-[#6E6E73]">
+          Immutable record of staff invitations, role changes, suspensions, and security events.
+        </p>
+      </div>
+
+      <section className="overflow-hidden rounded-2xl border border-black/[0.06] bg-white shadow-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-black/[0.06] bg-[#F5F5F7] text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+              <tr>
+                <th className="px-4 py-3">Timestamp</th>
+                <th className="px-4 py-3">Action</th>
+                <th className="px-4 py-3">Actor</th>
+                <th className="px-4 py-3">Target</th>
+                <th className="px-4 py-3">Campus</th>
+                <th className="px-4 py-3">IP</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-black/[0.05]">
+              {logs.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-8 text-center text-[#6E6E73]">
+                    No audit events found.
+                  </td>
+                </tr>
+              ) : (
+                logs.map((log) => (
+                  <tr key={log.id} className="hover:bg-black/[0.015]">
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-[#6E6E73]">
+                      {new Date(log.createdAt).toLocaleString()}
+                    </td>
+                    <td className="px-4 py-3 font-mono font-semibold text-[#1D1D1F]">
+                      {log.action}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="font-medium text-[#1D1D1F]">{log.actorName ?? "System"}</div>
+                      {log.actorEmail && (
+                        <div className="text-[11px] text-[#6E6E73]">{log.actorEmail}</div>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 font-mono text-[11px] text-[#6E6E73]">
+                      {log.targetType}:{log.targetId.slice(0, 8)}
+                    </td>
+                    <td className="px-4 py-3 text-[#6E6E73]">
+                      {log.campusName ?? "Org-wide"}
+                    </td>
+                    <td className="px-4 py-3 font-mono text-[11px] text-[#6E6E73]">
+                      {log.ip ?? "—"}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}

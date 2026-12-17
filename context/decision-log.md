@@ -90,3 +90,106 @@ Record durable architectural, security, and product decisions here with their da
 - **Reason**: Avoids unnecessary schema churn and operational complexity during the single-campus pilot while keeping multi-campus boundaries enforced on `teachers` and `parents`.
 - **Consequences**: `teachers` and `parents` are now fully campus-scoped via `ScopeGuard`; `DailyArchive` multi-campus migration stays on the post-pilot backlog.
 
+## 2026-12-15 — Reference Patterns, No HR Module, Role-Scoped Dashboard & Snapshot-Stamped PDF Reports
+
+- **Decision**:
+  1. Adopt **ideas only** (not code) from open-source SMS references (`4jean/lav_sms`, `adigunsherif/Django-School-Management-System`, `SkyCascade/SkyLearn`, `Yogndrr/MERN-School-Management-System`): keep `StudentEnrollment` as the core `student × academicYear × class` link, read-only closed `AcademicYear`s, append-only Finance ledger (`onDelete: Restrict`), and permission-scoped roles.
+  2. **Explicitly exclude any HR module / HR Admin role** (no payroll/leave/contracts HR domain). Internal staff account creation stays exclusively with `SUPER_ADMIN` (`/staff-accounts` and `/super-admins`).
+  3. Add a dedicated backend **`ReportsModule` (`src/reports/`)** providing:
+     - `GET /api/v1/reports/dashboard?academicYearId=` — role-scoped live record KPIs (`FINANCE_ADMIN` / `ADMIN` / `SUPER_ADMIN` see finance metrics; `SUPER_ADMIN` sees staff account counts by role).
+     - `GET /api/v1/reports/academic-years/:academicYearId/classes/:classId/students/:studentId` — consolidated per-year, per-class, per-student JSON record.
+     - `GET /api/v1/reports/academic-years/:academicYearId/classes/:classId/students/:studentId/pdf` and `.../classes/:classId/pdf` — real binary A4 PDF exports generated with a zero-dependency TypeScript PDF builder (`src/reports/simple-pdf.util.ts`), stamped with generation timestamp (`Asia/Yangon`), generator email, and academic-year lock state (`CLOSED` / `ACTIVE`).
+  4. Surface these in `hinthar-student-service-admin` via a `/api/reports/[...path]` BFF proxy, a role-scoped `DashboardSummaryStrip` on Admin Hub (`/`), and a `StudentYearlyReportPanel` inside `/students/[id]`.
+- **Reason**: Existing Hinthar repositories already cover relational enrollment history, closed academic years, append-only finance, and `SUPER_ADMIN` staff account creation; the two real gaps were a live record-filled role-scoped dashboard and downloadable PDF exports of yearly student/class records.
+- **Consequences**: Zero new npm dependencies required for PDF export (works cleanly on Windows dev, Linux `systemd`, and CI without Chromium/Python). Finance fields stay strictly omitted for roles outside `SUPER_ADMIN`, `ADMIN`, and `FINANCE_ADMIN`.
+
+## 2026-12-15 — Shwe Padauk Student Service Process & Detailed Traceable Yearly Records
+
+- **Decision**:
+  1. Persist the Shwe Padauk Student Service process (O Level `18mo` / `15mo` payment / `K, L` / `Term 1 → Final 1 → Final 2`; A Level `23mo` / `4mo` payment / `D, E, F, G` / `Jan, May, Oct` split papers; `German` & `Chinese` language classes; `08:30–16:15` phone custody; **3-day unexcused absence escalation**; teacher advance **`L`** marking; **weekly Finance check + 25th payroll cutoff**) in [`docs/shwe-padauk-student-service-and-yearly-records.md`](../docs/shwe-padauk-student-service-and-yearly-records.md) (and Word `.doc`) and `context/project-overview.md`.
+  2. Enforce **detailed, traceable per-academic-year records (never summary-only)**: summary KPIs are always derived from immutable/auditable row-level records (`StudentEnrollment`, `CheckIn`, `StudentSessionAttendance`, `ScheduleSession`, `TeacherSessionAttendance`, `ExamMark`, `StudentInvoice`, `InvoicePayment`, `AuditLog`) locked read-only on closed years.
+- **Reason**: Matches Shwe Padauk's real day-to-day Student Service and Finance audit operations where disputes require row-level traceability.
+- **Consequences**: Next high-value builds are the **3-Day Unexcused Absence Alert**, **25th Payroll Cutoff detail sheet/PDF**, and **row-level detail tables** inside yearly student/archive exports.
+
+## 2026-12-15 — PDF Latin-Only Rule, Yangon Finance Month Boundary & Per-Year Frozen Status
+
+- **Decision**:
+  1. **PDF Exports Are Latin-Only (Accepted P2)**: Zero-dependency Helvetica base14 PDFs (`src/reports/simple-pdf.util.ts`) render non-ASCII (e.g., Myanmar) script as `?`. Current school data is Latin-only; staff must use transliterated names for printed PDFs or use **UTF-8 BOM CSV exports** for Myanmar/Unicode text until a Unicode font is embedded.
+  2. **Finance Month Boundary (`P1` Fixed)**: `FinanceService.getMonthlySummary` now slices calendar months at **`+06:30` (`Asia/Yangon`)** via `yangonMonthUtcRange(month)` instead of UTC midnight.
+  3. **Canonical Snapshot Hash**: `computeSnapshotHash` recursively sorts object keys before SHA-256 hashing so `ReportSnapshot` hashes are deterministic and defensible.
+  4. **Per-Year Frozen Status**: `StudentManagementService.setFrozen` updates `StudentEnrollment.status` only for **open/active** academic years (`academicYear: { isClosed: false }`), and `getAcademicYearArchive` reads `enrollment.status` so closed past years preserve their exact historical active/frozen counts.
+  5. **Repo Naming Alignment**: Workspace folders are `Hinthar-core-backend`, `internal-app` (GitHub: `KbeforeT/Hinthar-internal-app`; `package.json` `name` retained as `hinthar-student-service-admin` for compatibility), and planned `external-mobile` (*not yet built*).
+- **Reason**: Resolves the last P1 reporting bug, prevents historical status corruption when students are frozen in future years, and documents known release limitations explicitly.
+- **Consequences**: `test:smoke`, SMTP, Google OAuth, interactive browser flows, PDF visual inspection, and backup/restore drill remain explicitly labeled **`unverified`** until executed once against live services.
+
+## 2026-12-15 - Record & Seal Model (Student, Teacher, Month, Year)
+
+- **Decision**:
+  1. **Freeze = left the school**, scoped to **one academic year**. The enrollment row keeps the student's class and history; a returning student reuses the same `Student.id` / `uniqueCode` with a new `ACTIVE` enrollment. `Student.isFrozen` becomes legacy/derived.
+  2. Truth moves onto `StudentEnrollment`: `status` (`ACTIVE | PROMOTED | FROZEN`) plus `leftAt`, `leftReason`, `leftRecordedBy`, `leftNote`, `leftDateEstimated`. There is exactly **one** freeze write path; the duplicate `POST /students/:id/freeze` is retired or delegated.
+  3. Closed year is **payments-only**: `InvoicePayment` and `AuditLog` remain writable; everything else is read-only. Reopen is **SUPER_ADMIN only** with a reason; the old seal becomes `SUPERSEDED` and re-closing writes **seal v2**.
+  4. Add **`PeriodRecord`** (student/teacher/school x month/year, full row-level `payloadJson`, canonical hash) and **`SealAction`** (month and year, versioned manifest + root hash). **Every month is sealed automatically** at 00:05 `Asia/Yangon` on the 1st; the year uses **preview -> close & seal**.
+  5. Sealed totals never change. A payment received after close is sealed in **the month it was paid** and shown on the older record as a marked "post-close payments" line.
+  6. Official output is a **printed, signed and stamped PDF** with a document number, seal version and root hash, plus a QR that opens a **public status-only verify page** (no names, marks or finance).
+  7. Retention: forever in the database, plus one **sealed yearly bundle** (PDFs + CSV + manifest + root hash) stored off-system.
+  8. Full specification: [`../docs/record-and-seal-design.md`](../docs/record-and-seal-design.md). Implementation is **planned only** (Phases 0-4, 13 days estimate); no schema or code change is applied by this decision.
+- **Reason**: The current yearly record mixes today's `Student.isFrozen` into historical years, two freeze endpoints disagree, a record can be generated for a class the student was never in, attendance includes students after they left, and the "snapshot" stores totals rather than row-level detail. These are record-integrity defects, not display bugs, and they conflict with the "data is gold" requirement.
+- **Consequences**: `reports.service.ts` yearly record and archive must read per-year enrollment state; attendance denominators stop at `leftAt`; `ReportSnapshot` (summary) is superseded by `SealAction` + `PeriodRecord` for record purposes. Migration backfills existing frozen students with an estimated `leftAt` from last activity, flagged for staff correction.
+
+## 2026-12-16 — Google-Sheet Student Database Architecture, Separate `INACTIVE` Lifecycle & Permanent Closed-Year Snapshots
+
+- **Decision**:
+  1. **Extend Existing Relational Models**: Keep `Student` permanent (`uniqueCode` `HTL-xxx`, adding `address`, `remark`, `statusChangedAt`, `statusReason`, `statusChangedBy`), link `StudentSubjectEnrollment` directly via `enrollmentId` to `StudentEnrollment` (`unique(studentId, academicYearId)`), and keep `Course` (`37` rows) as the single subject lookup table.
+  2. **Separate `INACTIVE` ("Left School") from `FROZEN`**: Keep `setStudentFrozen` and `/frozen-students` completely unchanged. Manage `INACTIVE` / `Reactivate` separately (`ADMIN` role, `setStudentInactive`, hiding `INACTIVE` from active lists, gate check-in, attendance rosters after `inactiveAt`, and new invoices while displaying greyed-out rows with last taken subject chips on class sheets and exports).
+  3. **Strict `ACADEMIC_ADMIN`-Only Permanent Year Close + `EnrollmentSnapshot` + PostgreSQL Triggers**: Restrict `POST /api/v1/academics/years/:id/close` strictly to `ACADEMIC_ADMIN`, require confirmation + mandatory reason when closing before `endDate`, permanently disable `/reopen`, write per-enrollment `EnrollmentSnapshot` rows on close, and enforce read-only immutability in both NestJS API services and PostgreSQL `BEFORE UPDATE/DELETE/INSERT` triggers. Closed years read and export strictly from `EnrollmentSnapshot` so later `Student` edits in future batches never alter archived years.
+- **Reason**: Replaces the manual *"IG - L Student Database"* Google Sheet while guaranteeing zero historical corruption across multi-year student lifecycles.
+- **Consequences**: Documented in [`../docs/student-database-sheet-guide.md`](../docs/student-database-sheet-guide.md) and verified by 13 guard tests, 49 domain unit tests, and live PostgreSQL trigger tests.
+
+
+
+
+
+
+## 2026-12-16 - Teaching Hours: One Shared Calculator, Calendar-Default Month, and Payroll Reference
+
+- **Decision**:
+  1. `src/teaching-hours/teaching-hours.calculator.ts` is the only place attendance statuses and minutes become teaching hours. Reports, exports, Payroll, and future snapshots must call `calculateTeachingHours()` / `TeachingHoursService` instead of re-implementing the math.
+  2. **Hour unit**: 1 teaching hour = 60 minutes (`90 min = 1.5 h`, `45 min = 0.75 h`), shown as both a decimal and `Xh Ym`. No 45/50-minute period conversion.
+  3. **Counted statuses**: `PRESENT`, `LATE`, `SUBSTITUTE`. `ABSENT`, `LEAVE`, `EXCUSED` = 0. A session with no attendance row stays visible as `UNKNOWN` with 0 hours so the summary can disclose unmarked work.
+  4. **Combined classes**: one session per effective teacher + date + start + end, labelled `"K2B + K4"` and counted once. Cross-level combinations group under `"Mixed levels"`.
+  5. **Substitutes**: the effective teacher is `ScheduleSession.actualTeacherId` when present, otherwise the attendance teacher. The substitute receives the hours; the original teacher receives 0 and the row keeps `substitutedForTeacherId`.
+  6. **Level is class truth**: level comes from `ClassGroup.levelId`, never from a duplicate class-level text column or the student.
+  7. **Month window**: calendar month is the default (keeps current Payroll totals). The 26th-to-25th payroll cutoff is an explicit `monthMode = CUTOFF_26_25` option. Both share `resolveMonthWindow()`.
+  8. **Scope of Step 2**: calculator + loader + indexes + unit tests only. Existing `/api/academics/*` and `/api/reports/*` endpoints and screens stay untouched until the report API step. Payroll lock/snapshot work is deferred to the payroll step.
+- **Reason**: Teacher hours were previously calculated in separate places (`academicsReports.teacherHours`, teacher-session lists, report detail), which risks different totals for the same month and makes moving the report out of Payroll unsafe.
+- **Consequences**: Payroll must be refactored onto the shared service and proven unchanged (except substitute hours moving to the substitute) before its hours panel is removed. `SUPER_ADMIN`/`ADMIN`/`FINANCE_ADMIN` may see rates; the hours report itself never contains money. Finance gets a read-only `/teaching-hours` view.
+
+
+## 2026-12-16 - Teaching Hours Report Layout: One Class Table per Class
+
+- **Decision**:
+  1. The report is **teacher-first**. The user picks one teacher, then a date range/month, academic year, level, and class.
+  2. **Level is not a separate grouping table.** Each class gets its **own small table**, and the table title is `level title — class` (for example `IAL — IAL G`, `IGCSE O Level — K2B + K4`). A teacher with 3 classes gets 3 tables.
+  3. Each class table lists that teacher's **actual timetable lines**: date, time (`08:30–10:00`), subject, status, and hours. `ABSENT` / `LEAVE` / `EXCUSED` lines stay visible with 0 hours.
+  4. Each class table has a **class subtotal**; the teacher has an **overall total** equal to the sum of counted class sessions. A combined class remains **one** table and is never copied into both classes.
+  5. The flat session list is a **separate detail appendix**, not mixed into the class summary tables.
+- **Reason**: The previous Payroll cutoff PDF mixed every level and class in one long session list, so a reader could not answer "how many hours did this teacher give to IAL G versus K2B?" without manual filtering.
+- **Consequences**: `buildTeachingHoursReport()` in `src/teaching-hours/teaching-hours-report.ts` owns this shape; the UI and future PDF/Excel must consume it rather than re-grouping raw sessions. `FINANCE_ADMIN` sees the same read-only layout with no rates or money.
+
+
+## 2026-12-16 - Teaching Hours Exports Reuse the Report Shape
+
+- **Decision**: The PDF and Excel exports are generated from `buildTeachingHoursReport()` output, not from raw sessions and not with separate grouping logic.
+- **Layout**: The PDF prints the teacher summary, then one section per class table (date, time, subject, status, hours, class subtotal), then the flat appendix. The Excel workbook keeps the same stacked class tables on a `Summary` sheet and puts the flat list on a separate `Appendix` sheet.
+- **Money**: Neither export includes hourly rates, pay, or MMK values, so `FINANCE_ADMIN` can download the same file.
+- **Reason**: A reader must be able to answer "how many hours went to this class?" from the export exactly as on the screen, and combined classes must never be counted twice.
+- **Consequences**: Any future layout change belongs in `teaching-hours-report.ts` so the screen, PDF, Excel, and Payroll stay aligned.
+
+
+## 2026-12-16 - Per-Person + Per-Level Payrates & Clean Teaching Hours Print/Export
+
+- **Decision**:
+  1. Never combine O-Level and A-Level in the same combined-class slot, so each session belongs to one `AcademicLevel`.
+  2. Support per-person + per-level hourly payrates via `TeacherLevelRate(teacherId, levelId, hourlyRate)` with fallback to `Teacher.hourlyRate`.
+  3. Show per-level hours (`hoursByLevel`) on Teaching Hours reports/exports for Student Service verification (no MMK pay), and omit the full timetable `Appendix` dump and `RULE_NOTE` helper text from Teaching Hours UI, PDF, and Excel.
+- **Reason**: Payrates differ per teacher and per academic level (e.g., A-Level vs O-Level), and Student Service needs clean per-level hour verification without clutter or full-timetable appendix printouts.

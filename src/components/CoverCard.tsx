@@ -412,7 +412,7 @@ export function CoverCard({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex-1 rounded-xl bg-[#007AFF] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0062CC]"
+              className="flex-1 rounded-xl bg-[#2E4777] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#243960]"
             >
               Upload Photo
             </button>

@@ -96,6 +96,8 @@ export type StudentItem = {
   name: string;
   email?: string | null;
   phone?: string | null;
+  address?: string | null;
+  remark?: string | null;
   academicYear?: string | null;
   majorId?: string | null;
   major?: {

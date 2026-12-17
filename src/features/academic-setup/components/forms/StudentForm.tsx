@@ -15,6 +15,8 @@ export type StudentFormState = {
   name: string;
   email: string;
   phone: string;
+  address: string;
+  remark: string;
   dateOfBirth: string;
   enrollmentDate: string;
   guardianContact: string;
@@ -114,6 +116,28 @@ export function StudentForm({
         <input
           value={form.phone}
           onChange={(e) => onChange((prev) => ({ ...prev, phone: e.target.value }))}
+          className={inputClass}
+        />
+      </div>
+      <div>
+        <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+          Address
+        </label>
+        <input
+          value={form.address ?? ""}
+          onChange={(e) => onChange((prev) => ({ ...prev, address: e.target.value }))}
+          placeholder="Home address"
+          className={inputClass}
+        />
+      </div>
+      <div>
+        <label className={`block text-xs font-mono mb-1 ${mutedTextClass}`}>
+          Remark
+        </label>
+        <input
+          value={form.remark ?? ""}
+          onChange={(e) => onChange((prev) => ({ ...prev, remark: e.target.value }))}
+          placeholder="General student remark"
           className={inputClass}
         />
       </div>

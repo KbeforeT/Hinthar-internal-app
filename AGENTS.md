@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This file defines the general working rules for the **Hinthar Core Backend** (`Hinthar-core-backend`), one of two independent repositories alongside `hinthar-student-service-admin`. Detailed product, architecture, design, standards, decisions, and runtime state belong in `context/` and should not be duplicated here.
+This file defines the general working rules for **Hinthar Internal App** (`internal-app`, GitHub: `KbeforeT/Hinthar-internal-app`; `package.json` `name` kept as `hinthar-student-service-admin` for compatibility), alongside sibling **`Hinthar-core-backend`** and planned **`external-mobile`** (*not yet built*). Detailed product, architecture, design, standards, decisions, and runtime state belong in `context/` and should not be duplicated here.
 
 ## Context Files
 
@@ -53,7 +53,7 @@ npm run test:domain
 npm run test:smoke
 ```
 
-**Frontend (`hinthar-student-service-admin`):**
+**Frontend (`internal-app`):**
 ```powershell
 npm run typecheck
 npm run lint

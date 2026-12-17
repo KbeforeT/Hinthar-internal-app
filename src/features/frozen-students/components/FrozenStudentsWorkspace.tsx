@@ -24,6 +24,17 @@ interface FrozenStudentRow {
 
 const ALLOWED_ROLES = new Set(["SUPER_ADMIN", "ADMIN", "STUDENT_SERVICE_ADMIN"]);
 
+function compareStudentCode(a: FrozenStudentRow, b: FrozenStudentRow): number {
+  return (a.uniqueCode || "").localeCompare(b.uniqueCode || "", undefined, {
+    numeric: true,
+    sensitivity: "base",
+  });
+}
+
+function compareText(a: string, b: string): number {
+  return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+}
+
 export function FrozenStudentsWorkspace() {
   const { user } = useAuth();
   const canManage = ALLOWED_ROLES.has((user?.role || "").toUpperCase());
@@ -33,9 +44,22 @@ export function FrozenStudentsWorkspace() {
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const [selectedLevel, setSelectedLevel] = useState("ALL");
+  const [selectedYear, setSelectedYear] = useState("ALL");
+  const [selectedBatch, setSelectedBatch] = useState("ALL");
   const [unfreezeTarget, setUnfreezeTarget] = useState<FrozenStudentRow | null>(null);
   const [unfreezing, setUnfreezing] = useState(false);
+
+  const normalizeFrozen = (data: unknown): FrozenStudentRow[] => {
+    const obj = data as { students?: FrozenStudentRow[]; results?: FrozenStudentRow[] } | null;
+    const rows: FrozenStudentRow[] = Array.isArray(data)
+      ? (data as FrozenStudentRow[])
+      : Array.isArray(obj?.students)
+        ? obj.students
+        : Array.isArray(obj?.results)
+          ? obj.results
+          : [];
+    return rows.filter((s) => Boolean(s.isFrozen)).sort(compareStudentCode);
+  };
 
   useEffect(() => {
     if (!canManage) return;
@@ -49,17 +73,7 @@ export function FrozenStudentsWorkspace() {
           setError(data?.message || "Failed to load frozen students.");
           return;
         }
-        const rows: FrozenStudentRow[] = Array.isArray(data)
-          ? data
-          : Array.isArray(data?.students)
-            ? data.students
-            : Array.isArray(data?.results)
-              ? data.results
-              : [];
-        const frozenOnly = rows
-          .filter((s) => Boolean(s.isFrozen))
-          .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
-        setStudents(frozenOnly);
+        setStudents(normalizeFrozen(data));
       } catch {
         if (active) setError("Could not connect to server.");
       } finally {
@@ -81,18 +95,7 @@ export function FrozenStudentsWorkspace() {
         setError(data?.message || "Failed to load frozen students.");
         return;
       }
-      const rows: FrozenStudentRow[] = Array.isArray(data)
-        ? data
-        : Array.isArray(data?.students)
-          ? data.students
-          : Array.isArray(data?.results)
-            ? data.results
-            : [];
-      setStudents(
-        rows
-          .filter((s) => Boolean(s.isFrozen))
-          .sort((a, b) => (a.name || "").localeCompare(b.name || ""))
-      );
+      setStudents(normalizeFrozen(data));
     } catch {
       setError("Could not connect to server.");
     } finally {
@@ -100,30 +103,73 @@ export function FrozenStudentsWorkspace() {
     }
   };
 
-  const levelOptions = useMemo(() => {
+  const yearOptions = useMemo(() => {
     const counts = new Map<string, number>();
     for (const s of students) {
-      const label = s.level?.title?.trim() || "Unassigned";
+      const label = s.academicYear?.trim() || "Unassigned Year";
       counts.set(label, (counts.get(label) || 0) + 1);
     }
-    return Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+    return Array.from(counts.entries()).sort((a, b) => compareText(b[0], a[0]));
   }, [students]);
 
-  const filtered = useMemo(() => {
+  const batchOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const s of students) {
+      const yr = s.academicYear?.trim() || "Unassigned Year";
+      if (selectedYear !== "ALL" && yr !== selectedYear) continue;
+      const batch = s.className?.trim() || "Unassigned Batch";
+      counts.set(batch, (counts.get(batch) || 0) + 1);
+    }
+    return Array.from(counts.entries()).sort((a, b) => compareText(a[0], b[0]));
+  }, [students, selectedYear]);
+
+  const grouped = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return students.filter((s) => {
-      const lvl = s.level?.title?.trim() || "Unassigned";
-      if (selectedLevel !== "ALL" && lvl !== selectedLevel) return false;
+    const filtered = students.filter((s) => {
+      const yr = s.academicYear?.trim() || "Unassigned Year";
+      const batch = s.className?.trim() || "Unassigned Batch";
+      if (selectedYear !== "ALL" && yr !== selectedYear) return false;
+      if (selectedBatch !== "ALL" && batch !== selectedBatch) return false;
       if (!q) return true;
       return (
         s.name.toLowerCase().includes(q) ||
         s.uniqueCode.toLowerCase().includes(q) ||
-        (s.className || "").toLowerCase().includes(q) ||
+        batch.toLowerCase().includes(q) ||
+        yr.toLowerCase().includes(q) ||
         (s.parent?.name || "").toLowerCase().includes(q) ||
         (s.guardianContact || "").toLowerCase().includes(q)
       );
     });
-  }, [students, selectedLevel, query]);
+
+    // Group: Academic Year (newest first) -> Batch/Class (natural ASC) -> Students (uniqueCode ASC)
+    const yearMap = new Map<string, Map<string, FrozenStudentRow[]>>();
+    for (const s of filtered) {
+      const yr = s.academicYear?.trim() || "Unassigned Year";
+      const batch = s.className?.trim() || "Unassigned Batch";
+      if (!yearMap.has(yr)) yearMap.set(yr, new Map());
+      const batchMap = yearMap.get(yr)!;
+      if (!batchMap.has(batch)) batchMap.set(batch, []);
+      batchMap.get(batch)!.push(s);
+    }
+
+    return Array.from(yearMap.entries())
+      .sort((a, b) => compareText(b[0], a[0]))
+      .map(([yearLabel, batchMap]) => {
+        const batches = Array.from(batchMap.entries())
+          .sort((a, b) => compareText(a[0], b[0]))
+          .map(([batchLabel, rows]) => ({
+            batchLabel,
+            rows: [...rows].sort(compareStudentCode),
+          }));
+        const total = batches.reduce((acc, b) => acc + b.rows.length, 0);
+        return { yearLabel, total, batches };
+      });
+  }, [students, selectedYear, selectedBatch, query]);
+
+  const totalFiltered = useMemo(
+    () => grouped.reduce((sum, y) => sum + y.total, 0),
+    [grouped],
+  );
 
   const handleConfirmUnfreeze = async () => {
     if (!unfreezeTarget) return;
@@ -161,173 +207,184 @@ export function FrozenStudentsWorkspace() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-              Frozen Students
-            </h1>
-            <span className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-700">
-              {students.length} archived
-            </span>
-          </div>
-          <p className="mt-1 text-sm text-slate-500">
-            Preserved records for frozen students. Gate QR check-in is blocked while attendance, enrollments, and notices remain safely saved.
+          <h2 className="text-lg font-semibold text-zinc-900">
+            Frozen Students by Batch ({totalFiltered})
+          </h2>
+          <p className="text-xs text-zinc-500">
+            Grouped by <strong>Academic Year → Batch / Class</strong> and sorted by student code for consistent tracking.
           </p>
         </div>
+
         <button
           type="button"
           onClick={reload}
           disabled={loading}
-          className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+          className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
         >
-          {loading ? "Loading..." : "Refresh"}
+          {loading ? "Refreshing..." : "Refresh"}
         </button>
       </div>
 
       {toast && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
           {toast}
         </div>
       )}
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700">
           {error}
         </div>
       )}
 
-      {/* Dynamic Level Filters + Search */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSelectedLevel("ALL")}
-            className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
-              selectedLevel === "ALL"
-                ? "border-slate-900 bg-slate-900 text-white"
-                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-            }`}
+      {/* Filters */}
+      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-sm sm:grid-cols-3">
+        <div>
+          <label className="mb-1 block text-[11px] font-medium text-zinc-600">Academic Year</label>
+          <select
+            value={selectedYear}
+            onChange={(e) => {
+              setSelectedYear(e.target.value);
+              setSelectedBatch("ALL");
+            }}
+            className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-900 focus:border-[#2E4777] focus:bg-white focus:outline-none"
           >
-            All ({students.length})
-          </button>
-          {levelOptions.map(([label, count]) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => setSelectedLevel(label)}
-              className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
-                selectedLevel === label
-                  ? "border-slate-900 bg-slate-900 text-white"
-                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              {label} ({count})
-            </button>
-          ))}
+            <option value="ALL">All Academic Years ({students.length})</option>
+            {yearOptions.map(([label, count]) => (
+              <option key={label} value={label}>
+                {label} ({count})
+              </option>
+            ))}
+          </select>
         </div>
 
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search frozen student by name, ID, class, or guardian..."
-          className="w-full max-w-sm rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm focus:border-blue-500 focus:outline-none"
-        />
+        <div>
+          <label className="mb-1 block text-[11px] font-medium text-zinc-600">Batch / Class</label>
+          <select
+            value={selectedBatch}
+            onChange={(e) => setSelectedBatch(e.target.value)}
+            className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-900 focus:border-[#2E4777] focus:bg-white focus:outline-none"
+          >
+            <option value="ALL">All Batches</option>
+            {batchOptions.map(([label, count]) => (
+              <option key={label} value={label}>
+                {label} ({count})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-[11px] font-medium text-zinc-600">Search</label>
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Code, name, batch, guardian..."
+            className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-900 focus:border-[#2E4777] focus:bg-white focus:outline-none"
+          />
+        </div>
       </div>
 
-      {/* Table */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        {loading ? (
-          <div className="p-6 text-sm text-slate-500">Loading frozen students...</div>
-        ) : filtered.length === 0 ? (
-          <div className="p-10 text-center text-sm text-slate-500">
-            {students.length === 0
-              ? "No frozen students right now."
-              : "No frozen students match your search."}
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
-                <tr>
-                  <th className="px-4 py-3">Student ID</th>
-                  <th className="px-4 py-3">Name</th>
-                  <th className="px-4 py-3">Level &amp; Batch</th>
-                  <th className="px-4 py-3">Last Class</th>
-                  <th className="px-4 py-3">Guardian</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filtered.map((s) => (
-                  <tr key={s.id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-700 whitespace-nowrap">
-                      {s.uniqueCode}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <div className="flex items-center gap-2">
-                        <Link
-                          href={`/students/${s.id}`}
-                          className="font-medium text-slate-900 hover:text-blue-600 hover:underline"
-                        >
-                          {s.name}
-                        </Link>
-                        <span className="rounded-md border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-sky-700">
-                          Frozen
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">
-                      <div>{s.level?.title || "—"}</div>
-                      {s.academicYear && (
-                        <div className="text-[11px] text-slate-400">{s.academicYear}</div>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-xs font-medium text-slate-700 whitespace-nowrap">
-                      {s.className || "—"}
-                    </td>
-                    <td className="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">
-                      {s.parent?.name || s.guardianContact || "—"}
-                      {s.parent?.phone && (
-                        <div className="text-[11px] text-slate-400">{s.parent.phone}</div>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-2">
-                        <Link
-                          href={`/students/${s.id}`}
-                          className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                        >
-                          View Profile
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => setUnfreezeTarget(s)}
-                          className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
-                        >
-                          Unfreeze
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
+      {/* Grouped Results */}
+      {loading && students.length === 0 ? (
+        <div className="rounded-2xl border border-zinc-200/80 bg-white p-8 text-center text-xs text-zinc-500">
+          Loading frozen students...
+        </div>
+      ) : grouped.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-zinc-200 bg-white p-8 text-center text-xs text-zinc-500">
+          No frozen students match the current filter.
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {grouped.map((yearGroup) => (
+            <section key={yearGroup.yearLabel} className="space-y-3">
+              <div className="flex items-center justify-between border-b border-zinc-200 pb-2">
+                <h3 className="text-sm font-semibold text-zinc-900">{yearGroup.yearLabel}</h3>
+                <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-medium text-sky-700">
+                  {yearGroup.total} frozen
+                </span>
+              </div>
+
+              <div className="space-y-4">
+                {yearGroup.batches.map((batch) => (
+                  <div
+                    key={`${yearGroup.yearLabel}-${batch.batchLabel}`}
+                    className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm"
+                  >
+                    <div className="flex items-center justify-between bg-zinc-50 px-4 py-2.5 border-b border-zinc-200/70">
+                      <span className="text-xs font-semibold text-zinc-900">
+                        Batch / Class: {batch.batchLabel}
+                      </span>
+                      <span className="text-[11px] font-medium text-zinc-500">
+                        {batch.rows.length} student{batch.rows.length === 1 ? "" : "s"}
+                      </span>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="min-w-full divide-y divide-zinc-100 text-left text-xs">
+                        <thead className="bg-white text-zinc-500">
+                          <tr>
+                            <th className="px-4 py-2 font-medium">Code</th>
+                            <th className="px-4 py-2 font-medium">Student</th>
+                            <th className="px-4 py-2 font-medium">Level</th>
+                            <th className="px-4 py-2 font-medium">Guardian</th>
+                            <th className="px-4 py-2 font-medium text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-zinc-100">
+                          {batch.rows.map((s) => (
+                            <tr key={s.id} className="hover:bg-zinc-50/70">
+                              <td className="px-4 py-2.5 font-mono text-[11px] text-zinc-600">
+                                {s.uniqueCode}
+                              </td>
+                              <td className="px-4 py-2.5 font-medium text-zinc-900">
+                                <Link href={`/students/${s.id}`} className="hover:text-[#2E4777] hover:underline">
+                                  {s.name}
+                                </Link>
+                              </td>
+                              <td className="px-4 py-2.5 text-zinc-600">{s.level?.title || "-"}</td>
+                              <td className="px-4 py-2.5 text-zinc-600">
+                                {s.parent?.name || s.guardianContact || "-"}
+                                {s.parent?.phone ? ` · ${s.parent.phone}` : ""}
+                              </td>
+                              <td className="px-4 py-2.5 text-right space-x-2">
+                                <Link
+                                  href={`/students/${s.id}`}
+                                  className="text-xs font-medium text-[#2E4777] hover:underline"
+                                >
+                                  Record / PDF
+                                </Link>
+                                <button
+                                  type="button"
+                                  onClick={() => setUnfreezeTarget(s)}
+                                  className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100"
+                                >
+                                  Unfreeze
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
 
       <ConfirmModal
         open={Boolean(unfreezeTarget)}
-        title="Unfreeze Student Account"
+        title="Unfreeze Student?"
         description={
           unfreezeTarget
-            ? `Restore active status for ${unfreezeTarget.name} (${unfreezeTarget.uniqueCode})? They will be able to scan QR at the gate and appear in active rolls again.`
+            ? `Restore ${unfreezeTarget.name} (${unfreezeTarget.uniqueCode}) in ${unfreezeTarget.className || "their batch"} to ACTIVE? Their past records stay intact.`
             : ""
         }
-        confirmLabel="Unfreeze"
-        loading={unfreezing}
+        confirmLabel={unfreezing ? "Restoring..." : "Unfreeze Student"}
         onCancel={() => setUnfreezeTarget(null)}
         onConfirm={handleConfirmUnfreeze}
       />

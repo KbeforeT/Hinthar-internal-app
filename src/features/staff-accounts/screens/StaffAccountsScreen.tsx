@@ -15,13 +15,12 @@ import {
 export function StaffAccountsScreen() {
   const { user } = useAuth();
   const isSuperAdmin = (user?.role || "").toUpperCase() === "SUPER_ADMIN";
-  const { staff, loading, error, create, setStatus, resetPassword } = useStaffAccounts();
+  const { staff, loading, error, invite, setStatus, resetPassword } = useStaffAccounts();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [role, setRole] = useState<AssignableStaffRole>("ADMIN");
-  const [formMsg, setFormMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [role, setRole] = useState<AssignableStaffRole>("STUDENT_SERVICE_ADMIN");
+  const [formMsg, setFormMsg] = useState<{ kind: "ok" | "err"; text: string; invitePath?: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const [toggleTarget, setToggleTarget] = useState<StaffAccountRow | null>(null);
@@ -39,21 +38,24 @@ export function StaffAccountsScreen() {
     );
   }
 
-  async function handleCreate(e: React.FormEvent) {
+  async function handleInvite(e: React.FormEvent) {
     e.preventDefault();
     setFormMsg(null);
     setSubmitting(true);
     try {
-      await create({ name, email, password, role });
+      const res = await invite({ name, email, role });
       setName("");
       setEmail("");
-      setPassword("");
-      setRole("ADMIN");
-      setFormMsg({ kind: "ok", text: "Account created successfully for Shwe Padauk." });
+      setRole("STUDENT_SERVICE_ADMIN");
+      setFormMsg({
+        kind: "ok",
+        text: "Email invitation sent (valid for 72 hours).",
+        invitePath: res.invitePath,
+      });
     } catch (err) {
       setFormMsg({
         kind: "err",
-        text: err instanceof Error ? err.message : "Failed to create account.",
+        text: err instanceof Error ? err.message : "Failed to send invitation.",
       });
     } finally {
       setSubmitting(false);
@@ -102,10 +104,10 @@ export function StaffAccountsScreen() {
         <div className="rounded-2xl border border-black/[0.08] bg-white p-5 shadow-2xs">
           <div className="mb-4">
             <h2 className="text-base font-semibold text-[#1D1D1F]">
-              Create Admin or Operational Staff Account
+              Invite Operational Staff by Email
             </h2>
             <p className="text-xs text-[#86868B] mt-0.5">
-              Shwe Padauk Campus · Super Admin creation is isolated in your Admin Profile vault.
+              Shwe Padauk Campus · Sends a 72-hour activation link so staff set their own password.
             </p>
           </div>
 
@@ -115,11 +117,16 @@ export function StaffAccountsScreen() {
                 formMsg.kind === "ok" ? STATUS_BADGE_CLASSES.active : STATUS_BADGE_CLASSES.inactive
               }`}
             >
-              {formMsg.text}
+              <p>{formMsg.text}</p>
+              {formMsg.invitePath && (
+                <p className="mt-1 font-mono text-[11px] break-all">
+                  Invite link: <span className="underline">{formMsg.invitePath}</span>
+                </p>
+              )}
             </div>
           )}
 
-          <form onSubmit={handleCreate} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <form onSubmit={handleInvite} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <input
               type="text"
               required
@@ -136,15 +143,6 @@ export function StaffAccountsScreen() {
               onChange={(e) => setEmail(e.target.value)}
               className="rounded-xl border border-zinc-300 px-3 py-2 text-sm"
             />
-            <input
-              type="password"
-              required
-              minLength={10}
-              placeholder="Password (min 10 chars)"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="rounded-xl border border-zinc-300 px-3 py-2 text-sm"
-            />
             <select
               value={role}
               onChange={(e) => setRole(e.target.value as AssignableStaffRole)}
@@ -159,9 +157,9 @@ export function StaffAccountsScreen() {
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-[#007AFF] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0066D6] disabled:opacity-50 transition"
+              className="rounded-xl bg-[#2E4777] px-4 py-2 text-sm font-semibold text-white hover:bg-[#243960] disabled:opacity-50 transition"
             >
-              {submitting ? "Saving..." : "+ Create Account"}
+              {submitting ? "Sending..." : "+ Send Email Invite"}
             </button>
           </form>
         </div>
@@ -186,7 +184,7 @@ export function StaffAccountsScreen() {
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-[#007AFF] px-3 py-1.5 text-xs font-semibold text-white"
+              className="rounded-lg bg-[#2E4777] px-3 py-1.5 text-xs font-semibold text-white"
             >
               Update Password
             </button>
@@ -242,10 +240,12 @@ export function StaffAccountsScreen() {
                           className={`inline-block rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
                             acc.isActive
                               ? STATUS_BADGE_CLASSES.active
-                              : STATUS_BADGE_CLASSES.inactive
+                              : acc.isInvited
+                                ? "border-amber-200 bg-amber-50 text-amber-700"
+                                : STATUS_BADGE_CLASSES.inactive
                           }`}
                         >
-                          {acc.isActive ? "ACTIVE" : "DISABLED"}
+                          {acc.isActive ? "ACTIVE" : acc.isInvited ? "INVITED" : "DISABLED"}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap relative">

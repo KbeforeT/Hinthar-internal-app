@@ -2,7 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import AdminShell from "@/components/AdminShell";
+import { useAuth } from "@/components/AuthProvider";
 import { CoverCard, type CoverPresetId } from "@/components/CoverCard";
+import { AcademicYearSheetWorkspace } from "@/features/academic-sheets/AcademicYearSheetWorkspace";
+import { CloseYearConfirmModal } from "@/features/academic-sheets/CloseYearConfirmModal";
+import { AcademicYearArchivePanel } from "@/features/reports/AcademicYearArchivePanel";
+import { MonthlyRecordsPanel } from "@/features/reports/MonthlyRecordsPanel";
 
 type Term = { id: string; name: string; startDate: string; endDate: string };
 type LevelOpt = { id: string; levelCode: string; title: string };
@@ -20,7 +25,7 @@ type Course = { id: string; courseCode: string; title: string; level?: { title: 
 const CAMPUSES = ["Shwe Padauk Campus", "Shwe Hinthar Campus", "Ywama Campus"];
 
 const PRESETS: CoverPresetId[] = ["cobalt-pixels", "sky-plaid", "amber-hex", "slate-circles", "ochre-triangles", "cool-facets"];
-const TERM_BAR_COLORS = ["bg-[#007AFF]", "bg-[#34C759]", "bg-[#FF9500]", "bg-[#AF52DE]", "bg-[#5856D6]"];
+const TERM_BAR_COLORS = ["bg-[#2E4777]", "bg-[#34C759]", "bg-[#FF9500]", "bg-[#AF52DE]", "bg-[#5856D6]"];
 
 async function api(path: string, method = "GET", body?: unknown) {
   const res = await fetch(`/api/academics/${path}`, {
@@ -54,11 +59,17 @@ function computeTimelineBar(yearStart: string, yearEnd: string, termStart: strin
 }
 
 export default function AcademicYearPage() {
+  const { user } = useAuth();
+  const isAcademicAdmin = (user?.role || "").toUpperCase() === "ACADEMIC_ADMIN";
+
   const [years, setYears] = useState<Year[]>([]);
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [levels, setLevels] = useState<LevelOpt[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [selectedYearId, setSelectedYearId] = useState<string | null>(null);
+  const [selectedYearSection, setSelectedYearSection] = useState<"sheet" | "calendar">("sheet");
+  const [showCloseYearModal, setShowCloseYearModal] = useState(false);
+  const [yearTab, setYearTab] = useState<"open" | "closed">("open");
   const [showAddYear, setShowAddYear] = useState(false);
   const [showAddCohort, setShowAddCohort] = useState(false);
   const [showSubjects, setShowSubjects] = useState(false);
@@ -110,6 +121,7 @@ export default function AcademicYearPage() {
 
   function selectYear(year: Year) {
     setSelectedYearId(year.id);
+    setSelectedYearSection("sheet");
     syncSelectedDrafts(year);
   }
 
@@ -238,7 +250,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
                 <button
                   type="button"
                   onClick={() => setShowAddYear((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#007AFF] px-4 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-[#0066D6]"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#2E4777] px-4 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-[#243960]"
                 >
                   <span>+</span>
                   Add Year
@@ -278,7 +290,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
                     <div>
                       <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">Year Label</label>
                       <input
-                        className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#007AFF] focus:bg-white"
+                        className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white"
                         placeholder="2026-2028 (L Batch)"
                         value={yearForm.label}
                         onChange={(e) => setYearForm({ ...yearForm, label: e.target.value })}
@@ -288,7 +300,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
                     <div>
                       <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">Series</label>
                       <input
-                        className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#007AFF] focus:bg-white"
+                        className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white"
                         placeholder="L Series"
                         value={yearForm.batchSeries}
                         onChange={(e) => setYearForm({ ...yearForm, batchSeries: e.target.value })}
@@ -298,7 +310,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
                       <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">Start Date</label>
                       <input
                         type="date"
-                        className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#007AFF] focus:bg-white"
+                        className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white"
                         value={yearForm.startDate}
                         onChange={(e) => setYearForm({ ...yearForm, startDate: e.target.value })}
                         required
@@ -308,7 +320,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
                       <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">End Date</label>
                       <input
                         type="date"
-                        className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#007AFF] focus:bg-white"
+                        className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white"
                         value={yearForm.endDate}
                         onChange={(e) => setYearForm({ ...yearForm, endDate: e.target.value })}
                         required
@@ -316,29 +328,59 @@ function extractClassRows(payload: unknown): ClassItem[] {
                     </div>
                     <button
                       disabled={busy}
-                      className="rounded-xl bg-[#007AFF] px-4 py-2.5 text-xs font-medium text-white shadow-sm transition hover:bg-[#0066D6] disabled:opacity-50"
+                      className="rounded-xl bg-[#2E4777] px-4 py-2.5 text-xs font-medium text-white shadow-sm transition hover:bg-[#243960] disabled:opacity-50"
                     >
                       Save Year
                     </button>
                   </form>
                 )}
 
+                {/* Active vs Closed Years Tabs */}
+                <div className="mx-auto mb-4 flex max-w-3xl items-center gap-2 border-b border-black/[0.06] pb-2">
+                  <button
+                    type="button"
+                    onClick={() => setYearTab("open")}
+                    className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
+                      yearTab === "open"
+                        ? "bg-[#2E4777] text-white shadow-sm"
+                        : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                    }`}
+                  >
+                    Active &amp; Open Years ({years.filter((y) => !y.isClosed).length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setYearTab("closed")}
+                    className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
+                      yearTab === "closed"
+                        ? "bg-zinc-900 text-white shadow-sm"
+                        : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                    }`}
+                  >
+                    Closed Academic Years ({years.filter((y) => y.isClosed).length})
+                  </button>
+                </div>
+
                 {/* Timeline Boxes Grid */}
                 <div className="mx-auto grid max-w-3xl grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                  {years.map((y, idx) => (
-                    <CoverCard
-                      key={y.id}
-                      cardKey={`academic-year-${y.id}`}
-                      title={y.label}
-                      subtitle={`${isoDay(y.startDate)} → ${isoDay(y.endDate)}`}
-                      footerText={`${y.batchSeries ? `${y.batchSeries} · ` : ""}${y.terms.length} Terms · ${y.classes.length} Cohorts`}
-                      defaultPreset={PRESETS[idx % PRESETS.length]}
-                      onClick={() => selectYear(y)}
-                    />
-                  ))}
-                  {years.length === 0 && (
+                  {years
+                    .filter((y) => (yearTab === "closed" ? Boolean(y.isClosed) : !y.isClosed))
+                    .map((y, idx) => (
+                      <CoverCard
+                        key={y.id}
+                        cardKey={`academic-year-${y.id}`}
+                        title={y.label}
+                        subtitle={`${isoDay(y.startDate)} → ${isoDay(y.endDate)}${y.isClosed ? " · CLOSED" : ""}`}
+                        footerText={`${y.batchSeries ? `${y.batchSeries} · ` : ""}${y.terms.length} Terms · ${y.classes.length} Cohorts`}
+                        defaultPreset={PRESETS[idx % PRESETS.length]}
+                        onClick={() => selectYear(y)}
+                      />
+                    ))}
+                  {years.filter((y) => (yearTab === "closed" ? Boolean(y.isClosed) : !y.isClosed)).length === 0 && (
                     <div className="col-span-full rounded-2xl border border-black/[0.06] bg-white p-10 text-center text-sm text-[#6E6E73]">
-                      No academic years found.
+                      {yearTab === "closed"
+                        ? "No closed academic years yet."
+                        : "No active/open academic years found."}
                     </div>
                   )}
                 </div>
@@ -346,7 +388,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
             )}
           </>
         ) : (
-          /* Screen 2: Selected Academic Year Timeline & Editor */
+          /* Screen 2: Selected Academic Year — Student Database Sheet & Calendar */
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -359,54 +401,84 @@ function extractClassRows(payload: unknown): ClassItem[] {
                   &larr;
                 </button>
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-lg font-semibold tracking-tight text-[#1D1D1F]">{selectedYear.label}</h2>
                     {selectedYear.batchSeries && (
-                      <span className="rounded-full bg-[#007AFF]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#007AFF]">
+                      <span className="rounded-full bg-[#2E4777]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#2E4777]">
                         {selectedYear.batchSeries}
                       </span>
                     )}
-                    {selectedYear.isClosed && (
+                    {selectedYear.isClosed ? (
                       <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
                         Closed (Read-Only)
                       </span>
+                    ) : (
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                        Open
+                      </span>
                     )}
                   </div>
+                  <p className="text-xs text-[#6E6E73]">
+                    {isoDay(selectedYear.startDate)} &rarr; {isoDay(selectedYear.endDate)}
+                  </p>
                 </div>
               </div>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() =>
-                  run(
-                    () =>
-                      api(
-                        `years/${selectedYear.id}/${selectedYear.isClosed ? "reopen" : "close"}`,
-                        "POST",
-                      ),
-                    selectedYear.isClosed
-                      ? "Academic year reopened."
-                      : "Academic year closed (read-only).",
-                  )
-                }
-                className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition ${
-                  selectedYear.isClosed
-                    ? "border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                    : "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
-                }`}
-              >
-                {selectedYear.isClosed ? "Reopen Year" : "Close Year"}
-              </button>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex rounded-xl border border-black/[0.08] bg-zinc-100 p-1">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedYearSection("sheet")}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      selectedYearSection === "sheet"
+                        ? "bg-[#1B365D] text-white shadow-xs"
+                        : "text-zinc-700 hover:text-zinc-900"
+                    }`}
+                  >
+                    Student Database Sheet
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedYearSection("calendar")}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      selectedYearSection === "calendar"
+                        ? "bg-white text-zinc-900 shadow-xs"
+                        : "text-zinc-700 hover:text-zinc-900"
+                    }`}
+                  >
+                    Calendar, Terms &amp; Archive
+                  </button>
+                </div>
+
+                {!selectedYear.isClosed && isAcademicAdmin && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setShowCloseYearModal(true)}
+                    className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100"
+                  >
+                    Close Year
+                  </button>
+                )}
+              </div>
             </div>
 
+            {selectedYearSection === "sheet" ? (
+              <AcademicYearSheetWorkspace
+                academicYearId={selectedYear.id}
+                onYearChanged={() => void load(selectedYear.id)}
+              />
+            ) : (
+              <>
             {/* Academic Year Date Editor */}
             <section className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
               <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#6E6E73]">
-                Academic Year Dates
+                Academic Year Dates {selectedYear.isClosed ? "(Read-Only)" : ""}
               </div>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
+                  if (selectedYear.isClosed) return;
                   run(
                     () => api(`years/${selectedYear.id}`, "PATCH", yearEdit),
                     "Academic year dates updated.",
@@ -417,7 +489,8 @@ function extractClassRows(payload: unknown): ClassItem[] {
                 <div>
                   <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">Label</label>
                   <input
-                    className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#007AFF] focus:bg-white"
+                    disabled={Boolean(selectedYear.isClosed)}
+                    className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white disabled:opacity-60"
                     value={yearEdit.label}
                     onChange={(e) => setYearEdit({ ...yearEdit, label: e.target.value })}
                     required
@@ -426,7 +499,8 @@ function extractClassRows(payload: unknown): ClassItem[] {
                 <div>
                   <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">Series</label>
                   <input
-                    className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#007AFF] focus:bg-white"
+                    disabled={Boolean(selectedYear.isClosed)}
+                    className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white disabled:opacity-60"
                     value={yearEdit.batchSeries}
                     onChange={(e) => setYearEdit({ ...yearEdit, batchSeries: e.target.value })}
                   />
@@ -435,7 +509,8 @@ function extractClassRows(payload: unknown): ClassItem[] {
                   <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">Start Date</label>
                   <input
                     type="date"
-                    className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#007AFF] focus:bg-white"
+                    disabled={Boolean(selectedYear.isClosed)}
+                    className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white disabled:opacity-60"
                     value={yearEdit.startDate}
                     onChange={(e) => setYearEdit({ ...yearEdit, startDate: e.target.value })}
                     required
@@ -445,18 +520,21 @@ function extractClassRows(payload: unknown): ClassItem[] {
                   <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">End Date</label>
                   <input
                     type="date"
-                    className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#007AFF] focus:bg-white"
+                    disabled={Boolean(selectedYear.isClosed)}
+                    className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white disabled:opacity-60"
                     value={yearEdit.endDate}
                     onChange={(e) => setYearEdit({ ...yearEdit, endDate: e.target.value })}
                     required
                   />
                 </div>
-                <button
-                  disabled={busy}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#007AFF] px-4 py-2.5 text-xs font-medium text-white shadow-sm transition hover:bg-[#0066D6] disabled:opacity-50"
-                >
-                  Save Year
-                </button>
+                {!selectedYear.isClosed && (
+                  <button
+                    disabled={busy}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2E4777] px-4 py-2.5 text-xs font-medium text-white shadow-sm transition hover:bg-[#243960] disabled:opacity-50"
+                  >
+                    Save Year
+                  </button>
+                )}
               </form>
             </section>
 
@@ -508,7 +586,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
                       className="grid gap-2.5 rounded-xl border border-black/[0.06] bg-[#F5F5F7]/50 p-3 sm:grid-cols-[1.5fr_1fr_1fr_auto_auto] sm:items-center"
                     >
                       <input
-                        className="rounded-xl border border-black/[0.08] bg-white px-3 py-2 text-sm font-medium text-[#1D1D1F] outline-none focus:border-[#007AFF]"
+                        className="rounded-xl border border-black/[0.08] bg-white px-3 py-2 text-sm font-medium text-[#1D1D1F] outline-none focus:border-[#2E4777]"
                         value={draft.name}
                         onChange={(e) =>
                           setTermEdits((prev) => ({ ...prev, [t.id]: { ...draft, name: e.target.value } }))
@@ -516,7 +594,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
                       />
                       <input
                         type="date"
-                        className="rounded-xl border border-black/[0.08] bg-white px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#007AFF]"
+                        className="rounded-xl border border-black/[0.08] bg-white px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777]"
                         value={draft.startDate}
                         onChange={(e) =>
                           setTermEdits((prev) => ({ ...prev, [t.id]: { ...draft, startDate: e.target.value } }))
@@ -524,7 +602,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
                       />
                       <input
                         type="date"
-                        className="rounded-xl border border-black/[0.08] bg-white px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#007AFF]"
+                        className="rounded-xl border border-black/[0.08] bg-white px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777]"
                         value={draft.endDate}
                         onChange={(e) =>
                           setTermEdits((prev) => ({ ...prev, [t.id]: { ...draft, endDate: e.target.value } }))
@@ -534,7 +612,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
                         type="button"
                         disabled={busy}
                         onClick={() => run(() => api(`terms/${t.id}`, "PATCH", draft), `${draft.name} updated.`)}
-                        className="rounded-xl bg-[#007AFF] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#0066D6] disabled:opacity-50"
+                        className="rounded-xl bg-[#2E4777] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#243960] disabled:opacity-50"
                       >
                         Save
                       </button>
@@ -566,7 +644,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
                 <div>
                   <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">New Term Name</label>
                   <input
-                    className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#007AFF] focus:bg-white"
+                    className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white"
                     placeholder="Term 4 / Exam"
                     value={termForm.name}
                     onChange={(e) => setTermForm({ ...termForm, name: e.target.value })}
@@ -577,7 +655,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
                   <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">Start</label>
                   <input
                     type="date"
-                    className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#007AFF] focus:bg-white"
+                    className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white"
                     value={termForm.startDate}
                     onChange={(e) => setTermForm({ ...termForm, startDate: e.target.value })}
                     required
@@ -587,7 +665,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
                   <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">End</label>
                   <input
                     type="date"
-                    className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#007AFF] focus:bg-white"
+                    className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white"
                     value={termForm.endDate}
                     onChange={(e) => setTermForm({ ...termForm, endDate: e.target.value })}
                     required
@@ -615,7 +693,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
                     {showAddCohort ? "Close" : "+ Add Class"}
                   </button>
                   <select
-                    className="rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-1.5 text-xs text-[#1D1D1F] outline-none focus:border-[#007AFF] focus:bg-white"
+                    className="rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-1.5 text-xs text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white"
                     value={assignClassId}
                     onChange={(e) => setAssignClassId(e.target.value)}
                   >
@@ -637,7 +715,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
                         "Class assigned.",
                       )
                     }
-                    className="rounded-xl bg-[#007AFF] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#0066D6] disabled:opacity-40"
+                    className="rounded-xl bg-[#2E4777] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#243960] disabled:opacity-40"
                   >
                     Assign
                   </button>
@@ -676,7 +754,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
                       placeholder="e.g. K5 or IAL H"
                       value={cohortForm.title}
                       onChange={(e) => setCohortForm({ ...cohortForm, title: e.target.value })}
-                      className="w-full rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#007AFF]"
+                      className="w-full rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#2E4777]"
                     />
                   </div>
                   <div>
@@ -684,7 +762,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
                     <select
                       value={cohortForm.levelId}
                       onChange={(e) => setCohortForm({ ...cohortForm, levelId: e.target.value })}
-                      className="w-full rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#007AFF]"
+                      className="w-full rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#2E4777]"
                     >
                       <option value="">Select level...</option>
                       {levels.map((lv) => (
@@ -699,7 +777,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
                     <select
                       value={cohortForm.room}
                       onChange={(e) => setCohortForm({ ...cohortForm, room: e.target.value })}
-                      className="w-full rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#007AFF]"
+                      className="w-full rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#2E4777]"
                     >
                       {CAMPUSES.map((campus) => (
                         <option key={campus} value={campus}>
@@ -715,7 +793,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
                       onChange={(e) =>
                         setCohortForm({ ...cohortForm, deliveryMode: e.target.value as "IN_PERSON" | "ONLINE" })
                       }
-                      className="w-full rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#007AFF]"
+                      className="w-full rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#2E4777]"
                     >
                       <option value="IN_PERSON">In-Person</option>
                       <option value="ONLINE">Online</option>
@@ -724,7 +802,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
                   <button
                     type="submit"
                     disabled={busy}
-                    className="rounded-xl bg-[#007AFF] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#0066D6] disabled:opacity-50"
+                    className="rounded-xl bg-[#2E4777] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#243960] disabled:opacity-50"
                   >
                     Create Class
                   </button>
@@ -744,7 +822,34 @@ function extractClassRows(payload: unknown): ClassItem[] {
                 )}
               </div>
             </section>
+              </>
+            )}
           </div>
+        )}
+        {selectedYear && selectedYearSection === "calendar" && (
+          <>
+            <AcademicYearArchivePanel
+              academicYearId={selectedYear.id}
+              academicYearLabel={selectedYear.label}
+              isClosed={selectedYear.isClosed}
+            />
+            <MonthlyRecordsPanel
+              academicYearId={selectedYear.id}
+              academicYearLabel={selectedYear.label}
+            />
+          </>
+        )}
+        {selectedYear && showCloseYearModal && (
+          <CloseYearConfirmModal
+            academicYearId={selectedYear.id}
+            academicYearLabel={selectedYear.label}
+            onClose={() => setShowCloseYearModal(false)}
+            onClosed={async () => {
+              setShowCloseYearModal(false);
+              setMsg(`Academic year "${selectedYear.label}" closed and snapshotted (read-only).`);
+              await load(selectedYear.id);
+            }}
+          />
         )}
       </div>
     </AdminShell>

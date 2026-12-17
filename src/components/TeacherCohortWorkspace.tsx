@@ -91,6 +91,17 @@ type SessionSummary = {
 
 type MonthOpt = { value: string; label: string };
 
+type LevelReportRow = {
+  levelId: string | null;
+  levelTitle: string;
+  sessions: number;
+  minutes: number;
+  hours: number;
+  exactHoursLabel: string;
+  hourlyRate: number | null;
+  totalPay: number | null;
+};
+
 type TotalReport = {
   teacherId: string;
   name: string;
@@ -107,6 +118,7 @@ type TotalReport = {
   teachingHourRate: number | null;
   attendanceRate: number | null;
   totalPay: number | null;
+  byLevel?: LevelReportRow[];
 };
 
 type CampusFinanceRow = {
@@ -295,6 +307,7 @@ export function TeacherCohortWorkspace({
   const [campusBreakdown, setCampusBreakdown] = useState<CampusFinanceRow[]>([]);
   const [campusGains, setCampusGains] = useState<Record<string, string>>({});
   const [repRateDrafts, setRepRateDrafts] = useState<Record<string, string>>({});
+  const [repLevelRateDrafts, setRepLevelRateDrafts] = useState<Record<string, string>>({});
   const [loadingPayroll, setLoadingPayroll] = useState(initialScreen === "payroll");
 
   useEffect(() => {
@@ -1033,10 +1046,18 @@ export function TeacherCohortWorkspace({
         setRepTotals(nextTotals);
         setCampusBreakdown(Array.isArray(d?.campusBreakdown) ? d.campusBreakdown : []);
         const drafts: Record<string, string> = {};
+        const levelDrafts: Record<string, string> = {};
         nextTotals.forEach((t) => {
           drafts[t.teacherId] = t.hourlyRate != null ? String(t.hourlyRate) : "";
+          (t.byLevel ?? []).forEach((lvl) => {
+            if (lvl.levelId) {
+              levelDrafts[`${t.teacherId}:${lvl.levelId}`] =
+                lvl.hourlyRate != null ? String(lvl.hourlyRate) : "";
+            }
+          });
         });
         setRepRateDrafts(drafts);
+        setRepLevelRateDrafts(levelDrafts);
         setLoadingPayroll(false);
       })
       .catch(() => {
@@ -1047,14 +1068,7 @@ export function TeacherCohortWorkspace({
     };
   }, [screen, repFrom, repTo, repTeacherId, repCampus]);
 
-  async function savePayrollRate(tId: string) {
-    const raw = (repRateDrafts[tId] ?? "").trim();
-    const hourlyRate = raw === "" ? null : Number(raw);
-    await fetch(`/api/academics/teachers/${encodeURIComponent(tId)}/hourly-rate`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ hourlyRate }),
-    });
+  async function refreshPayrollReport() {
     const qs = new URLSearchParams({
       from: repFrom,
       to: repTo,
@@ -1063,8 +1077,42 @@ export function TeacherCohortWorkspace({
     });
     const res = await fetch(`/api/academics/reports/teacher-hours?${qs}`, { cache: "no-store" });
     const d = await res.json().catch(() => ({}));
-    setRepTotals(Array.isArray(d?.totals) ? d.totals : []);
+    const nextTotals: TotalReport[] = Array.isArray(d?.totals) ? d.totals : [];
+    setRepTotals(nextTotals);
     setCampusBreakdown(Array.isArray(d?.campusBreakdown) ? d.campusBreakdown : []);
+    const levelDrafts: Record<string, string> = {};
+    nextTotals.forEach((t) => {
+      (t.byLevel ?? []).forEach((lvl) => {
+        if (lvl.levelId) {
+          levelDrafts[`${t.teacherId}:${lvl.levelId}`] =
+            lvl.hourlyRate != null ? String(lvl.hourlyRate) : "";
+        }
+      });
+    });
+    setRepLevelRateDrafts(levelDrafts);
+  }
+
+  async function savePayrollRate(tId: string) {
+    const raw = (repRateDrafts[tId] ?? "").trim();
+    const hourlyRate = raw === "" ? null : Number(raw);
+    await fetch(`/api/academics/teachers/${encodeURIComponent(tId)}/hourly-rate`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ hourlyRate }),
+    });
+    await refreshPayrollReport();
+  }
+
+  async function savePayrollLevelRate(tId: string, levelId: string) {
+    const key = `${tId}:${levelId}`;
+    const raw = (repLevelRateDrafts[key] ?? "").trim();
+    const hourlyRate = raw === "" ? null : Number(raw);
+    await fetch(`/api/teachers/${encodeURIComponent(tId)}/level-rates`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ rates: [{ levelId, hourlyRate }] }),
+    });
+    await refreshPayrollReport();
   }
 
   return (
@@ -1500,7 +1548,7 @@ export function TeacherCohortWorkspace({
                   </div>
                 </div>
                 <span className="text-xl text-[#86868B]">=</span>
-                <div className="rounded-xl bg-[#007AFF] px-4 py-2 text-center text-white shadow-xs">
+                <div className="rounded-xl bg-[#2E4777] px-4 py-2 text-center text-white shadow-xs">
                   <div className="text-xs font-medium text-white/80">Attendance Percentage</div>
                   <div className="text-2xl font-bold">
                     {effectiveSummary?.attendancePercentage != null ? `${effectiveSummary.attendancePercentage}%` : "—"}
@@ -1799,33 +1847,83 @@ export function TeacherCohortWorkspace({
                         <span className="font-medium text-red-700">{t.absentCount}A</span>
                       </td>
                       <td className="px-3 py-2 font-mono text-xs">
-                        {t.exactHoursLabel} ({t.hours} h)
+                        <div>{t.exactHoursLabel} ({t.hours} h)</div>
+                        {(t.byLevel?.length ?? 0) > 0 && (
+                          <div className="mt-1 flex flex-wrap gap-1 font-sans text-[11px] text-zinc-600">
+                            {t.byLevel!.map((lvl) => (
+                              <span
+                                key={`${t.teacherId}-${lvl.levelId ?? lvl.levelTitle}`}
+                                className="rounded bg-zinc-100 px-1.5 py-0.5"
+                              >
+                                {lvl.levelTitle}: {lvl.exactHoursLabel}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </td>
                       <td className="px-3 py-2 font-mono text-xs">
                         {t.attendanceRate != null ? `${t.attendanceRate}%` : "—"}
                       </td>
                       <td className="px-3 py-2">
-                        <div className="flex items-center gap-1">
-                          <input
-                            type="number"
-                            min={0}
-                            step="100"
-                            value={repRateDrafts[t.teacherId] ?? ""}
-                            onChange={(e) =>
-                              setRepRateDrafts((prev) => ({
-                                ...prev,
-                                [t.teacherId]: e.target.value,
-                              }))
-                            }
-                            className="w-24 rounded border border-zinc-300 px-2 py-1 text-xs"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => void savePayrollRate(t.teacherId)}
-                            className="rounded border border-zinc-300 px-2 py-1 text-xs hover:bg-zinc-100"
-                          >
-                            Save
-                          </button>
+                        <div className="space-y-1.5">
+                          <div className="flex items-center gap-1">
+                            <span className="w-16 truncate text-[11px] text-zinc-500">Default</span>
+                            <input
+                              type="number"
+                              min={0}
+                              step="100"
+                              value={repRateDrafts[t.teacherId] ?? ""}
+                              onChange={(e) =>
+                                setRepRateDrafts((prev) => ({
+                                  ...prev,
+                                  [t.teacherId]: e.target.value,
+                                }))
+                              }
+                              className="w-24 rounded border border-zinc-300 px-2 py-1 text-xs"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => void savePayrollRate(t.teacherId)}
+                              className="rounded border border-zinc-300 px-2 py-1 text-xs hover:bg-zinc-100"
+                            >
+                              Save
+                            </button>
+                          </div>
+                          {(t.byLevel ?? [])
+                            .filter((lvl) => Boolean(lvl.levelId))
+                            .map((lvl) => {
+                              const draftKey = `${t.teacherId}:${lvl.levelId}`;
+                              return (
+                                <div key={draftKey} className="flex items-center gap-1">
+                                  <span
+                                    className="w-16 truncate text-[11px] font-medium text-zinc-700"
+                                    title={lvl.levelTitle}
+                                  >
+                                    {lvl.levelTitle}
+                                  </span>
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    step="100"
+                                    value={repLevelRateDrafts[draftKey] ?? ""}
+                                    onChange={(e) =>
+                                      setRepLevelRateDrafts((prev) => ({
+                                        ...prev,
+                                        [draftKey]: e.target.value,
+                                      }))
+                                    }
+                                    className="w-24 rounded border border-zinc-300 px-2 py-1 text-xs"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => void savePayrollLevelRate(t.teacherId, lvl.levelId!)}
+                                    className="rounded border border-zinc-300 px-2 py-1 text-xs hover:bg-zinc-100"
+                                  >
+                                    Save
+                                  </button>
+                                </div>
+                              );
+                            })}
                         </div>
                       </td>
                       <td className="px-3 py-2 text-right font-mono text-xs font-semibold text-zinc-900">

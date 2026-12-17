@@ -1647,7 +1647,7 @@ export default function SchedulePage() {
                       type="submit"
                       disabled={saving}
                       onClick={() => setFooterMenu(null)}
-                      className="h-9 px-4 rounded-xl bg-[#007AFF] text-white text-xs font-semibold hover:bg-[#0062CC] disabled:opacity-50 whitespace-nowrap transition"
+                      className="h-9 px-4 rounded-xl bg-[#2E4777] text-white text-xs font-semibold hover:bg-[#243960] disabled:opacity-50 whitespace-nowrap transition"
                     >
                       {saving ? "Saving..." : "Update Time"}
                     </button>
@@ -1657,7 +1657,7 @@ export default function SchedulePage() {
                         type="submit"
                         disabled={saving}
                         onClick={() => setFooterMenu(null)}
-                        className="h-9 px-4 rounded-l-xl bg-[#007AFF] text-white text-xs font-semibold hover:bg-[#0062CC] disabled:opacity-50 whitespace-nowrap transition"
+                        className="h-9 px-4 rounded-l-xl bg-[#2E4777] text-white text-xs font-semibold hover:bg-[#243960] disabled:opacity-50 whitespace-nowrap transition"
                       >
                         {saving ? "Saving..." : "Save"}
                       </button>
@@ -1666,7 +1666,7 @@ export default function SchedulePage() {
                         disabled={saving}
                         aria-label="More save options"
                         onClick={() => setFooterMenu((m) => (m === "save" ? null : "save"))}
-                        className="h-9 px-2 rounded-r-xl bg-[#007AFF] text-white border-l border-white/25 hover:bg-[#0062CC] disabled:opacity-50 transition"
+                        className="h-9 px-2 rounded-r-xl bg-[#2E4777] text-white border-l border-white/25 hover:bg-[#243960] disabled:opacity-50 transition"
                       >
                         <span aria-hidden="true" className="text-[10px]">&#9662;</span>
                       </button>

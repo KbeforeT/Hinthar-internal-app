@@ -9,13 +9,18 @@ interface StudentsTableProps {
   studentSearch: string;
   showFrozenStudents: boolean;
   frozenCount: number;
+  showInactiveStudents?: boolean;
+  inactiveCount?: number;
+  canManageInactive?: boolean;
   surfaceClass: string;
   mutedTextClass: string;
   onSearchChange: (value: string) => void;
   onToggleShowFrozen: () => void;
+  onToggleShowInactive?: () => void;
   onViewQr: (student: StudentItem) => void;
   onEdit: (student: StudentItem) => void;
   onToggleFreeze: (student: StudentItem) => void;
+  onToggleInactive?: (student: StudentItem) => void;
 }
 
 export function StudentsTable({
@@ -24,13 +29,18 @@ export function StudentsTable({
   studentSearch,
   showFrozenStudents,
   frozenCount,
+  showInactiveStudents = false,
+  inactiveCount = 0,
+  canManageInactive = false,
   surfaceClass,
   mutedTextClass,
   onSearchChange,
   onToggleShowFrozen,
+  onToggleShowInactive,
   onViewQr,
   onEdit,
   onToggleFreeze,
+  onToggleInactive,
 }: StudentsTableProps) {
   return (
     <div className="space-y-3">
@@ -55,6 +65,21 @@ export function StudentsTable({
           >
             {showFrozenStudents ? `Showing Frozen (${frozenCount})` : `Frozen (${frozenCount})`}
           </button>
+          {onToggleShowInactive && (
+            <button
+              type="button"
+              onClick={onToggleShowInactive}
+              className={`h-9 rounded-xl border px-3 text-xs font-semibold transition ${
+                showInactiveStudents
+                  ? "border-zinc-700 bg-zinc-700 text-white"
+                  : "border-black/[0.1] bg-white text-zinc-600 hover:bg-zinc-100"
+              }`}
+            >
+              {showInactiveStudents
+                ? `Showing Inactive (${inactiveCount})`
+                : `Inactive (${inactiveCount})`}
+            </button>
+          )}
         </div>
         <span className="text-xs text-[#86868B]">{students.length} student(s)</span>
       </div>
@@ -81,15 +106,28 @@ export function StudentsTable({
                 </td>
               </tr>
             ) : (
-              students.map((s) => (
-                <tr key={s.id} className="border-b last:border-b-0 border-zinc-200/60 hover:bg-zinc-50/80 transition-colors">
+              students.map((s) => {
+                const isFrozen = Boolean(s.isFrozen || s.accountStatus === "FROZEN");
+                const isInactive = !isFrozen && s.accountStatus === "INACTIVE";
+                return (
+                <tr
+                  key={s.id}
+                  className={`border-b last:border-b-0 border-zinc-200/60 transition-colors ${
+                    isInactive ? "bg-zinc-100/80 text-zinc-400" : "hover:bg-zinc-50/80"
+                  }`}
+                >
                   <td className="px-4 py-3.5 font-mono text-xs font-medium tracking-normal">{s.uniqueCode}</td>
                   <td className="px-4 py-3.5 font-medium">
                     <div className="flex items-center gap-2">
                       <span>{s.name}</span>
-                      {(s.isFrozen || s.accountStatus === "FROZEN") && (
+                      {isFrozen && (
                         <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-amber-800">
                           FROZEN
+                        </span>
+                      )}
+                      {isInactive && (
+                        <span className="rounded bg-zinc-200 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-zinc-700">
+                          INACTIVE
                         </span>
                       )}
                     </div>
@@ -144,21 +182,37 @@ export function StudentsTable({
                       >
                         Edit
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => onToggleFreeze(s)}
-                        className={`inline-flex items-center rounded border px-2.5 py-1 text-[11px] font-mono font-medium ${
-                          s.isFrozen || s.accountStatus === "FROZEN"
-                            ? "border-emerald-200 text-emerald-700 hover:bg-emerald-50"
-                            : "border-amber-200 text-amber-700 hover:bg-amber-50"
-                        }`}
-                      >
-                        {s.isFrozen || s.accountStatus === "FROZEN" ? "Unfreeze" : "Freeze"}
-                      </button>
+                      {!isInactive && (
+                        <button
+                          type="button"
+                          onClick={() => onToggleFreeze(s)}
+                          className={`inline-flex items-center rounded border px-2.5 py-1 text-[11px] font-mono font-medium ${
+                            isFrozen
+                              ? "border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                              : "border-amber-200 text-amber-700 hover:bg-amber-50"
+                          }`}
+                        >
+                          {isFrozen ? "Unfreeze" : "Freeze"}
+                        </button>
+                      )}
+                      {canManageInactive && onToggleInactive && !isFrozen && (
+                        <button
+                          type="button"
+                          onClick={() => onToggleInactive(s)}
+                          className={`inline-flex items-center rounded border px-2.5 py-1 text-[11px] font-mono font-medium ${
+                            isInactive
+                              ? "border-emerald-200 bg-white text-emerald-700 hover:bg-emerald-50"
+                              : "border-red-200 text-red-700 hover:bg-red-50"
+                          }`}
+                        >
+                          {isInactive ? "Reactivate" : "Mark Inactive"}
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
-              ))
+                );
+              })
             )}
           </tbody>
         </table>

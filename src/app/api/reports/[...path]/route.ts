@@ -7,26 +7,37 @@ async function proxy(req: NextRequest, segments: string[]) {
   const token = await getAccessToken();
   const headers: Record<string, string> = {};
   if (token) headers.Authorization = `Bearer ${token}`;
+  if (req.method !== "GET") {
+    headers["Content-Type"] = "application/json";
+  }
 
   const path = segments.map(encodeURIComponent).join("/");
   const qs = req.nextUrl.search || "";
+  const body = req.method === "GET" ? undefined : await req.text();
 
   try {
     const res = await fetch(`${BACKEND_URL}/reports/${path}${qs}`, {
-      method: "GET",
+      method: req.method,
       headers,
+      body: body || undefined,
       cache: "no-store",
     });
 
     const contentType = res.headers.get("content-type") || "";
-    if (contentType.includes("application/pdf") && res.ok) {
-      const pdfBytes = await res.arrayBuffer();
+    const isBinary =
+      contentType.includes("application/pdf") || contentType.includes("text/csv");
+
+    if (isBinary && res.ok) {
+      const bytes = await res.arrayBuffer();
       const disposition =
-        res.headers.get("content-disposition") || 'attachment; filename="hinthar-report.pdf"';
-      return new NextResponse(pdfBytes, {
+        res.headers.get("content-disposition") ||
+        (contentType.includes("text/csv")
+          ? 'attachment; filename="hinthar-report.csv"'
+          : 'attachment; filename="hinthar-report.pdf"');
+      return new NextResponse(bytes, {
         status: 200,
         headers: {
-          "Content-Type": "application/pdf",
+          "Content-Type": contentType,
           "Content-Disposition": disposition,
           "Cache-Control": "no-store",
         },
@@ -42,5 +53,8 @@ async function proxy(req: NextRequest, segments: string[]) {
 
 type Ctx = { params: Promise<{ path: string[] }> };
 export async function GET(req: NextRequest, { params }: Ctx) {
+  return proxy(req, (await params).path);
+}
+export async function POST(req: NextRequest, { params }: Ctx) {
   return proxy(req, (await params).path);
 }

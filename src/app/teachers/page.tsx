@@ -4,6 +4,12 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
 import { useBrowserSyncStore } from "@/components/BrowserSyncStoreProvider";
 
+type TeacherLevelRateItem = {
+  levelId: string;
+  hourlyRate: number;
+  level?: { id: string; levelCode?: string | null; title: string };
+};
+
 type TeacherItem = {
   id: string;
   teacherCode: string;
@@ -12,6 +18,7 @@ type TeacherItem = {
   phone?: string | null;
   specialty?: string | null;
   hourlyRate?: number | null;
+  levelRates?: TeacherLevelRateItem[];
   status?: string;
 };
 
@@ -277,7 +284,16 @@ export default function TeachersPage() {
                     <td className="px-4 py-3.5 font-medium">{t.fullName}</td>
                     <td className="px-4 py-3.5">{t.specialty || "-"}</td>
                     <td className="px-4 py-3.5 font-mono text-xs">
-                      {t.hourlyRate != null ? t.hourlyRate.toLocaleString() : "-"}
+                      <div>{t.hourlyRate != null ? t.hourlyRate.toLocaleString() : "-"}</div>
+                      {(t.levelRates?.length ?? 0) > 0 && (
+                        <div className="mt-1 flex flex-wrap gap-1 font-sans text-[11px] text-zinc-600">
+                          {t.levelRates!.map((lr) => (
+                            <span key={lr.levelId} className="rounded bg-zinc-100 px-1.5 py-0.5">
+                              {lr.level?.title ?? lr.levelId}: {lr.hourlyRate.toLocaleString()}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </td>
                     <td className="px-4 py-3.5 font-mono text-xs font-medium tracking-normal">
                       {t.phone || "-"}

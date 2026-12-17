@@ -101,7 +101,7 @@ export default function TerminalPage() {
               </Link>
             )}
             <div className="flex items-center gap-2 text-xs font-semibold tracking-tight">
-              <QrCode className="size-4 text-[#007AFF]" />
+              <QrCode className="size-4 text-[#2E4777]" />
               <span>HINTHAR // GATE ENTRY KIOSK</span>
             </div>
           </div>

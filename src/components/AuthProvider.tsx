@@ -57,11 +57,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const router = useRouter();
   const pathname = usePathname();
+  const isBypassedRoute =
+    pathname === "/login" ||
+    pathname === "/admin-login" ||
+    pathname === "/accept-invite";
 
   useEffect(() => {
     const onUnauthorized = () => {
       setUser(null);
-      if (window.location.pathname !== "/login") {
+      const p = window.location.pathname;
+      const bypass =
+        p === "/login" ||
+        p === "/admin-login" ||
+        p === "/accept-invite";
+      if (!bypass) {
         router.replace("/login");
       }
     };
@@ -70,6 +79,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [router]);
 
   useEffect(() => {
+    if (isBypassedRoute) {
+      setLoading(false);
+      return;
+    }
     let active = true;
 
     async function verifySession() {
@@ -87,7 +100,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch {
         if (!active) return;
         setUser(null);
-        if (pathname !== "/login") {
+        if (!isBypassedRoute) {
           router.replace("/login");
         }
       } finally {
@@ -99,18 +112,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       active = false;
     };
-  }, [pathname, router]);
+  }, [isBypassedRoute, router]);
 
   useEffect(() => {
-    if (!user || pathname === "/login") return;
+    if (!user || isBypassedRoute) return;
     const target = getStationRedirect(user.role, pathname);
     if (target) {
       router.replace(target);
     }
-  }, [user, pathname, router]);
+  }, [user, isBypassedRoute, pathname, router]);
 
   useEffect(() => {
-    if (!user || pathname === "/login") return;
+    if (!user || isBypassedRoute) return;
     const source = new EventSource("/api/events/stream");
     const pendingTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -223,8 +236,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     router.replace("/login");
   }, [router]);
 
-  const stationRedirect = user && pathname !== "/login" ? getStationRedirect(user.role, pathname) : null;
-  const isBlocked = pathname !== "/login" && (loading || !user || Boolean(stationRedirect));
+  const stationRedirect = user && !isBypassedRoute ? getStationRedirect(user.role, pathname) : null;
+  const isBlocked = !isBypassedRoute && (loading || !user || Boolean(stationRedirect));
 
   return (
     <AuthContext.Provider value={{ user, loading, login, verifyOtp, resendOtp, logout }}>

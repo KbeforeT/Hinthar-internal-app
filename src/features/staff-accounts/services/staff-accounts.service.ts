@@ -17,11 +17,11 @@ export interface StaffAccountRow {
   role: AssignableStaffRole;
   campusId: string | null;
   isActive: boolean;
+  isInvited?: boolean;
   createdAt: string;
 }
 
 export const ASSIGNABLE_STAFF_ROLES: { value: AssignableStaffRole; label: string }[] = [
-  { value: "ADMIN", label: "School Admin (ADMIN)" },
   { value: "STUDENT_SERVICE_ADMIN", label: "Student Service Admin" },
   { value: "ACADEMIC_ADMIN", label: "Academic Admin" },
   { value: "FINANCE_ADMIN", label: "Finance Admin" },
@@ -55,6 +55,24 @@ export async function createStaffAccount(input: {
     throw new Error(msg || data.error || "Could not create staff account.");
   }
   return data.staff;
+}
+
+export async function inviteStaffAccount(input: {
+  name: string;
+  email: string;
+  role: AssignableStaffRole;
+}): Promise<{ staff: StaffAccountRow; invitePath: string }> {
+  const res = await apiFetch("/api/staff/invite", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = Array.isArray(data.message) ? data.message.join(", ") : data.message;
+    throw new Error(msg || data.error || "Could not send staff invitation.");
+  }
+  return { staff: data.staff, invitePath: data.invitePath };
 }
 
 export async function toggleStaffAccountStatus(

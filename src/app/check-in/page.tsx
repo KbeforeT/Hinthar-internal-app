@@ -19,6 +19,10 @@ import {
 import { AdminShell } from "@/components/AdminShell";
 import { ConfirmModal } from "@/components/confirm-modal";
 import { CoverCard, type CoverPresetId } from "@/components/CoverCard";
+import {
+  FreezeStudentModal,
+  type FreezeFormState,
+} from "@/features/academic-setup/components/FreezeStudentModal";
 import { cn, formatDateTime, formatTime, toLocalDateString } from "@/lib/date-utils";
 
 interface RollRow {
@@ -101,6 +105,7 @@ export default function CheckInDashboardPage() {
   const [bulkUndo, setBulkUndo] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [banner, setBanner] = React.useState<string | null>(null);
+  const [freezeTarget, setFreezeTarget] = React.useState<RollRow | null>(null);
 
   const notify = (m: string) => {
     setBanner(m);
@@ -226,15 +231,41 @@ export default function CheckInDashboardPage() {
   };
 
   const toggleFreeze = async (row: RollRow) => {
+    if (!row.isFrozen) {
+      setFreezeTarget(row);
+      return;
+    }
+    if (!confirm(`Unfreeze ${row.name}? They will return to active attendance and check-in rosters.`)) {
+      return;
+    }
     setBusy(true);
     try {
       const res = await fetch(`/api/students/${row.studentId}/freeze`, {
-        method: "POST",
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isFrozen: !row.isFrozen }),
+        body: JSON.stringify({ isFrozen: false }),
       });
       if (res.ok) {
-        notify(!row.isFrozen ? `${row.name} frozen.` : `${row.name} unfrozen.`);
+        notify(`${row.name} unfrozen.`);
+        await loadData();
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitFreeze = async (form: FreezeFormState) => {
+    if (!freezeTarget) return;
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/students/${freezeTarget.studentId}/freeze`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isFrozen: true, ...form }),
+      });
+      if (res.ok) {
+        notify(`${freezeTarget.name} marked as left (frozen).`);
+        setFreezeTarget(null);
         await loadData();
       }
     } finally {
@@ -906,6 +937,20 @@ export default function CheckInDashboardPage() {
               })
             )}
           </div>
+        )}
+
+        {freezeTarget && (
+          <FreezeStudentModal
+            student={{
+              id: freezeTarget.studentId,
+              name: freezeTarget.name,
+              uniqueCode: freezeTarget.uniqueCode,
+              className: freezeTarget.className,
+            }}
+            saving={busy}
+            onClose={() => setFreezeTarget(null)}
+            onSubmit={submitFreeze}
+          />
         )}
 
         <ConfirmModal
