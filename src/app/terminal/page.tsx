@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowLeft, CheckCircle2, Loader2, Lock, LogOut, QrCode } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CheckCircle2, Loader2, Lock, QrCode } from "lucide-react";
 import { QrScanner, type QrScannerHandle } from "@/components/qr-scanner";
 import { useAuth } from "@/components/AuthProvider";
 
@@ -17,14 +17,14 @@ interface QueueNotification {
 
 export default function TerminalPage() {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const scannerRef = React.useRef<QrScannerHandle>(null);
   const [manualCode, setManualCode] = React.useState("");
   const [looking, setLooking] = React.useState(false);
   const [queueNoti, setQueueNoti] = React.useState<QueueNotification | null>(null);
   const resetTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [unlockAction, setUnlockAction] = React.useState<null | { type: "route"; href: string } | { type: "logout" }>(null);
+  const [unlockAction, setUnlockAction] = React.useState<null | { type: "route"; href: string }>(null);
   const [unlockPassword, setUnlockPassword] = React.useState("");
   const [unlockError, setUnlockError] = React.useState("");
   const [unlocking, setUnlocking] = React.useState(false);
@@ -47,11 +47,7 @@ export default function TerminalPage() {
       const action = unlockAction;
       setUnlockAction(null);
       setUnlockPassword("");
-      if (action.type === "logout") {
-        logout();
-      } else {
-        router.push(action.href);
-      }
+      router.push(action.href);
     } catch {
       setUnlockError("Could not verify password.");
     } finally {
@@ -156,18 +152,6 @@ export default function TerminalPage() {
               <Lock className="size-3" />
               Pending
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setUnlockError("");
-                setUnlockPassword("");
-                setUnlockAction({ type: "logout" });
-              }}
-              className="inline-flex items-center gap-1 rounded-lg border border-black/[0.1] bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
-            >
-              <LogOut className="size-3.5" />
-              <span className="hidden sm:inline">Logout</span>
-            </button>
           </div>
         </div>
       </header>
@@ -220,10 +204,6 @@ export default function TerminalPage() {
       )}
 
       <div className="mx-auto flex max-w-7xl flex-col gap-4 p-4 sm:p-6">
-        <div className="border-b border-zinc-200 pb-3">
-          <h1 className="text-2xl font-bold">Check-In Terminal</h1>
-        </div>
-
         <div className="flex flex-col gap-6 lg:flex-row">
           <div className="flex min-w-0 flex-1 flex-col">
             <QrScanner ref={scannerRef} onScan={(token) => void lookup({ check_in_token: token })} />

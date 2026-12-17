@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ClipboardCheck, LogOut } from "lucide-react";
-import { useAuth } from "@/components/AuthProvider";
+import { ArrowLeft, ClipboardCheck } from "lucide-react";
 import { formatTime } from "@/lib/date-utils";
 
 interface PendingScan {
@@ -16,8 +15,6 @@ interface PendingScan {
 }
 
 export default function PendingConfirmationPage() {
-  const { user, logout } = useAuth();
-  const isReceptionOnly = (user?.role || "").toUpperCase() === "RECEPTION";
   const [pending, setPending] = useState<PendingScan[]>([]);
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [confirmedIds, setConfirmedIds] = useState<string[]>([]);
@@ -123,45 +120,28 @@ export default function PendingConfirmationPage() {
       <header className="sticky top-0 z-40 border-b border-black/[0.08] bg-white/85 backdrop-blur-xl">
         <div className="mx-auto flex h-12 max-w-4xl items-center justify-between px-4">
           <div className="flex items-center gap-3">
-            {!isReceptionOnly && (
-              <Link
-                href="/check-in"
-                aria-label="Back to Gate Check-In"
-                title="Back to Gate Check-In"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-black/[0.1] bg-[#F5F5F7] text-[#1D1D1F] hover:bg-black/[0.06]"
-              >
-                <ArrowLeft className="size-3.5" />
-              </Link>
-            )}
+            <Link
+              href="/check-in"
+              aria-label="Back to Gate Check-In"
+              title="Back to Gate Check-In"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-black/[0.1] bg-[#F5F5F7] text-[#1D1D1F] hover:bg-black/[0.06]"
+            >
+              <ArrowLeft className="size-3.5" />
+            </Link>
             <div className="flex items-center gap-2 text-xs font-semibold tracking-tight">
               <ClipboardCheck className="size-4 text-[#2E4777]" />
-              <span>HINTHAR // RECEPTION VERIFICATION</span>
+              <span>Pending Check-In Verification</span>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={logout}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-black/[0.1] bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
-          >
-            <LogOut className="size-3.5" />
-            Logout
-          </button>
+          <span className="inline-flex items-center rounded-sm border border-amber-300 bg-amber-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-amber-800">
+            {pending.length} WAITING
+          </span>
         </div>
       </header>
 
       <div className="p-4 sm:p-6">
         <div className="max-w-4xl mx-auto space-y-5">
           <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-2xs space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-zinc-200 pb-4">
-              <div>
-                <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
-                  Pending Check-In Verification
-                </h1>
-              </div>
-              <span className="inline-flex items-center rounded-sm border border-amber-300 bg-amber-50 px-3 py-1 font-mono text-xs font-semibold text-amber-800">
-                {pending.length} WAITING
-              </span>
-            </div>
 
             {statusMsg && (
               <div
