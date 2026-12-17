@@ -17,12 +17,13 @@
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
+    "@opennextjs/cloudflare": "^1.21.1",
     "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.3",
     "jose": "^6.2.18",
     "jsqr": "^1.4.0",
     "lucide-react": "^1.87.0",
-    "next": "16.4.6",
+    "next": "^16.5.2",
     "next-auth": "^5.0.0-beta.32",
     "qrcode": "^1.5.4",
     "react": "19.3.0",
@@ -42,6 +43,7 @@
     "prisma": "^6.19.3",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.175.0"
   }
 }
