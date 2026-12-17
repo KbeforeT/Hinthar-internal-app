@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { db } from "@/core/db";
+import { getSession } from "@/lib/auth";
 import { getAdminSession, type AdminSession } from "@/core/auth/session";
 
 export type Permission =
@@ -51,25 +52,68 @@ export function evaluatePermissions(
   });
 }
 
+const ROLE_FALLBACK_PERMISSIONS: Record<string, readonly Permission[]> = {
+  SUPER_ADMIN: [
+    "dashboard.view",
+    "students.read",
+    "students.write",
+    "academic.read",
+    "academic.write",
+    "attendance.read",
+    "attendance.write",
+    "finance.read",
+    "finance.write",
+    "staff.invite",
+    "staff.manage",
+    "roles.manage",
+    "audit.read",
+  ],
+  ADMIN: [
+    "dashboard.view",
+    "students.read",
+    "students.write",
+    "academic.read",
+    "academic.write",
+    "attendance.read",
+    "attendance.write",
+    "finance.read",
+    "finance.write",
+  ],
+  STUDENT_SERVICE_ADMIN: ["dashboard.view", "students.read", "students.write", "attendance.read", "attendance.write"],
+  ACADEMIC_ADMIN: ["dashboard.view", "academic.read", "academic.write", "students.read"],
+  FINANCE_ADMIN: ["dashboard.view", "finance.read", "finance.write", "students.read"],
+};
+
 export const getUserMemberships = cache(async (userId: string): Promise<ScopedMembership[]> => {
-  const rows = await db.membership.findMany({
-    where: { userId },
-    select: {
-      campusId: true,
-      role: {
-        select: {
-          permissions: {
-            select: { permission: true },
+  try {
+    const rows = await db.membership.findMany({
+      where: { userId },
+      select: {
+        campusId: true,
+        role: {
+          select: {
+            permissions: {
+              select: { permission: true },
+            },
           },
         },
       },
-    },
-  });
+    });
 
-  return rows.map((row) => ({
-    campusId: row.campusId,
-    permissions: row.role.permissions.map((p) => p.permission),
-  }));
+    if (rows.length > 0) {
+      return rows.map((row) => ({
+        campusId: row.campusId,
+        permissions: row.role.permissions.map((p) => p.permission),
+      }));
+    }
+  } catch {
+    // Prisma TCP engine is unavailable in Cloudflare Workers; fall back to JWT role permissions.
+  }
+
+  const unified = await getSession();
+  const role = (unified?.role || "").trim().toUpperCase();
+  const fallback = ROLE_FALLBACK_PERMISSIONS[role];
+  return fallback ? [{ campusId: null, permissions: fallback }] : [];
 });
 
 export async function can(

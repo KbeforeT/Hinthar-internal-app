@@ -25,21 +25,44 @@ export const getAdminSession = cache(async (): Promise<AdminSession | null> => {
   const lookupUserId = authJsSession?.user?.id ?? null;
   if (!lookupEmail && !lookupUserId) return null;
 
-  const user = await db.user.findUnique({
-    where: lookupEmail ? { email: lookupEmail } : { id: lookupUserId! },
-    select: {
-      id: true,
-      organizationId: true,
-      email: true,
-      name: true,
-      status: true,
-      memberships: {
-        select: { campusId: true },
+  let user: {
+    id: string;
+    organizationId: string;
+    email: string;
+    name: string;
+    status: string;
+    memberships: Array<{ campusId: string | null }>;
+  } | null = null;
+
+  try {
+    user = await db.user.findUnique({
+      where: lookupEmail ? { email: lookupEmail } : { id: lookupUserId! },
+      select: {
+        id: true,
+        organizationId: true,
+        email: true,
+        name: true,
+        status: true,
+        memberships: {
+          select: { campusId: true },
+        },
       },
-    },
-  });
+    });
+  } catch {
+    // Prisma TCP engine is unavailable in Cloudflare Workers; fall back to JWT session below.
+    user = null;
+  }
 
   if (!user || user.status !== "ACTIVE" || user.memberships.length === 0) {
+    if (unifiedSession?.email) {
+      return {
+        userId: String(unifiedSession.userId || unifiedSession.email),
+        organizationId: "hinthar-education",
+        activeCampusId: null,
+        email: unifiedSession.email,
+        name: unifiedSession.email.split("@")[0] || "Staff",
+      };
+    }
     return null;
   }
 

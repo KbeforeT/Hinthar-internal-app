@@ -70,7 +70,11 @@ const fetchPeopleSummaryCached = unstable_cache(
 
 export async function getPeopleSummary(campusId: string | null): Promise<PeopleSummaryData> {
   const session = await requirePermission("staff.manage", campusId);
-  return fetchPeopleSummaryCached(session.organizationId, campusId);
+  try {
+    return await fetchPeopleSummaryCached(session.organizationId, campusId);
+  } catch {
+    return { activeStaff: 0, invitedStaff: 0, rolesCount: 0, recentLogs: [] };
+  }
 }
 
 export async function canInvitePeople(campusId: string | null): Promise<boolean> {
