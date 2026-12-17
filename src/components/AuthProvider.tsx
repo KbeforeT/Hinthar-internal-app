@@ -80,7 +80,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (isBypassedRoute) {
-      setLoading(false);
       return;
     }
     let active = true;
@@ -151,7 +150,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       pendingTimers.clear();
       source.close();
     };
-  }, [user, pathname]);
+  }, [user, isBypassedRoute, pathname]);
 
   const completeSession = useCallback(
     (data: { user?: AuthUser }) => {
@@ -239,8 +238,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const stationRedirect = user && !isBypassedRoute ? getStationRedirect(user.role, pathname) : null;
   const isBlocked = !isBypassedRoute && (loading || !user || Boolean(stationRedirect));
 
+  const effectiveLoading = isBypassedRoute ? false : loading;
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, verifyOtp, resendOtp, logout }}>
+    <AuthContext.Provider value={{ user, loading: effectiveLoading, login, verifyOtp, resendOtp, logout }}>
       {isBlocked ? (
         <div className="min-h-screen bg-zinc-50 flex items-center justify-center p-6 font-mono text-xs text-zinc-500">
           Checking authentication...
