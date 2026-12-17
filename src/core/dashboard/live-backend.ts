@@ -44,6 +44,14 @@ export interface LiveStaffAccountItem {
   isInvited?: boolean;
 }
 
+export interface LiveActivityItem {
+  id: string;
+  action: string;
+  entity: string;
+  actorEmail: string | null;
+  createdAt: string;
+}
+
 export const getLiveDashboardReport = cache(async (): Promise<LiveDashboardReport | null> => {
   const token = await getAccessToken();
   if (!token) return null;
@@ -56,6 +64,53 @@ export const getLiveDashboardReport = cache(async (): Promise<LiveDashboardRepor
     return (await res.json()) as LiveDashboardReport;
   } catch {
     return null;
+  }
+});
+
+export const getLiveArrivedTodayCount = cache(async (): Promise<number> => {
+  const token = await getAccessToken();
+  if (!token) return 0;
+  try {
+    const res = await fetch(`${BACKEND_API_URL}/attendance/roll`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    if (!res.ok) return 0;
+    const data = (await res.json().catch(() => null)) as
+      | { checkIns?: unknown[]; rows?: unknown[]; students?: unknown[] }
+      | unknown[]
+      | null;
+    if (Array.isArray(data)) return data.length;
+    if (Array.isArray(data?.checkIns)) return data.checkIns.length;
+    if (Array.isArray(data?.rows)) {
+      return data.rows.filter((r) => Boolean((r as Record<string, unknown>)?.checkedIn)).length;
+    }
+    return 0;
+  } catch {
+    return 0;
+  }
+});
+
+export const getLiveRecentActivity = cache(async (): Promise<LiveActivityItem[]> => {
+  const token = await getAccessToken();
+  if (!token) return [];
+  try {
+    const res = await fetch(`${BACKEND_API_URL}/audit-logs?limit=8`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    if (!res.ok) return [];
+    const data = await res.json().catch(() => []);
+    if (!Array.isArray(data)) return [];
+    return data.slice(0, 8).map((row: Record<string, unknown>) => ({
+      id: String(row.id ?? ""),
+      action: String(row.action ?? ""),
+      entity: String(row.entity ?? ""),
+      actorEmail: typeof row.actorEmail === "string" ? row.actorEmail : null,
+      createdAt: String(row.createdAt ?? ""),
+    }));
+  } catch {
+    return [];
   }
 });
 

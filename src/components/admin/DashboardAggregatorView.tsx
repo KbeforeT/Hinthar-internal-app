@@ -1,152 +1,150 @@
-import React, { Suspense } from "react";
-import "@/modules";
-import { can } from "@/core/auth/permissions";
+import React from "react";
 import type { AdminSession } from "@/core/auth/session";
 import {
-  getWidgetsForZone,
-  isModuleEnabled,
-  type WidgetContext,
-  type WidgetDefinition,
-  type WidgetZone,
-} from "@/core/dashboard/registry";
-import { WidgetErrorBoundary, WidgetSkeleton } from "@/components/admin/WidgetBoundary";
+  getLiveArrivedTodayCount,
+  getLiveDashboardReport,
+  getLiveRecentActivity,
+} from "@/core/dashboard/live-backend";
+import { getAccessToken } from "@/lib/auth";
+import { BACKEND_API_URL } from "@/lib/backend-fetch";
+import { KpiCard } from "@/components/admin/KpiCard";
+import {
+  LatestCommunicationsCard,
+  type LatestCommunicationsData,
+} from "@/components/admin/LatestCommunicationsCard";
+import { RecentActivityCard } from "@/components/admin/RecentActivityCard";
 
-async function WidgetSlot({
-  widget,
-  ctx,
-}: {
-  widget: WidgetDefinition;
-  ctx: WidgetContext;
-}) {
-  const data = await widget.load(ctx);
-  const Component = widget.Component;
-  return <Component data={data} ctx={ctx} />;
-}
+async function getLatestCommunications(): Promise<LatestCommunicationsData> {
+  const token = await getAccessToken();
+  if (!token) return { announcements: [], notices: [] };
+  try {
+    const headers = { Authorization: `Bearer ${token}` };
+    const [annRes, noticeRes] = await Promise.all([
+      fetch(`${BACKEND_API_URL}/communications/announcements?page=1&limit=4`, {
+        headers,
+        cache: "no-store",
+      }),
+      fetch(`${BACKEND_API_URL}/communications/student-notices?page=1&limit=4`, {
+        headers,
+        cache: "no-store",
+      }),
+    ]);
+    const annData = annRes.ok ? await annRes.json().catch(() => null) : null;
+    const noticeData = noticeRes.ok ? await noticeRes.json().catch(() => null) : null;
+    const annItems = Array.isArray(annData?.items) ? annData.items : Array.isArray(annData) ? annData : [];
+    const noticeItems = Array.isArray(noticeData?.items)
+      ? noticeData.items
+      : Array.isArray(noticeData)
+        ? noticeData
+        : [];
 
-async function filterZoneWidgets(zone: WidgetZone, campusId: string | null) {
-  const candidates = getWidgetsForZone(zone);
-  const checks = await Promise.all(candidates.map((w) => can(w.permission, campusId)));
-  return candidates.filter((_, idx) => checks[idx]);
-}
-
-function renderWidgets(widgets: WidgetDefinition[], ctx: WidgetContext, skeletonClass?: string) {
-  return widgets.map((widget) => (
-    <WidgetErrorBoundary key={widget.id} widgetId={widget.id}>
-      <Suspense fallback={<WidgetSkeleton className={skeletonClass} />}>
-        <WidgetSlot widget={widget} ctx={ctx} />
-      </Suspense>
-    </WidgetErrorBoundary>
-  ));
+    return {
+      announcements: annItems.slice(0, 4).map((a: Record<string, unknown>) => ({
+        id: String(a.id ?? ""),
+        title: String(a.title ?? ""),
+        category: String(a.category ?? "GENERAL"),
+        status: String(a.status ?? "DRAFT"),
+        eventDate: typeof a.eventDate === "string" ? a.eventDate : null,
+        createdAt: String(a.createdAt ?? ""),
+      })),
+      notices: noticeItems.slice(0, 4).map((n: Record<string, unknown>) => {
+        const st = n.student as Record<string, unknown> | undefined;
+        return {
+          id: String(n.id ?? ""),
+          title: String(n.title ?? ""),
+          category: String(n.category ?? "GENERAL"),
+          severity: String(n.severity ?? "WARNING"),
+          status: String(n.status ?? "SENT"),
+          createdAt: String(n.createdAt ?? ""),
+          studentName: st?.fullName ? String(st.fullName) : st?.name ? String(st.name) : undefined,
+        };
+      }),
+    };
+  } catch {
+    return { announcements: [], notices: [] };
+  }
 }
 
 export async function DashboardAggregatorView({
   session,
   term = "2026-T2",
-  query,
 }: {
   session: AdminSession;
   term?: string;
   query?: string;
 }) {
-  const ctx: WidgetContext = {
-    organizationId: session.organizationId,
-    campusId: session.activeCampusId,
-    term,
-    query,
-  };
-
-  const [kpis, attention, trends, panels, peopleWidgets, isFounderView] = await Promise.all([
-    filterZoneWidgets("kpi", ctx.campusId),
-    filterZoneWidgets("attention", ctx.campusId),
-    filterZoneWidgets("trends", ctx.campusId),
-    filterZoneWidgets("panel", ctx.campusId),
-    filterZoneWidgets("people", ctx.campusId),
-    can("roles.manage", null),
+  const [report, arrivedToday, activity, comms] = await Promise.all([
+    getLiveDashboardReport(),
+    getLiveArrivedTodayCount(),
+    getLiveRecentActivity(),
+    getLatestCommunications(),
   ]);
 
-  const limitedKpis = kpis.slice(0, 6);
-  const showFinancePlaceholder = !isModuleEnabled("finance") && isFounderView;
+  const k = report?.kpis;
+  const totalStudents = k?.totalStudents ?? 0;
+  const teachersCount = k?.teachersCount ?? 0;
+  const classesInYear = k?.classesInYear ?? 0;
+  const yearLabel = report?.selectedAcademicYear?.label ?? term;
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-[#1D1D1F]">
-            School Overview Dashboard
-          </h1>
-          <p className="text-xs text-[#6E6E73]">
-            Signed in as <span className="font-medium text-[#1D1D1F]">{session.email}</span> · Term{" "}
-            {ctx.term}
-            {ctx.query ? ` · Filter: "${ctx.query}"` : ""}
-          </p>
-        </div>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#1D1D1F]">
+          School Overview
+        </h1>
+        <p className="text-xs text-[#6E6E73]">
+          Signed in as <span className="font-medium text-[#1D1D1F]">{session.email}</span> · {yearLabel}
+        </p>
       </div>
 
-      {/* Zone 1: KPI Strip (max 6) */}
-      <section aria-label="Key Performance Indicators" className="space-y-3">
-        {limitedKpis.length === 0 ? (
-          <div className="rounded-2xl border border-black/[0.06] bg-white p-6 text-xs text-[#6E6E73]">
-            No KPI widgets are permitted for your current role.
-          </div>
-        ) : (
-          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            {renderWidgets(limitedKpis, ctx, "h-28")}
-          </div>
-        )}
+      {/* 4 Clean Mobile-First KPIs */}
+      <section aria-label="Key Metrics" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <KpiCard
+          data={{
+            label: "Arrived Today",
+            value: String(arrivedToday),
+            deltaLabel: `of ${totalStudents} students`,
+            trend: arrivedToday > 0 ? "up" : "neutral",
+            href: "/student-service/check-in",
+          }}
+        />
+        <KpiCard
+          data={{
+            label: "Students",
+            value: String(totalStudents),
+            deltaLabel: `${k?.enrollmentsInYear ?? 0} enrolled`,
+            trend: "neutral",
+            href: "/student-service/students",
+          }}
+        />
+        <KpiCard
+          data={{
+            label: "Teachers",
+            value: String(teachersCount),
+            deltaLabel: `${classesInYear} active classes`,
+            trend: "neutral",
+            href: "/academic/teachers",
+          }}
+        />
+        <KpiCard
+          data={{
+            label: "Attendance",
+            value:
+              k?.attendanceRatePct !== null && k?.attendanceRatePct !== undefined
+                ? `${k.attendanceRatePct.toFixed(1)}%`
+                : "—",
+            deltaLabel: `${k?.attendanceRecordsInYear ?? 0} sessions`,
+            trend: k?.attendanceRatePct && k.attendanceRatePct >= 85 ? "up" : "neutral",
+            href: "/student-service/student-attendance",
+          }}
+        />
       </section>
 
-      {/* Zone 2: Needs Attention Queue */}
-      {attention.length > 0 && (
-        <section aria-label="Needs Attention" className="space-y-3">
-          <h2 className="text-sm font-semibold text-[#1D1D1F]">Needs Attention</h2>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {renderWidgets(attention, ctx, "h-36")}
-          </div>
-        </section>
-      )}
-
-      {/* Zone 3: Trends */}
-      {trends.length > 0 && (
-        <section aria-label="Trends" className="space-y-3">
-          <h2 className="text-sm font-semibold text-[#1D1D1F]">Trends</h2>
-          <div className="grid gap-4 md:grid-cols-2">
-            {renderWidgets(trends, ctx, "h-60")}
-          </div>
-        </section>
-      )}
-
-      {/* Zone 4: Module Panels */}
-      {(panels.length > 0 || showFinancePlaceholder) && (
-        <section aria-label="Module Panels" className="space-y-3">
-          <h2 className="text-sm font-semibold text-[#1D1D1F]">Modules</h2>
-          <div className="grid gap-4 md:grid-cols-3">
-            {renderWidgets(panels, ctx, "h-44")}
-            {showFinancePlaceholder && (
-              <div className="flex flex-col justify-between rounded-2xl border border-dashed border-black/[0.14] bg-white/70 p-5 text-xs text-[#6E6E73]">
-                <div>
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-semibold text-[#1D1D1F]">Finance</h3>
-                    <span className="rounded-full border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-zinc-600">
-                      Not Enabled
-                    </span>
-                  </div>
-                  <p className="mt-2">
-                    Module not enabled. Register <code className="font-mono">src/modules/finance/widgets.ts</code> in{" "}
-                    <code className="font-mono">src/modules/index.ts</code> to activate revenue &amp; fee widgets.
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* Zone 5: People & Access */}
-      {peopleWidgets.length > 0 && (
-        <section aria-label="People and Access" className="space-y-3">
-          {renderWidgets(peopleWidgets, ctx, "h-48")}
-        </section>
-      )}
+      {/* Events & Notices + Recent Activity */}
+      <section className="grid gap-4 lg:grid-cols-2">
+        <LatestCommunicationsCard data={comms} />
+        <RecentActivityCard items={activity} />
+      </section>
     </div>
   );
 }

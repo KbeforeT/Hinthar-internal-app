@@ -43,11 +43,18 @@ function getRoleHomePath(role?: string): string {
   return "/";
 }
 
+const GATE_STATION_PATHS = new Set([
+  "/check-in",
+  "/student-service/check-in",
+  "/terminal",
+  "/pending",
+]);
+
 function getStationRedirect(role?: string, pathname?: string): string | null {
   const normalized = (role || "").toUpperCase();
   if (!KNOWN_INTERNAL_ROLES.has(normalized)) return "/login";
-  if (normalized === "GATE_KIOSK" && pathname !== "/terminal") return "/terminal";
-  if (normalized === "RECEPTION" && pathname !== "/pending") return "/pending";
+  if (normalized === "GATE_KIOSK" && !GATE_STATION_PATHS.has(pathname || "")) return "/terminal";
+  if (normalized === "RECEPTION" && !GATE_STATION_PATHS.has(pathname || "")) return "/pending";
   return null;
 }
 

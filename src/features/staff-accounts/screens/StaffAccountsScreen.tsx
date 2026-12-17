@@ -47,10 +47,17 @@ export function StaffAccountsScreen() {
       setName("");
       setEmail("");
       setRole("STUDENT_SERVICE_ADMIN");
+      const fullLink =
+        typeof window !== "undefined" && res.invitePath
+          ? `${window.location.origin}${res.invitePath}`
+          : res.invitePath;
       setFormMsg({
         kind: "ok",
-        text: "Email invitation sent (valid for 72 hours).",
-        invitePath: res.invitePath,
+        text:
+          res.emailSent === false
+            ? "Invite created (email delivery unavailable on host — share the link below)."
+            : "Email invitation sent (valid for 72 hours).",
+        invitePath: fullLink,
       });
     } catch (err) {
       setFormMsg({

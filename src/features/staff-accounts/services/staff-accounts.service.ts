@@ -61,7 +61,7 @@ export async function inviteStaffAccount(input: {
   name: string;
   email: string;
   role: AssignableStaffRole;
-}): Promise<{ staff: StaffAccountRow; invitePath: string }> {
+}): Promise<{ staff: StaffAccountRow; invitePath: string; emailSent?: boolean }> {
   const res = await apiFetch("/api/staff/invite", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -72,7 +72,7 @@ export async function inviteStaffAccount(input: {
     const msg = Array.isArray(data.message) ? data.message.join(", ") : data.message;
     throw new Error(msg || data.error || "Could not send staff invitation.");
   }
-  return { staff: data.staff, invitePath: data.invitePath };
+  return { staff: data.staff, invitePath: data.invitePath, emailSent: data.emailSent };
 }
 
 export async function toggleStaffAccountStatus(

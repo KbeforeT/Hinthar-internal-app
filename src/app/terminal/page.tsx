@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { AlertTriangle, ArrowLeft, CheckCircle2, Loader2, LogOut, QrCode } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { AlertTriangle, ArrowLeft, CheckCircle2, Loader2, Lock, LogOut, QrCode } from "lucide-react";
 import { QrScanner, type QrScannerHandle } from "@/components/qr-scanner";
 import { useAuth } from "@/components/AuthProvider";
 
@@ -16,13 +16,48 @@ interface QueueNotification {
 }
 
 export default function TerminalPage() {
+  const router = useRouter();
   const { user, logout } = useAuth();
-  const isGateOnly = (user?.role || "").toUpperCase() === "GATE_KIOSK";
   const scannerRef = React.useRef<QrScannerHandle>(null);
   const [manualCode, setManualCode] = React.useState("");
   const [looking, setLooking] = React.useState(false);
   const [queueNoti, setQueueNoti] = React.useState<QueueNotification | null>(null);
   const resetTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const [unlockAction, setUnlockAction] = React.useState<null | { type: "route"; href: string } | { type: "logout" }>(null);
+  const [unlockPassword, setUnlockPassword] = React.useState("");
+  const [unlockError, setUnlockError] = React.useState("");
+  const [unlocking, setUnlocking] = React.useState(false);
+
+  async function handleConfirmUnlock(e: React.FormEvent) {
+    e.preventDefault();
+    if (!unlockAction) return;
+    setUnlockError("");
+    setUnlocking(true);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: user?.email || "", password: unlockPassword }),
+      });
+      if (!res.ok) {
+        setUnlockError("Incorrect password.");
+        return;
+      }
+      const action = unlockAction;
+      setUnlockAction(null);
+      setUnlockPassword("");
+      if (action.type === "logout") {
+        logout();
+      } else {
+        router.push(action.href);
+      }
+    } catch {
+      setUnlockError("Could not verify password.");
+    } finally {
+      setUnlocking(false);
+    }
+  }
 
   const showQueueNotification = (noti: QueueNotification, unlockAfterMs = 1500) => {
     if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
@@ -88,33 +123,101 @@ export default function TerminalPage() {
   return (
     <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F]">
       <header className="sticky top-0 z-40 border-b border-black/[0.08] bg-white/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-12 max-w-7xl items-center justify-between px-4">
-          <div className="flex items-center gap-3">
-            {!isGateOnly && (
-              <Link
-                href="/check-in"
-                aria-label="Back to Gate Check-In"
-                title="Back to Gate Check-In"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-black/[0.1] bg-[#F5F5F7] text-[#1D1D1F] hover:bg-black/[0.06]"
-              >
-                <ArrowLeft className="size-3.5" />
-              </Link>
-            )}
-            <div className="flex items-center gap-2 text-xs font-semibold tracking-tight">
-              <QrCode className="size-4 text-[#2E4777]" />
-              <span>HINTHAR // GATE ENTRY KIOSK</span>
+        <div className="mx-auto flex h-12 max-w-7xl items-center justify-between gap-2 px-3 sm:px-4">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                setUnlockError("");
+                setUnlockPassword("");
+                setUnlockAction({ type: "route", href: "/check-in" });
+              }}
+              aria-label="Back to Gate Check-In"
+              title="Back to Gate Check-In (Password required)"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-black/[0.1] bg-[#F5F5F7] text-[#1D1D1F] hover:bg-black/[0.06]"
+            >
+              <ArrowLeft className="size-3.5" />
+            </button>
+            <div className="flex items-center gap-1.5 text-xs font-semibold tracking-tight truncate">
+              <QrCode className="size-4 shrink-0 text-[#2E4777]" />
+              <span className="truncate">GATE SCANNER</span>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={logout}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-black/[0.1] bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
-          >
-            <LogOut className="size-3.5" />
-            Logout
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setUnlockError("");
+                setUnlockPassword("");
+                setUnlockAction({ type: "route", href: "/pending" });
+              }}
+              className="inline-flex items-center gap-1 rounded-lg border border-black/[0.1] bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+            >
+              <Lock className="size-3" />
+              Pending
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setUnlockError("");
+                setUnlockPassword("");
+                setUnlockAction({ type: "logout" });
+              }}
+              className="inline-flex items-center gap-1 rounded-lg border border-black/[0.1] bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+            >
+              <LogOut className="size-3.5" />
+              <span className="hidden sm:inline">Logout</span>
+            </button>
+          </div>
         </div>
       </header>
+
+      {unlockAction && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <form
+            onSubmit={handleConfirmUnlock}
+            className="w-full max-w-xs rounded-2xl border border-zinc-200 bg-white p-5 shadow-xl space-y-3"
+          >
+            <div className="flex items-center gap-2 text-[#2E4777]">
+              <Lock className="size-4" />
+              <h2 className="text-sm font-bold text-zinc-900">Enter Password to Leave Scanner</h2>
+            </div>
+            <p className="text-xs text-zinc-500">
+              Verify password for <span className="font-medium text-zinc-800">{user?.email}</span>
+            </p>
+            {unlockError && (
+              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs text-red-700">
+                {unlockError}
+              </p>
+            )}
+            <input
+              type="password"
+              required
+              autoFocus
+              placeholder="Account password"
+              value={unlockPassword}
+              onChange={(e) => setUnlockPassword(e.target.value)}
+              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#2E4777]"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setUnlockAction(null)}
+                className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-100"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={unlocking}
+                className="rounded-lg bg-[#2E4777] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#243960] disabled:opacity-50"
+              >
+                {unlocking ? "Checking..." : "Unlock"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       <div className="mx-auto flex max-w-7xl flex-col gap-4 p-4 sm:p-6">
         <div className="border-b border-zinc-200 pb-3">

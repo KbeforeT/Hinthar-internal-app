@@ -247,5 +247,11 @@ export function canAccessFinanceSubmenu(rawRole?: string | null): boolean {
 
 export function canAccessGateCheckIn(rawRole?: string | null): boolean {
   const r = (rawRole || "").trim().toUpperCase();
-  return r === "SUPER_ADMIN" || r === "ADMIN" || r === "STUDENT_SERVICE_ADMIN";
+  return (
+    r === "SUPER_ADMIN" ||
+    r === "ADMIN" ||
+    r === "STUDENT_SERVICE_ADMIN" ||
+    r === "GATE_KIOSK" ||
+    r === "RECEPTION"
+  );
 }

@@ -34,7 +34,7 @@ function formatShortDate(raw: string | null | undefined): string {
 
 export function LatestCommunicationsCard({ data }: { data: LatestCommunicationsData }) {
   return (
-    <div className="md:col-span-3 rounded-2xl border border-black/[0.06] bg-white p-5 shadow-sm space-y-4">
+    <div className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-sm space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold text-[#1D1D1F]">Newest Events &amp; Notices</h3>
