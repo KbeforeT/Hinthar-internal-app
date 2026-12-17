@@ -29,9 +29,10 @@ interface PreviewRow {
   classCode?: string;
   courseCode?: string;
   levelTitle?: string;
+  uniqueCode?: string;
 }
 
-type BulkMode = "teachers" | "timetable" | "years" | "classes" | "courses";
+type BulkMode = "teachers" | "timetable" | "years" | "classes" | "courses" | "students";
 
 const MODE_HINTS: Record<BulkMode, string> = {
   teachers: "Columns: Name, Email, Phone, Specialty, Hourly Rate, Teacher Code, Status (.xlsx or .csv)",
@@ -39,6 +40,7 @@ const MODE_HINTS: Record<BulkMode, string> = {
   years: "Columns: Label, Start Date (YYYY-MM-DD), End Date (YYYY-MM-DD), Is Current, Is Closed",
   classes: "Columns: Class Code, Title, Level, Academic Year",
   courses: "Columns: Course Code, Title, Level",
+  students: "Columns: Student ID, Name, Class, Level, Academic Year, Subjects, Phone, Email, Address, Remark, Status",
 };
 
 const SAMPLE_CSVS: Record<BulkMode, { filename: string; content: string }> = {
@@ -62,6 +64,10 @@ const SAMPLE_CSVS: Record<BulkMode, { filename: string; content: string }> = {
     filename: "courses-template.csv",
     content: "Course Code,Title,Level\nPHY-OL,Physics,IGCSE O Level\n",
   },
+  students: {
+    filename: "students-template.csv",
+    content: "Student ID,Name,Class,Subjects,Address,Guardian,Remark,Status\nHTK-001,May Myat Noe Thwin,K1,\"Biology, Chemistry, Physics\",Yangon,,ACTIVE\n",
+  },
 };
 
 function formatRowDetails(mode: BulkMode, r: PreviewRow): string {
@@ -76,6 +82,8 @@ function formatRowDetails(mode: BulkMode, r: PreviewRow): string {
       return `${r.title || "-"} (${r.classCode || "-"}) · ${r.levelTitle || "No level"}`;
     case "courses":
       return `${r.title || "-"} (${r.courseCode || "-"}) · ${r.levelTitle || "No level"}`;
+    case "students":
+      return `${r.fullName || "-"} (${r.uniqueCode || "-"}) · ${r.className || "No class"}`;
   }
 }
 

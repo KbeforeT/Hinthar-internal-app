@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import AdminShell from "@/components/AdminShell";
+import { BulkExcelImportModal } from "@/components/BulkExcelImportModal";
 import { useAuth } from "@/components/AuthProvider";
 import { CoverCard, type CoverPresetId } from "@/components/CoverCard";
 import { AcademicYearSheetWorkspace } from "@/features/academic-sheets/AcademicYearSheetWorkspace";
@@ -71,6 +72,7 @@ export default function AcademicYearPage() {
   const [showCloseYearModal, setShowCloseYearModal] = useState(false);
   const [yearTab, setYearTab] = useState<"open" | "closed">("open");
   const [showAddYear, setShowAddYear] = useState(false);
+  const [showImportYears, setShowImportYears] = useState(false);
   const [showAddCohort, setShowAddCohort] = useState(false);
   const [showSubjects, setShowSubjects] = useState(false);
   const [cohortForm, setCohortForm] = useState({
@@ -237,7 +239,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
                 <button
                   type="button"
                   onClick={() => setShowSubjects((v) => !v)}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-medium transition ${
+                  className={`inline-flex h-9 items-center justify-center rounded-xl px-4 text-xs font-semibold transition ${
                     showSubjects
                       ? "bg-[#1D1D1F] text-white"
                       : "border border-black/[0.08] bg-white text-[#1D1D1F] hover:bg-black/[0.03]"
@@ -247,14 +249,23 @@ function extractClassRows(payload: unknown): ClassItem[] {
                 </button>
               </div>
               {!showSubjects && (
-                <button
-                  type="button"
-                  onClick={() => setShowAddYear((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#2E4777] px-4 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-[#243960]"
-                >
-                  <span>+</span>
-                  Add Year
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowImportYears(true)}
+                    className="inline-flex h-9 items-center justify-center rounded-xl border border-[#2E4777] bg-white px-4 text-xs font-semibold text-[#2E4777] shadow-2xs transition hover:bg-[#2E4777]/5"
+                  >
+                    Import CSV
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddYear((v) => !v)}
+                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-[#2E4777] px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-[#243960]"
+                  >
+                    <span>+</span>
+                    Add Year
+                  </button>
+                </div>
               )}
             </div>
 
@@ -848,6 +859,20 @@ function extractClassRows(payload: unknown): ClassItem[] {
               setShowCloseYearModal(false);
               setMsg(`Academic year "${selectedYear.label}" closed and snapshotted (read-only).`);
               await load(selectedYear.id);
+            }}
+          />
+        )}
+        {showImportYears && (
+          <BulkExcelImportModal
+            open={showImportYears}
+            mode="years"
+            endpoint="/api/academics/import/years"
+            title="Import Academic Years (CSV / Excel)"
+            onClose={() => setShowImportYears(false)}
+            onImported={async (message) => {
+              setShowImportYears(false);
+              setMsg(message);
+              await load();
             }}
           />
         )}

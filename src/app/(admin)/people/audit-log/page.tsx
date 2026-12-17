@@ -50,12 +50,7 @@ export default async function AuditLogPage({
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-[#1D1D1F]">Audit Log</h1>
-        <p className="text-xs text-[#6E6E73]">
-          Immutable record of staff invitations, role changes, imports, and security events.
-        </p>
-      </div>
+      <h1 className="text-xl font-bold tracking-tight text-[#1D1D1F]">Audit Log</h1>
 
       <section className="overflow-hidden rounded-2xl border border-black/[0.06] bg-white shadow-sm">
         <div className="overflow-x-auto">

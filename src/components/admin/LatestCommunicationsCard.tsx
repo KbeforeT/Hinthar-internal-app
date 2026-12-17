@@ -36,12 +36,7 @@ export function LatestCommunicationsCard({ data }: { data: LatestCommunicationsD
   return (
     <div className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-sm space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-semibold text-[#1D1D1F]">Newest Events &amp; Notices</h3>
-          <p className="mt-0.5 text-xs text-[#6E6E73]">
-            Latest school announcements, events, and student notices.
-          </p>
-        </div>
+        <h3 className="text-sm font-semibold text-[#1D1D1F]">Newest Events &amp; Notices</h3>
         <Link
           href="/student-service/communications"
           className="text-xs font-medium text-[#2E4777] hover:underline shrink-0"

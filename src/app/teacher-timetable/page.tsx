@@ -180,13 +180,6 @@ export default function TeacherTimetablePage() {
           <>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <Link
-                  href="/academic"
-                  aria-label="Back to Academic App"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-black/[0.08] bg-white text-sm font-semibold text-[#1D1D1F] shadow-sm transition hover:bg-black/[0.03]"
-                >
-                  &larr;
-                </Link>
                 <input
                   type="search"
                   value={search}

@@ -4,8 +4,9 @@ import React, { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AdminShell } from "@/components/AdminShell";
+import { BulkExcelImportModal } from "@/components/BulkExcelImportModal";
 import { CoverCard } from "@/components/CoverCard";
-import { cachedFetchJson } from "@/lib/client-cache";
+import { cachedFetchJson, invalidateClientCache } from "@/lib/client-cache";
 import { InlineRecordsWorkspace } from "@/components/InlineRecordsWorkspace";
 import { DashboardSummaryStrip } from "@/features/dashboard/DashboardSummaryStrip";
 
@@ -293,6 +294,8 @@ export default function StudentInformationPage() {
   const [activeClasses, setActiveClasses] = useState<Record<string, unknown>[]>([]);
   const [dbLevels, setDbLevels] = useState<{ id: string; title: string; sortOrder?: number }[]>([]);
   const [loading, setLoading] = useState(false);
+  const [showImportStudents, setShowImportStudents] = useState(false);
+  const [importNotice, setImportNotice] = useState("");
   const [selectedYear, setSelectedYear] = useState<string>("All");
   const [studentStep, setStudentStep] = useState<"levels" | "list">("levels");
   const [searchQuery, setSearchQuery] = useState("");
@@ -308,13 +311,17 @@ export default function StudentInformationPage() {
     student: StudentRecord;
   } | null>(null);
 
-  async function loadStudents() {
+  async function loadStudents(force = false) {
     setLoading(true);
     try {
+      if (force) {
+        invalidateClientCache("/api/students");
+      }
       // `/api/students` already includes classes and parents in `meta`, so a
       // single request is enough for the hub instead of three parallel calls.
       const { ok, data } = await cachedFetchJson<Record<string, unknown>>("/api/students", {
         ttlMs: 120_000,
+        force,
       });
       if (ok && data) {
         const rawList: StudentRecord[] = Array.isArray(data?.students)
@@ -361,7 +368,7 @@ export default function StudentInformationPage() {
     const onSync = (e: Event) => {
       const entity = (e as CustomEvent<{ entity?: string }>).detail?.entity || "";
       if (["students", "classes", "majors", "courses", "parents", "levels"].includes(entity)) {
-        void loadStudents();
+        void loadStudents(true);
       }
     };
     window.addEventListener("hinthar:sync", onSync);
@@ -375,22 +382,8 @@ export default function StudentInformationPage() {
     const unique = new Set<string>(
       dbLevels.map((l) => (l.title || "").trim()).filter(Boolean)
     );
-    for (const c of activeClasses) {
-      const rec = c as Record<string, unknown>;
-      const lvlObj = rec.level && typeof rec.level === "object" ? (rec.level as Record<string, unknown>) : null;
-      const lbl =
-        toSafeText(lvlObj?.title) ||
-        toSafeText(rec.levelTitle) ||
-        (typeof rec.level === "string" ? rec.level : "");
-      const clean = formatLevelDisplay(lbl);
-      if (clean) unique.add(clean);
-    }
-    for (const s of students) {
-      const lbl = getLevelTitle(s, activeClasses).trim();
-      if (lbl && lbl !== "-") unique.add(lbl);
-    }
     return ["All", ...Array.from(unique)];
-  }, [dbLevels, activeClasses, students]);
+  }, [dbLevels]);
 
   const filteredStudents = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -573,8 +566,8 @@ export default function StudentInformationPage() {
               ) : (
                 <div />
               )}
-              <div className="flex items-center gap-2.5">
-                {studentStep === "list" ? (
+              <div className="flex items-center gap-2">
+                {studentStep === "list" && (
                   <button
                     type="button"
                     onClick={() => {
@@ -584,17 +577,7 @@ export default function StudentInformationPage() {
                     }}
                     aria-label="Back"
                     title="Back"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-white text-sm font-semibold text-zinc-900 hover:bg-zinc-100 transition"
-                  >
-                    &larr;
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => router.push("/student-service")}
-                    aria-label="Back to Student Service App"
-                    title="Back"
-                    className="print:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-white text-sm font-semibold text-zinc-900 hover:bg-zinc-100 transition"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-300 bg-white text-sm font-semibold text-zinc-900 hover:bg-zinc-100 transition"
                   >
                     &larr;
                   </button>
@@ -603,20 +586,33 @@ export default function StudentInformationPage() {
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="print:hidden rounded-lg border border-zinc-300 bg-white text-zinc-900 px-3.5 py-2 text-xs font-semibold hover:bg-zinc-100 transition"
+                    className="print:hidden inline-flex h-9 items-center justify-center rounded-xl border border-zinc-300 bg-white px-3.5 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 transition"
                   >
                     Print
                   </button>
                 )}
                 <button
                   type="button"
-                  onClick={() => void loadStudents()}
-                  className="rounded-lg border border-black bg-black text-white px-3.5 py-2 text-xs font-semibold hover:bg-zinc-800 transition"
+                  onClick={() => setShowImportStudents(true)}
+                  className="print:hidden inline-flex h-9 items-center justify-center rounded-xl border border-[#2E4777] bg-white px-3.5 text-xs font-semibold text-[#2E4777] hover:bg-[#2E4777]/5 transition"
+                >
+                  Import CSV
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void loadStudents(true)}
+                  className="inline-flex h-9 items-center justify-center rounded-xl border border-black bg-black px-3.5 text-xs font-semibold text-white hover:bg-zinc-800 transition"
                 >
                   {loading ? "Refreshing..." : "Refresh"}
                 </button>
               </div>
             </div>
+
+            {importNotice && (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
+                {importNotice}
+              </div>
+            )}
 
             {studentStep === "levels" ? (
               <div className="w-full overflow-hidden rounded-xl border border-zinc-200 bg-white">
@@ -938,6 +934,20 @@ export default function StudentInformationPage() {
                 </div>
               )}
           </div>
+        )}
+        {showImportStudents && (
+          <BulkExcelImportModal
+            open={showImportStudents}
+            mode="students"
+            endpoint="/api/academics/import/students"
+            title="Import All Students (CSV / Excel)"
+            onClose={() => setShowImportStudents(false)}
+            onImported={(message) => {
+              setShowImportStudents(false);
+              setImportNotice(message);
+              void loadStudents(true);
+            }}
+          />
         )}
       </div>
     </AdminShell>

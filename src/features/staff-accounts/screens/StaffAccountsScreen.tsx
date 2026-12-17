@@ -141,9 +141,6 @@ export function StaffAccountsScreen() {
             <h2 className="text-base font-semibold text-[#1D1D1F]">
               Invite Operational Staff by Email
             </h2>
-            <p className="text-xs text-[#86868B] mt-0.5">
-              Shwe Padauk Campus · Sends a 72-hour activation link so staff set their own password.
-            </p>
           </div>
 
           {formMsg && (

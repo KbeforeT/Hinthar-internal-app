@@ -17,10 +17,7 @@ export function RecentActivityCard({ items }: { items: LiveActivityItem[] }) {
   return (
     <div className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-sm space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-semibold text-[#1D1D1F]">Recent Activity</h3>
-          <p className="mt-0.5 text-xs text-[#6E6E73]">Latest operational actions across school</p>
-        </div>
+        <h3 className="text-sm font-semibold text-[#1D1D1F]">Recent Activity</h3>
         <Link
           href="/people/audit-log"
           className="text-xs font-medium text-[#2E4777] hover:underline shrink-0"

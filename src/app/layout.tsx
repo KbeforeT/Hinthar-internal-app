@@ -13,6 +13,11 @@ const cinzel = Cinzel({ variable: "--font-cinzel", subsets: ["latin"], weight: [
 export const metadata: Metadata = {
   title: "Hinthar Education Dashboard",
   description: "Hinthar Education SMS Administration",
+  icons: {
+    icon: "/hinthar-logo-mark.png",
+    shortcut: "/hinthar-logo-mark.png",
+    apple: "/hinthar-logo-mark.png",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

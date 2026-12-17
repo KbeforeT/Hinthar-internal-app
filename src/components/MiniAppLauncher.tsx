@@ -341,13 +341,6 @@ export function MiniAppLauncher({
   return (
     <AdminShell title={title}>
       <div className="mx-auto max-w-5xl space-y-4 sm:space-y-5">
-        <div className={`rounded-2xl bg-gradient-to-r ${accentClass} px-5 py-4 sm:p-6 text-white shadow-sm`}>
-          <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-white/75">
-            Hinthar Mini-App
-          </p>
-          <h1 className="mt-0.5 text-xl sm:text-2xl font-bold tracking-tight">{title}</h1>
-        </div>
-
         {appKey === "student-service" && <StudentServiceMiniDashboard />}
         {appKey === "academic" && <AcademicTimelineMiniDashboard />}
 

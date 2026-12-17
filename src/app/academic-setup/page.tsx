@@ -54,7 +54,7 @@ import { GuideForm } from "@/features/academic-setup/components/forms/GuideForm"
 export default function AcademicSetupPage() {
   const { user } = useAuth();
   const [bulkImportTarget, setBulkImportTarget] = useState<null | {
-    mode: "years" | "classes" | "courses";
+    mode: "years" | "classes" | "courses" | "students";
     endpoint: string;
     title: string;
   }>(null);
@@ -84,7 +84,7 @@ export default function AcademicSetupPage() {
   const [students, setStudents] = useState<StudentItem[]>([]);
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [majors, setMajors] = useState<MajorItem[]>([]);
-  const [levels, setLevels] = useState<LevelOption[]>(FALLBACK_LEVELS);
+  const [levels, setLevels] = useState<LevelOption[]>([]);
   const [academicYears, setAcademicYears] = useState<{ id: string; label: string }[]>([]);
   const [parents, setParents] = useState<ParentItem[]>([]);
   const [subjects, setSubjects] = useState<SubjectItem[]>([]);
@@ -1583,12 +1583,25 @@ export default function AcademicSetupPage() {
                 type="button"
                 onClick={() =>
                   setBulkImportTarget({
+                    mode: "students",
+                    endpoint: "/api/academics/import/students",
+                    title: "Import All Students (CSV / Excel)",
+                  })
+                }
+                className="inline-flex h-9 items-center justify-center rounded-xl border border-[#2E4777] bg-white px-3.5 text-xs font-semibold text-[#2E4777] hover:bg-[#2E4777]/5 transition"
+              >
+                Import Students CSV
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setBulkImportTarget({
                     mode: "years",
                     endpoint: "/api/academics/import/years",
                     title: "Import Academic Years (CSV / Excel)",
                   })
                 }
-                className="rounded-lg border border-[#2E4777] bg-white px-3 py-1.5 text-xs font-semibold text-[#2E4777] hover:bg-[#2E4777]/5 transition"
+                className="inline-flex h-9 items-center justify-center rounded-xl border border-[#2E4777] bg-white px-3.5 text-xs font-semibold text-[#2E4777] hover:bg-[#2E4777]/5 transition"
               >
                 Import Years CSV
               </button>
@@ -1601,7 +1614,7 @@ export default function AcademicSetupPage() {
                     title: "Import Classes / Batches (CSV / Excel)",
                   })
                 }
-                className="rounded-lg border border-[#2E4777] bg-white px-3 py-1.5 text-xs font-semibold text-[#2E4777] hover:bg-[#2E4777]/5 transition"
+                className="inline-flex h-9 items-center justify-center rounded-xl border border-[#2E4777] bg-white px-3.5 text-xs font-semibold text-[#2E4777] hover:bg-[#2E4777]/5 transition"
               >
                 Import Classes CSV
               </button>
@@ -1614,7 +1627,7 @@ export default function AcademicSetupPage() {
                     title: "Import Courses / Subjects (CSV / Excel)",
                   })
                 }
-                className="rounded-lg border border-[#2E4777] bg-white px-3 py-1.5 text-xs font-semibold text-[#2E4777] hover:bg-[#2E4777]/5 transition"
+                className="inline-flex h-9 items-center justify-center rounded-xl border border-[#2E4777] bg-white px-3.5 text-xs font-semibold text-[#2E4777] hover:bg-[#2E4777]/5 transition"
               >
                 Import Courses CSV
               </button>

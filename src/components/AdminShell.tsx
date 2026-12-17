@@ -336,11 +336,11 @@ export function AdminShell({
                             onClick={(e) => void navigateWithFlush(e, item.href)}
                             className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13.5px] transition ${
                               isActive
-                                ? "bg-[#2E4777] text-white font-semibold shadow-xs"
+                                ? "bg-gradient-to-r from-[#1E3A8A] via-[#2E4777] to-[#243960] text-white font-semibold border border-[#C9A227]/50 shadow-[0_2px_10px_rgba(201,162,39,0.22)]"
                                 : "text-[#1D1D1F]/85 hover:bg-black/[0.05] font-medium"
                             }`}
                           >
-                            <NavIcon name={item.icon} className={`h-4 w-4 shrink-0 ${isActive ? "text-white" : "text-[#86868B]"}`} />
+                            <NavIcon name={item.icon} className={`h-4 w-4 shrink-0 ${isActive ? "text-[#E6C96A]" : "text-[#86868B]"}`} />
                             <span>{item.label}</span>
                           </Link>
                         );
@@ -384,13 +384,13 @@ export function AdminShell({
                     onClick={(e) => void navigateWithFlush(e, appHref)}
                     className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] transition ${
                       isGroupActive
-                        ? "bg-[#2E4777] text-white font-semibold shadow-xs"
+                        ? "bg-gradient-to-r from-[#1E3A8A] via-[#2E4777] to-[#243960] text-white font-semibold border border-[#C9A227]/50 shadow-[0_2px_10px_rgba(201,162,39,0.22)]"
                         : "text-[#1D1D1F]/85 hover:bg-black/[0.05] font-medium"
                     }`}
                   >
                     <NavIcon
                       name={groupIcons[group.key]}
-                      className={`h-4 w-4 shrink-0 ${isGroupActive ? "text-white" : "text-[#86868B]"}`}
+                      className={`h-4 w-4 shrink-0 ${isGroupActive ? "text-[#E6C96A]" : "text-[#86868B]"}`}
                     />
                     <span>{group.label}</span>
                   </Link>

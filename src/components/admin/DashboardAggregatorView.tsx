@@ -88,15 +88,6 @@ export async function DashboardAggregatorView({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#1D1D1F]">
-          School Overview
-        </h1>
-        <p className="text-xs text-[#6E6E73]">
-          Signed in as <span className="font-medium text-[#1D1D1F]">{session.email}</span> · {yearLabel}
-        </p>
-      </div>
-
       {/* 4 Clean Mobile-First KPIs */}
       <section aria-label="Key Metrics" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard
