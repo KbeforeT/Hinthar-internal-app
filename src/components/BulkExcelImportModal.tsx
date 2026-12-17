@@ -22,6 +22,61 @@ interface PreviewRow {
   dayOfWeek?: number | null;
   startTime?: string;
   endTime?: string;
+  label?: string;
+  startDate?: string;
+  endDate?: string;
+  title?: string;
+  classCode?: string;
+  courseCode?: string;
+  levelTitle?: string;
+}
+
+type BulkMode = "teachers" | "timetable" | "years" | "classes" | "courses";
+
+const MODE_HINTS: Record<BulkMode, string> = {
+  teachers: "Columns: Name, Email, Phone, Specialty, Hourly Rate, Teacher Code, Status (.xlsx or .csv)",
+  timetable: "Columns: Class (or tab name), Subject, Teacher, Day (Mon–Sun), Start (HH:MM), End (HH:MM), Room",
+  years: "Columns: Label, Start Date (YYYY-MM-DD), End Date (YYYY-MM-DD), Is Current, Is Closed",
+  classes: "Columns: Class Code, Title, Level, Academic Year",
+  courses: "Columns: Course Code, Title, Level",
+};
+
+const SAMPLE_CSVS: Record<BulkMode, { filename: string; content: string }> = {
+  teachers: {
+    filename: "teachers-template.csv",
+    content: "Name,Email,Phone,Specialty,Hourly Rate,Teacher Code,Status\nDaw Su,dawsu@hinthar.edu.mm,0912345678,Physics,25000,TCH-0001,ACTIVE\n",
+  },
+  timetable: {
+    filename: "timetable-template.csv",
+    content: "Class,Subject,Teacher,Day,Start,End,Room\nK2B,Physics,Daw Su,Mon,09:00,10:30,Room 101\n",
+  },
+  years: {
+    filename: "academic_years-template.csv",
+    content: "Label,Start Date,End Date,Is Current,Is Closed\n2026-2027,2026-06-01,2027-03-31,true,false\n",
+  },
+  classes: {
+    filename: "classes-template.csv",
+    content: "Class Code,Title,Level,Academic Year\nK2B,K2B,IGCSE O Level,2026-2027\n",
+  },
+  courses: {
+    filename: "courses-template.csv",
+    content: "Course Code,Title,Level\nPHY-OL,Physics,IGCSE O Level\n",
+  },
+};
+
+function formatRowDetails(mode: BulkMode, r: PreviewRow): string {
+  switch (mode) {
+    case "teachers":
+      return `${r.fullName || "-"} (${r.teacherCode || "-"})`;
+    case "timetable":
+      return `${r.className || "-"} · ${r.courseTitle || "-"} · Day ${r.dayOfWeek ?? "-"} ${r.startTime || ""}-${r.endTime || ""}`;
+    case "years":
+      return `${r.label || "-"} (${r.startDate || "?"} → ${r.endDate || "?"})`;
+    case "classes":
+      return `${r.title || "-"} (${r.classCode || "-"}) · ${r.levelTitle || "No level"}`;
+    case "courses":
+      return `${r.title || "-"} (${r.courseCode || "-"}) · ${r.levelTitle || "No level"}`;
+  }
 }
 
 export function BulkExcelImportModal({
@@ -33,7 +88,7 @@ export function BulkExcelImportModal({
   onImported,
 }: {
   open: boolean;
-  mode: "teachers" | "timetable";
+  mode: BulkMode;
   endpoint: string;
   title: string;
   onClose: () => void;
@@ -104,15 +159,12 @@ export function BulkExcelImportModal({
   }
 
   function downloadTemplate() {
-    const csv =
-      mode === "teachers"
-        ? "Name,Email,Phone,Specialty,Hourly Rate,Teacher Code,Status\nDaw Su,dawsu@hinthar.edu.mm,0912345678,Physics,25000,TCH-0001,ACTIVE\n"
-        : "Class,Subject,Teacher,Day,Start,End,Room\nK2B,Physics,Daw Su,Mon,09:00,10:30,Room 101\n";
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const sample = SAMPLE_CSVS[mode];
+    const blob = new Blob([sample.content], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = mode === "teachers" ? "teachers-template.csv" : "timetable-template.csv";
+    a.download = sample.filename;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -123,11 +175,7 @@ export function BulkExcelImportModal({
         <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
           <div>
             <h2 className="text-base font-bold text-zinc-900">{title}</h2>
-            <p className="text-xs text-zinc-500 mt-0.5">
-              {mode === "teachers"
-                ? "Columns: Name, Email, Phone, Specialty, Hourly Rate, Teacher Code, Status (.xlsx or .csv)"
-                : "Columns: Class (or tab name), Subject, Teacher, Day (Mon–Sun), Start (HH:MM), End (HH:MM), Room"}
-            </p>
+            <p className="text-xs text-zinc-500 mt-0.5">{MODE_HINTS[mode]}</p>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -209,9 +257,7 @@ export function BulkExcelImportModal({
                       <td className="px-3 py-2 font-mono">{r.rowNumber}</td>
                       <td className="px-3 py-2 font-semibold">{r.action}</td>
                       <td className="px-3 py-2">
-                        {mode === "teachers"
-                          ? `${r.fullName || "-"} (${r.teacherCode || "-"})`
-                          : `${r.className || "-"} · ${r.courseTitle || "-"} · Day ${r.dayOfWeek ?? "-"} ${r.startTime || ""}-${r.endTime || ""}`}
+                        {formatRowDetails(mode, r)}
                         {r.errors.length > 0 && (
                           <div className="text-red-600 font-medium">{r.errors.join(" ")}</div>
                         )}
