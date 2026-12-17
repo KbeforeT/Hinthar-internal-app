@@ -19,14 +19,18 @@ export interface CampusContextData {
 
 export const getCampusContext = cache(
   async (session: AdminSession): Promise<CampusContextData> => {
-    const [allCampuses, memberships] = await Promise.all([
-      db.campus.findMany({
+    let allCampuses: CampusOption[] = [];
+    try {
+      allCampuses = await db.campus.findMany({
         where: { organizationId: session.organizationId, isActive: true },
         orderBy: { name: "asc" },
         select: { id: true, code: true, name: true, timezone: true },
-      }),
-      getUserMemberships(session.userId),
-    ]);
+      });
+    } catch {
+      // Prisma TCP engine is unavailable in Cloudflare Workers; use empty list fallback.
+      allCampuses = [];
+    }
+    const memberships = await getUserMemberships(session.userId);
 
     const hasOrgWideAccess = memberships.some((m) => m.campusId === null);
     const allowedCampusIds = new Set(

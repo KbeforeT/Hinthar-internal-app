@@ -103,6 +103,20 @@ export function BulkExcelImportModal({
     }
   }
 
+  function downloadTemplate() {
+    const csv =
+      mode === "teachers"
+        ? "Name,Email,Phone,Specialty,Hourly Rate,Teacher Code,Status\nDaw Su,dawsu@hinthar.edu.mm,0912345678,Physics,25000,TCH-0001,ACTIVE\n"
+        : "Class,Subject,Teacher,Day,Start,End,Room\nK2B,Physics,Daw Su,Mon,09:00,10:30,Room 101\n";
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = mode === "teachers" ? "teachers-template.csv" : "timetable-template.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <div className="w-full max-w-2xl rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
@@ -115,13 +129,22 @@ export function BulkExcelImportModal({
                 : "Columns: Class (or tab name), Subject, Teacher, Day (Mon–Sun), Start (HH:MM), End (HH:MM), Room"}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-semibold text-zinc-600 hover:bg-zinc-100"
-          >
-            Close
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={downloadTemplate}
+              className="rounded-lg border border-zinc-300 px-2.5 py-1 text-xs font-semibold text-[#2E4777] hover:bg-zinc-50"
+            >
+              Sample CSV
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-semibold text-zinc-600 hover:bg-zinc-100"
+            >
+              Close
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
