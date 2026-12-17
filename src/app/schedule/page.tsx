@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { AdminShell } from "@/components/AdminShell";
+import { BulkExcelImportModal } from "@/components/BulkExcelImportModal";
 import { schoolDate } from "@/lib/date-utils";
 import { useAuth } from "@/components/AuthProvider";
 import { CoverCard, type CoverPresetId } from "@/components/CoverCard";
@@ -122,6 +123,7 @@ export default function SchedulePage() {
   const { user } = useAuth();
   const isAdmin = (user?.role || "").toUpperCase() === "ADMIN";
   const [scheduleView, setScheduleView] = useState<"current" | "coming" | "history">("current");
+  const [importModalOpen, setImportModalOpen] = useState(false);
   const [pendingSchedules, setPendingSchedules] = useState<VersionedScheduleItem[]>([]);
   const [archivedSchedules, setArchivedSchedules] = useState<VersionedScheduleItem[]>([]);
   const [versionBusyId, setVersionBusyId] = useState<string | null>(null);
@@ -723,6 +725,17 @@ export default function SchedulePage() {
         )}
 
         <div className="space-y-3">
+          {selectedYear && (
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setImportModalOpen(true)}
+                className="rounded-lg border border-[#2E4777] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#2E4777] hover:bg-[#2E4777]/5 transition"
+              >
+                Import Timetable (Excel / CSV)
+              </button>
+            </div>
+          )}
                     <div className="space-y-2.5">
             {/* Row 1: Academic Year + Level */}
             <div className="flex flex-wrap items-center gap-2">
@@ -1701,6 +1714,18 @@ export default function SchedulePage() {
           </div>
         </div>
       )}
+
+      <BulkExcelImportModal
+        open={importModalOpen}
+        mode="timetable"
+        endpoint={`/api/academics/years/${encodeURIComponent(selectedYearId || "current")}/import-timetable`}
+        title="Import Timetable (Excel / CSV)"
+        onClose={() => setImportModalOpen(false)}
+        onImported={(msg) => {
+          setToast(msg);
+          window.location.reload();
+        }}
+      />
     </AdminShell>
   );
 }

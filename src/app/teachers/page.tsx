@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
+import { BulkExcelImportModal } from "@/components/BulkExcelImportModal";
 import { useBrowserSyncStore } from "@/components/BrowserSyncStoreProvider";
 
 type TeacherLevelRateItem = {
@@ -37,6 +38,7 @@ export default function TeachersPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
@@ -226,13 +228,22 @@ export default function TeachersPage() {
             aria-label="Search teachers"
             className="h-9 w-64 rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-zinc-900"
           />
-          <button
-            type="button"
-            onClick={openCreateModal}
-            className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition"
-          >
-            + Create Teacher
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setImportOpen(true)}
+              className="rounded-lg border border-[#2E4777] bg-white px-3.5 py-2 text-xs font-semibold text-[#2E4777] hover:bg-[#2E4777]/5 transition"
+            >
+              Import Excel / CSV
+            </button>
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="rounded-lg bg-[#2E4777] px-4 py-2 text-xs font-semibold text-white hover:bg-[#243960] transition"
+            >
+              + Create Teacher
+            </button>
+          </div>
         </div>
 
         {error && (
@@ -439,6 +450,18 @@ export default function TeachersPage() {
             </div>
           </div>
         )}
+
+        <BulkExcelImportModal
+          open={importOpen}
+          mode="teachers"
+          endpoint="/api/academics/import/teachers"
+          title="Import Teachers (Excel / CSV)"
+          onClose={() => setImportOpen(false)}
+          onImported={(msg) => {
+            setBanner(msg);
+            void loadTeachers();
+          }}
+        />
       </div>
     </AdminShell>
   );

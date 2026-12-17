@@ -24,9 +24,14 @@ type ExamItem = {
   id: string;
   title: string;
   examDate: string;
+  startTime?: string | null;
+  endTime?: string | null;
+  room?: string | null;
   maxMarks: number;
   isLocked: boolean;
-  classGroup?: { id: string; title: string } | null;
+  levelId?: string | null;
+  level?: { id: string; title: string } | null;
+  classGroup?: { id: string; title: string; levelId?: string | null } | null;
   course?: { id: string; title: string } | null;
   _count?: { marks: number };
 };
@@ -42,9 +47,10 @@ type ExamMarkRow = {
 
 export default function GradingPage() {
   const [tab, setTab] = useState<"exams" | "systems">("exams");
+  const [activeLevelId, setActiveLevelId] = useState<string>("ALL");
   const [systems, setSystems] = useState<GradeSystemItem[]>([]);
   const [exams, setExams] = useState<ExamItem[]>([]);
-  const [classes, setClasses] = useState<{ id: string; title: string }[]>([]);
+  const [classes, setClasses] = useState<{ id: string; title: string; levelId?: string | null }[]>([]);
   const [courses, setCourses] = useState<{ id: string; title: string }[]>([]);
   const [levels, setLevels] = useState<{ id: string; title: string }[]>([]);
 
@@ -60,6 +66,9 @@ export default function GradingPage() {
     courseId: "",
     levelId: "",
     examDate: schoolDate(),
+    startTime: "09:00",
+    endTime: "11:00",
+    room: "",
     maxMarks: "100",
   });
 
@@ -106,6 +115,8 @@ export default function GradingPage() {
     setError("");
     setBanner("");
     try {
+      const effectiveLevelId =
+        examForm.levelId || (activeLevelId !== "ALL" ? activeLevelId : "");
       const res = await fetch("/api/grading/exams", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -114,7 +125,10 @@ export default function GradingPage() {
           maxMarks: Number(examForm.maxMarks || 100),
           classId: examForm.classId || undefined,
           courseId: examForm.courseId || undefined,
-          levelId: examForm.levelId || undefined,
+          levelId: effectiveLevelId || undefined,
+          startTime: examForm.startTime || undefined,
+          endTime: examForm.endTime || undefined,
+          room: examForm.room.trim() || undefined,
         }),
       });
       const data = await res.json().catch(() => null);
@@ -277,11 +291,66 @@ export default function GradingPage() {
           </div>
         )}
 
-        {tab === "exams" && (
+        {tab === "exams" && (() => {
+          const effectiveLevelId = examForm.levelId || (activeLevelId !== "ALL" ? activeLevelId : "");
+          const visibleClasses = effectiveLevelId
+            ? classes.filter((c) => !c.levelId || c.levelId === effectiveLevelId)
+            : classes;
+          const visibleExams =
+            activeLevelId === "ALL"
+              ? exams
+              : exams.filter(
+                  (ex) => ex.levelId === activeLevelId || ex.level?.id === activeLevelId,
+                );
+
+          return (
           <div className="space-y-4">
+            {/* Level Tabs — each level has its own exam timetable */}
+            <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-zinc-200 bg-white p-3">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 px-1">
+                Level Timetable:
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveLevelId("ALL");
+                  setExamForm((p) => ({ ...p, levelId: "" }));
+                }}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  activeLevelId === "ALL"
+                    ? "bg-[#2E4777] text-white"
+                    : "border border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100"
+                }`}
+              >
+                All Levels ({exams.length})
+              </button>
+              {levels.map((lv) => {
+                const count = exams.filter(
+                  (ex) => ex.levelId === lv.id || ex.level?.id === lv.id,
+                ).length;
+                return (
+                  <button
+                    key={lv.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveLevelId(lv.id);
+                      setExamForm((p) => ({ ...p, levelId: lv.id, classId: "" }));
+                    }}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      activeLevelId === lv.id
+                        ? "bg-[#2E4777] text-white"
+                        : "border border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100"
+                    }`}
+                  >
+                    {lv.title} ({count})
+                  </button>
+                );
+              })}
+            </div>
+
             <form
               onSubmit={handleCreateExam}
-              className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-5 sm:grid-cols-6 sm:items-end"
+              className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-5 sm:grid-cols-4 lg:grid-cols-8 sm:items-end"
             >
               <div className="sm:col-span-2">
                 <label className="mb-1 block text-xs font-medium text-zinc-600">Exam Title *</label>
@@ -294,16 +363,19 @@ export default function GradingPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-zinc-600">Class</label>
+                <label className="mb-1 block text-xs font-medium text-zinc-600">Level *</label>
                 <select
-                  value={examForm.classId}
-                  onChange={(e) => setExamForm({ ...examForm, classId: e.target.value })}
+                  required
+                  value={effectiveLevelId}
+                  onChange={(e) =>
+                    setExamForm({ ...examForm, levelId: e.target.value, classId: "" })
+                  }
                   className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
                 >
-                  <option value="">-- Class --</option>
-                  {classes.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.title}
+                  <option value="">-- Level --</option>
+                  {levels.map((lv) => (
+                    <option key={lv.id} value={lv.id}>
+                      {lv.title}
                     </option>
                   ))}
                 </select>
@@ -324,21 +396,72 @@ export default function GradingPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-zinc-600">Max Marks</label>
+                <label className="mb-1 block text-xs font-medium text-zinc-600">Class</label>
+                <select
+                  value={examForm.classId}
+                  onChange={(e) => setExamForm({ ...examForm, classId: e.target.value })}
+                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                >
+                  <option value="">All in Level</option>
+                  {visibleClasses.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-600">Date *</label>
                 <input
-                  type="number"
-                  min={1}
-                  value={examForm.maxMarks}
-                  onChange={(e) => setExamForm({ ...examForm, maxMarks: e.target.value })}
+                  type="date"
+                  required
+                  value={examForm.examDate}
+                  onChange={(e) => setExamForm({ ...examForm, examDate: e.target.value })}
                   className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
                 />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-600">Start – End</label>
+                <div className="flex gap-1">
+                  <input
+                    type="time"
+                    value={examForm.startTime}
+                    onChange={(e) => setExamForm({ ...examForm, startTime: e.target.value })}
+                    className="w-1/2 rounded-lg border border-zinc-300 px-2 py-2 text-xs"
+                  />
+                  <input
+                    type="time"
+                    value={examForm.endTime}
+                    onChange={(e) => setExamForm({ ...examForm, endTime: e.target.value })}
+                    className="w-1/2 rounded-lg border border-zinc-300 px-2 py-2 text-xs"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-600">Room / Max</label>
+                <div className="flex gap-1">
+                  <input
+                    placeholder="Room"
+                    value={examForm.room}
+                    onChange={(e) => setExamForm({ ...examForm, room: e.target.value })}
+                    className="w-1/2 rounded-lg border border-zinc-300 px-2 py-2 text-xs"
+                  />
+                  <input
+                    type="number"
+                    min={1}
+                    title="Max Marks"
+                    value={examForm.maxMarks}
+                    onChange={(e) => setExamForm({ ...examForm, maxMarks: e.target.value })}
+                    className="w-1/2 rounded-lg border border-zinc-300 px-2 py-2 text-xs"
+                  />
+                </div>
               </div>
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black"
+                className="sm:col-span-4 lg:col-span-8 rounded-lg bg-[#2E4777] px-4 py-2 text-xs font-semibold text-white hover:bg-[#243960] transition"
               >
-                + Add Exam
+                + Add Exam to {activeLevelId === "ALL" ? "Selected Level" : levels.find((l) => l.id === activeLevelId)?.title || "Level"} Timetable
               </button>
             </form>
 
@@ -346,26 +469,38 @@ export default function GradingPage() {
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase text-zinc-500">
                   <tr>
-                    <th className="px-4 py-3">Date</th>
+                    <th className="px-4 py-3">Date &amp; Time</th>
+                    <th className="px-4 py-3">Level</th>
                     <th className="px-4 py-3">Exam</th>
                     <th className="px-4 py-3">Class</th>
                     <th className="px-4 py-3">Subject</th>
+                    <th className="px-4 py-3">Room</th>
                     <th className="px-4 py-3">Max</th>
                     <th className="px-4 py-3">Marks</th>
                     <th className="px-4 py-3 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-100">
-                  {exams.length === 0 ? (
+                  {visibleExams.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-4 py-8 text-center text-xs text-zinc-500">
-                        No exams created yet.
+                      <td colSpan={9} className="px-4 py-8 text-center text-xs text-zinc-500">
+                        No exams scheduled for this level yet.
                       </td>
                     </tr>
                   ) : (
-                    exams.map((ex) => (
+                    visibleExams.map((ex) => (
                       <tr key={ex.id} className="hover:bg-zinc-50">
-                        <td className="px-4 py-3 font-mono text-xs">{ex.examDate}</td>
+                        <td className="px-4 py-3 font-mono text-xs whitespace-nowrap">
+                          <div>{ex.examDate}</div>
+                          {(ex.startTime || ex.endTime) && (
+                            <div className="text-[11px] text-zinc-500">
+                              {ex.startTime || "--:--"} – {ex.endTime || "--:--"}
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-xs font-medium text-[#2E4777]">
+                          {ex.level?.title || "-"}
+                        </td>
                         <td className="px-4 py-3 font-medium text-zinc-900">
                           {ex.title}
                           {ex.isLocked && (
@@ -374,8 +509,9 @@ export default function GradingPage() {
                             </span>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-xs">{ex.classGroup?.title || "-"}</td>
+                        <td className="px-4 py-3 text-xs">{ex.classGroup?.title || "All in Level"}</td>
                         <td className="px-4 py-3 text-xs">{ex.course?.title || "-"}</td>
+                        <td className="px-4 py-3 text-xs">{ex.room || "-"}</td>
                         <td className="px-4 py-3 font-mono text-xs">{ex.maxMarks}</td>
                         <td className="px-4 py-3 font-mono text-xs">{ex._count?.marks ?? 0}</td>
                         <td className="px-4 py-3 text-right">
@@ -463,7 +599,8 @@ export default function GradingPage() {
               </form>
             )}
           </div>
-        )}
+          );
+        })()}
 
         {tab === "systems" && (
           <div className="space-y-4">

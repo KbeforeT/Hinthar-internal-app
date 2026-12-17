@@ -1,0 +1,221 @@
+"use client";
+
+import React, { useState } from "react";
+
+interface PreviewCounts {
+  total: number;
+  create: number;
+  update?: number;
+  skipDuplicate?: number;
+  error: number;
+}
+
+interface PreviewRow {
+  rowNumber: number;
+  action: string;
+  errors: string[];
+  fullName?: string;
+  email?: string;
+  teacherCode?: string;
+  className?: string;
+  courseTitle?: string;
+  dayOfWeek?: number | null;
+  startTime?: string;
+  endTime?: string;
+}
+
+export function BulkExcelImportModal({
+  open,
+  mode,
+  endpoint,
+  title,
+  onClose,
+  onImported,
+}: {
+  open: boolean;
+  mode: "teachers" | "timetable";
+  endpoint: string;
+  title: string;
+  onClose: () => void;
+  onImported: (message: string) => void;
+}) {
+  const [filename, setFilename] = useState("");
+  const [contentBase64, setContentBase64] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [preview, setPreview] = useState<{
+    counts: PreviewCounts;
+    rows: PreviewRow[];
+  } | null>(null);
+
+  if (!open) return null;
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError("");
+    setPreview(null);
+    setFilename(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const res = typeof reader.result === "string" ? reader.result : "";
+      setContentBase64(res);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function runImport(dryRun: boolean) {
+    if (!filename || !contentBase64) {
+      setError("Please select an .xlsx or .csv file first.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fileName: filename, fileBase64: contentBase64, dryRun }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        const msg = Array.isArray(data?.message) ? data.message.join(", ") : data?.message;
+        setError(msg || data?.error || "Import failed.");
+        return;
+      }
+      if (dryRun) {
+        setPreview({ counts: data.counts, rows: data.rows || [] });
+      } else {
+        const created = data?.counts?.create ?? 0;
+        const updated = data?.counts?.update ?? 0;
+        onImported(
+          `Imported ${created} created${updated ? `, ${updated} updated` : ""} from ${filename}.`,
+        );
+        setPreview(null);
+        setFilename("");
+        setContentBase64("");
+        onClose();
+      }
+    } catch {
+      setError("Network error while importing file.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+      <div className="w-full max-w-2xl rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
+          <div>
+            <h2 className="text-base font-bold text-zinc-900">{title}</h2>
+            <p className="text-xs text-zinc-500 mt-0.5">
+              {mode === "teachers"
+                ? "Columns: Name, Email, Phone, Specialty, Hourly Rate, Teacher Code, Status (.xlsx or .csv)"
+                : "Columns: Class (or tab name), Subject, Teacher, Day (Mon–Sun), Start (HH:MM), End (HH:MM), Room"}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-semibold text-zinc-600 hover:bg-zinc-100"
+          >
+            Close
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <input
+            type="file"
+            accept=".xlsx,.csv"
+            onChange={handleFileChange}
+            className="text-xs text-zinc-700 file:mr-3 file:rounded-lg file:border-0 file:bg-[#2E4777] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-[#243960]"
+          />
+          <button
+            type="button"
+            disabled={busy || !contentBase64}
+            onClick={() => void runImport(true)}
+            className="rounded-lg border border-[#2E4777] px-3.5 py-1.5 text-xs font-semibold text-[#2E4777] hover:bg-[#2E4777]/5 disabled:opacity-40"
+          >
+            {busy ? "Checking..." : "Preview Import"}
+          </button>
+        </div>
+
+        {error && (
+          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+            {error}
+          </div>
+        )}
+
+        {preview && (
+          <div className="space-y-3">
+            <div className="flex flex-wrap gap-2 text-xs font-semibold">
+              <span className="rounded-md bg-zinc-100 px-2.5 py-1 text-zinc-700">
+                Total: {preview.counts.total}
+              </span>
+              <span className="rounded-md bg-emerald-50 px-2.5 py-1 text-emerald-700">
+                Create: {preview.counts.create}
+              </span>
+              {preview.counts.update !== undefined && (
+                <span className="rounded-md bg-sky-50 px-2.5 py-1 text-sky-700">
+                  Update: {preview.counts.update}
+                </span>
+              )}
+              {preview.counts.skipDuplicate !== undefined && (
+                <span className="rounded-md bg-amber-50 px-2.5 py-1 text-amber-700">
+                  Skip Duplicate: {preview.counts.skipDuplicate}
+                </span>
+              )}
+              <span className="rounded-md bg-red-50 px-2.5 py-1 text-red-700">
+                Errors: {preview.counts.error}
+              </span>
+            </div>
+
+            <div className="max-h-60 overflow-y-auto rounded-xl border border-zinc-200">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-zinc-50 border-b border-zinc-200 text-[11px] uppercase text-zinc-500">
+                  <tr>
+                    <th className="px-3 py-2">Row</th>
+                    <th className="px-3 py-2">Action</th>
+                    <th className="px-3 py-2">Details</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-100">
+                  {preview.rows.slice(0, 50).map((r, i) => (
+                    <tr key={`${r.rowNumber}-${i}`}>
+                      <td className="px-3 py-2 font-mono">{r.rowNumber}</td>
+                      <td className="px-3 py-2 font-semibold">{r.action}</td>
+                      <td className="px-3 py-2">
+                        {mode === "teachers"
+                          ? `${r.fullName || "-"} (${r.teacherCode || "-"})`
+                          : `${r.className || "-"} · ${r.courseTitle || "-"} · Day ${r.dayOfWeek ?? "-"} ${r.startTime || ""}-${r.endTime || ""}`}
+                        {r.errors.length > 0 && (
+                          <div className="text-red-600 font-medium">{r.errors.join(" ")}</div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={
+                  busy ||
+                  preview.counts.error > 0 ||
+                  preview.counts.create + (preview.counts.update ?? 0) === 0
+                }
+                onClick={() => void runImport(false)}
+                className="rounded-lg bg-[#2E4777] px-4 py-2 text-xs font-semibold text-white hover:bg-[#243960] disabled:opacity-40"
+              >
+                {busy ? "Importing..." : "Confirm & Apply Import"}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
