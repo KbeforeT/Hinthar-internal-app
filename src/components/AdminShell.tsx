@@ -8,6 +8,8 @@ import { useScheduleStore } from "@/components/ScheduleStoreProvider";
 import { useAttendanceStore } from "@/components/AttendanceStoreProvider";
 import { useBrowserSyncStore } from "@/components/BrowserSyncStoreProvider";
 import { useAuth } from "@/components/AuthProvider";
+import { BulkExcelImportModal } from "@/components/BulkExcelImportModal";
+import { invalidateClientCache } from "@/lib/client-cache";
 import {
   canAccessGateCheckIn,
   CHECKIN_SUBMODULES,
@@ -189,9 +191,11 @@ function SidebarToggleIcon() {
 
 export function AdminShell({
   title,
+  hidePageTitle = false,
   children,
 }: {
   title: string;
+  hidePageTitle?: boolean;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -206,6 +210,7 @@ export function AdminShell({
   const canAccessCheckIn = canAccessGateCheckIn(role);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [quickCreateOpen, setQuickCreateOpen] = useState(false);
+  const [quickImportStudentsOpen, setQuickImportStudentsOpen] = useState(false);
 
   const allQuickCreateActions: Array<{
     label: string;
@@ -569,9 +574,11 @@ export function AdminShell({
                   <span className="hidden sm:inline">{parentAppBack.label}</span>
                 </Link>
               )}
-              <h1 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] truncate text-[#1D1D1F]">
-                {title}
-              </h1>
+              {!hidePageTitle && (
+                <h1 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] truncate text-[#1D1D1F]">
+                  {title}
+                </h1>
+              )}
             </div>
             {quickCreateActions.length > 0 && (
               <button
@@ -610,24 +617,60 @@ export function AdminShell({
               </button>
             </div>
             <div className="grid grid-cols-3 gap-2.5">
-              {quickCreateActions.map((act) => (
-                <Link
-                  key={act.href}
-                  href={act.href}
-                  onClick={() => setQuickCreateOpen(false)}
-                  className="group flex flex-col items-center justify-center rounded-2xl border border-black/[0.07] bg-white p-3 text-center transition hover:-translate-y-0.5 hover:border-[#C9A227]/65 hover:shadow-[0_4px_14px_rgba(201,162,39,0.16)]"
-                >
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#13295B]/10 via-[#2E4777]/10 to-[#C9A227]/15 text-[#13295B] ring-1 ring-[#C9A227]/30 group-hover:from-[#13295B] group-hover:to-[#2E4777] group-hover:text-[#E6C96A] transition-all">
-                    <NavIcon name={act.icon} className="h-4 w-4" />
-                  </span>
-                  <span className="mt-2 text-[11px] font-semibold leading-tight text-[#1D1D1F] group-hover:text-[#13295B]">
-                    {act.label}
-                  </span>
-                </Link>
-              ))}
+              {quickCreateActions.map((act) =>
+                act.href === "/student-service/students" ? (
+                  <button
+                    key={act.href}
+                    type="button"
+                    onClick={() => {
+                      setQuickCreateOpen(false);
+                      setQuickImportStudentsOpen(true);
+                    }}
+                    className="group flex flex-col items-center justify-center rounded-2xl border border-black/[0.07] bg-white p-3 text-center transition hover:-translate-y-0.5 hover:border-[#C9A227]/65 hover:shadow-[0_4px_14px_rgba(201,162,39,0.16)]"
+                  >
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#13295B]/10 via-[#2E4777]/10 to-[#C9A227]/15 text-[#13295B] ring-1 ring-[#C9A227]/30 group-hover:from-[#13295B] group-hover:to-[#2E4777] group-hover:text-[#E6C96A] transition-all">
+                      <NavIcon name={act.icon} className="h-4 w-4" />
+                    </span>
+                    <span className="mt-2 text-[11px] font-semibold leading-tight text-[#1D1D1F] group-hover:text-[#13295B]">
+                      {act.label}
+                    </span>
+                  </button>
+                ) : (
+                  <Link
+                    key={act.href}
+                    href={act.href}
+                    onClick={() => setQuickCreateOpen(false)}
+                    className="group flex flex-col items-center justify-center rounded-2xl border border-black/[0.07] bg-white p-3 text-center transition hover:-translate-y-0.5 hover:border-[#C9A227]/65 hover:shadow-[0_4px_14px_rgba(201,162,39,0.16)]"
+                  >
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#13295B]/10 via-[#2E4777]/10 to-[#C9A227]/15 text-[#13295B] ring-1 ring-[#C9A227]/30 group-hover:from-[#13295B] group-hover:to-[#2E4777] group-hover:text-[#E6C96A] transition-all">
+                      <NavIcon name={act.icon} className="h-4 w-4" />
+                    </span>
+                    <span className="mt-2 text-[11px] font-semibold leading-tight text-[#1D1D1F] group-hover:text-[#13295B]">
+                      {act.label}
+                    </span>
+                  </Link>
+                ),
+              )}
             </div>
           </div>
         </div>
+      )}
+
+      {quickImportStudentsOpen && (
+        <BulkExcelImportModal
+          open={quickImportStudentsOpen}
+          mode="students"
+          endpoint="/api/academics/import/students"
+          title="Import All Students (CSV / Excel)"
+          onClose={() => setQuickImportStudentsOpen(false)}
+          onImported={() => {
+            setQuickImportStudentsOpen(false);
+            invalidateClientCache();
+            for (const entity of ["students", "classes", "courses", "levels"]) {
+              window.dispatchEvent(new CustomEvent("hinthar:sync", { detail: { entity } }));
+            }
+          }}
+        />
       )}
     </div>
   );

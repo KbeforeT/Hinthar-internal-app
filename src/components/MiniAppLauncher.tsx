@@ -326,7 +326,7 @@ function AcademicTimelineMiniDashboard() {
 export function MiniAppLauncher({
   appKey,
   title,
-  accentClass = "from-[#1B2B4B] to-[#2E4777]",
+  accentClass = "from-[#13295B] via-[#2E4777] to-[#13295B]",
 }: {
   appKey: Exclude<AppGroupKey, "overview" | "governance">;
   title: string;
@@ -338,8 +338,14 @@ export function MiniAppLauncher({
   const items = group?.items ?? [];
 
   return (
-    <AdminShell title={title}>
+    <AdminShell title={title} hidePageTitle>
       <div className="mx-auto max-w-5xl space-y-4 sm:space-y-5">
+        <div
+          className={`rounded-2xl border border-[#C9A227]/45 bg-gradient-to-r ${accentClass} px-5 py-4 sm:p-6 text-white shadow-[0_4px_16px_rgba(19,41,91,0.16)]`}
+        >
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">{title}</h1>
+        </div>
+
         {appKey === "student-service" && <StudentServiceMiniDashboard />}
         {appKey === "academic" && <AcademicTimelineMiniDashboard />}
 
