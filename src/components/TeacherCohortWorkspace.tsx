@@ -1360,7 +1360,7 @@ export function TeacherCohortWorkspace({
             </div>
           ) : classTables.length === 0 ? (
             <div className="rounded-xl border border-zinc-200 bg-white px-4 py-10 text-center text-sm text-zinc-500">
-              No sessions scheduled in this period. Click <strong>+ Cover / Extra Session</strong> to add or cover a class.
+              No sessions in this period
             </div>
           ) : (
             <div className="space-y-3">

@@ -8,6 +8,7 @@ import { AdminShell } from "@/components/AdminShell";
 import { ConfirmModal } from "@/components/confirm-modal";
 import { StudentNoticePanel } from "@/features/communications/components/StudentNoticePanel";
 import { StudentYearlyReportPanel } from "@/features/reports/StudentYearlyReportPanel";
+import { StudentImportHistoryPanel } from "@/features/academic-setup/components/StudentImportHistoryPanel";
 
 type CourseItem = {
   id: string;
@@ -1194,6 +1195,10 @@ export default function StudentProfilePage() {
                 studentName={student.name}
                 parentName={student.parent?.name}
               />
+            </div>
+
+            <div className="mt-6">
+              <StudentImportHistoryPanel studentId={student.id} />
             </div>
           </>
         )}

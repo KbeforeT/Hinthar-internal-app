@@ -265,19 +265,12 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
     <div className="space-y-4">
       {/* Status / Read-Only Archive Banner */}
       {isClosed ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-xs text-amber-950">
-          <div>
-            <strong>Closed Academic Year Snapshot (Strictly Read-Only)</strong>
-            {sheet.academicYear.closedAt && (
-              <span className="ml-1.5 text-amber-800">
-                · Closed on {sheet.academicYear.closedAt.slice(0, 10)}
-                {sheet.academicYear.closedBy ? ` by ${sheet.academicYear.closedBy}` : ""}
-                {sheet.academicYear.closeReason ? ` (${sheet.academicYear.closeReason})` : ""}
-              </span>
-            )}
-          </div>
-          <span className="rounded-full bg-amber-200/80 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-950">
-            Immutable Archive
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span
+            title={`Locked${sheet.academicYear.closedAt ? ` on ${sheet.academicYear.closedAt.slice(0, 10)}` : ""}${sheet.academicYear.closedBy ? ` by ${sheet.academicYear.closedBy}` : ""}`}
+            className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900"
+          >
+            Closed
           </span>
         </div>
       ) : (

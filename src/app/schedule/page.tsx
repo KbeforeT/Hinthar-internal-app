@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { AdminShell } from "@/components/AdminShell";
-import { BulkExcelImportModal } from "@/components/BulkExcelImportModal";
+import { ImportDrawer } from "@/components/ImportDrawer";
 import { schoolDate } from "@/lib/date-utils";
 import { useAuth } from "@/components/AuthProvider";
 import { CoverCard, type CoverPresetId } from "@/components/CoverCard";
@@ -1715,14 +1715,15 @@ export default function SchedulePage() {
         </div>
       )}
 
-      <BulkExcelImportModal
+      <ImportDrawer
         open={importModalOpen}
-        mode="timetable"
+        kind="TIMETABLE"
         endpoint={`/api/academics/years/${encodeURIComponent(selectedYearId || "current")}/import-timetable`}
-        title="Import Timetable (Excel / CSV)"
+        title="Import Timetable"
+        academicYearId={selectedYearId || undefined}
         onClose={() => setImportModalOpen(false)}
-        onImported={(msg) => {
-          setToast(msg);
+        onImported={(_batchId, summary) => {
+          setToast(`Imported ${summary.create} slot(s).`);
           window.location.reload();
         }}
       />

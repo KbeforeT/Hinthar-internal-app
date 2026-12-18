@@ -8,7 +8,7 @@ import { useScheduleStore } from "@/components/ScheduleStoreProvider";
 import { useAttendanceStore } from "@/components/AttendanceStoreProvider";
 import { useBrowserSyncStore } from "@/components/BrowserSyncStoreProvider";
 import { useAuth } from "@/components/AuthProvider";
-import { BulkExcelImportModal } from "@/components/BulkExcelImportModal";
+import { ImportDrawer } from "@/components/ImportDrawer";
 import { invalidateClientCache } from "@/lib/client-cache";
 import {
   canAccessGateCheckIn,
@@ -219,43 +219,43 @@ export function AdminShell({
     roles: string[];
   }> = [
     {
-      label: "Import Students",
-      href: "/student-service/students",
+      label: "Import data...",
+      href: "/data-imports",
       icon: "directory",
       roles: ["SUPER_ADMIN", "ADMIN", "STUDENT_SERVICE_ADMIN", "ACADEMIC_ADMIN"],
     },
     {
-      label: "Directory Setup",
-      href: "/student-service/directory",
-      icon: "hub",
-      roles: ["SUPER_ADMIN", "ADMIN", "STUDENT_SERVICE_ADMIN", "ACADEMIC_ADMIN"],
+      label: "Add academic year",
+      href: "/academic/years",
+      icon: "calendar",
+      roles: ["SUPER_ADMIN", "ADMIN", "ACADEMIC_ADMIN"],
     },
     {
-      label: "Academic Year",
+      label: "Add calendar event",
       href: "/academic/calendar",
       icon: "calendar",
       roles: ["SUPER_ADMIN", "ADMIN", "ACADEMIC_ADMIN"],
     },
     {
-      label: "Schedule Slot",
-      href: "/academic/schedules",
+      label: "Add schedule slot",
+      href: "/schedule",
       icon: "schedule",
       roles: ["SUPER_ADMIN", "ADMIN", "ACADEMIC_ADMIN"],
     },
     {
-      label: "Add Teacher",
-      href: "/academic/teachers",
+      label: "Add teacher",
+      href: "/teachers",
       icon: "teachers",
       roles: ["SUPER_ADMIN", "ADMIN", "ACADEMIC_ADMIN"],
     },
     {
-      label: "Notice / Event",
+      label: "Add notice / event",
       href: "/student-service/communications",
       icon: "megaphone",
       roles: ["SUPER_ADMIN", "ADMIN", "STUDENT_SERVICE_ADMIN"],
     },
     {
-      label: "Staff Account",
+      label: "Add staff account",
       href: "/staff-accounts",
       icon: "shield",
       roles: ["SUPER_ADMIN"],
@@ -657,14 +657,13 @@ export function AdminShell({
       )}
 
       {quickImportStudentsOpen && (
-        <BulkExcelImportModal
+        <ImportDrawer
           open={quickImportStudentsOpen}
-          mode="students"
+          kind="STUDENTS"
           endpoint="/api/academics/import/students"
-          title="Import All Students (CSV / Excel)"
+          title="Import Students"
           onClose={() => setQuickImportStudentsOpen(false)}
           onImported={() => {
-            setQuickImportStudentsOpen(false);
             invalidateClientCache();
             for (const entity of ["students", "classes", "courses", "levels"]) {
               window.dispatchEvent(new CustomEvent("hinthar:sync", { detail: { entity } }));

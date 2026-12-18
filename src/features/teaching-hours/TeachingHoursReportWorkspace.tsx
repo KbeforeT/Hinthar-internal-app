@@ -599,7 +599,7 @@ export function TeachingHoursReportWorkspace() {
         )}
 
         {!teacherId && !error && (
-          <p className="mt-4 text-sm text-zinc-500">Select a teacher to see their class tables.</p>
+          <p className="mt-4 text-sm text-zinc-500">No teacher selected</p>
         )}
 
         {loading && (

@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import QRCode from "qrcode";
 import { AdminShell } from "@/components/AdminShell";
-import { BulkExcelImportModal } from "@/components/BulkExcelImportModal";
+import { ImportDrawer } from "@/components/ImportDrawer";
 import { useAuth } from "@/components/AuthProvider";
 import { CoverCard, type CoverPresetId } from "@/components/CoverCard";
 import { useBrowserSyncStore } from "@/components/BrowserSyncStoreProvider";
@@ -2118,9 +2118,17 @@ export default function AcademicSetupPage() {
  )}
 
  {bulkImportTarget && (
-   <BulkExcelImportModal
+   <ImportDrawer
      open={Boolean(bulkImportTarget)}
-     mode={bulkImportTarget.mode}
+     kind={
+       bulkImportTarget.mode === "years"
+         ? "ACADEMIC_YEARS"
+         : bulkImportTarget.mode === "classes"
+           ? "CLASSES"
+           : bulkImportTarget.mode === "courses"
+             ? "COURSES"
+             : "STUDENTS"
+     }
      endpoint={bulkImportTarget.endpoint}
      title={bulkImportTarget.title}
      onClose={() => setBulkImportTarget(null)}

@@ -220,14 +220,10 @@ export function StudentYearlyReportPanel({
 
   return (
     <section className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm">
-      <div className="flex flex-col gap-1 border-b border-zinc-100 pb-3">
+      <div className="border-b border-zinc-100 pb-3">
         <h3 className="text-sm font-semibold text-zinc-900">
-          Yearly Academic Record (Full Detail) &amp; PDF / CSV Export
+          Yearly Academic Record
         </h3>
-        <p className="text-xs text-zinc-500">
-          Preview or export traceable row-level records for <strong>{studentName}</strong> per academic year and class.{" "}
-          <span className="text-zinc-400">(PDF exports are Latin-only; use CSV for Myanmar/Unicode text.)</span>
-        </p>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">

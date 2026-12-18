@@ -287,14 +287,16 @@ export default function FinancePage() {
 
   return (
     <AdminShell title={titleMap[activeApp]}>
-      <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
-        <strong>Preview Only:</strong> Fees, invoices, and expenses rules are pending Hinthar Finance Department sign-off. <strong>Payroll</strong> rules are active and verified separately.
-      </div>
       {activeApp === "hub" ? (
         <div className="space-y-4 pt-2">
-          <div>
+          <div className="flex items-center gap-2">
             <h1 className="text-xl font-bold text-zinc-900">Finance</h1>
-            <p className="text-xs text-zinc-500">Select a mini app to open.</p>
+            <span
+              title="Fees, invoices, and expenses rules are pending Hinthar Finance Department sign-off. Payroll rules are active."
+              className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800"
+            >
+              Preview
+            </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 max-w-2xl">
             <button

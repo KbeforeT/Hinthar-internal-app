@@ -1,1 +1,5 @@
-export { default } from "@/app/teachers/page";
+import { redirect } from "next/navigation";
+
+export default function AcademicTeachersRedirect() {
+  redirect("/teachers");
+}

@@ -4,8 +4,10 @@ import React, { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AdminShell } from "@/components/AdminShell";
-import { BulkExcelImportModal } from "@/components/BulkExcelImportModal";
+import { Drawer } from "@/components/Drawer";
+import { ImportDrawer } from "@/components/ImportDrawer";
 import { CoverCard } from "@/components/CoverCard";
+import { getStatusChipClass } from "@/constant/resources/status-badge";
 import { cachedFetchJson, invalidateClientCache } from "@/lib/client-cache";
 import { InlineRecordsWorkspace } from "@/components/InlineRecordsWorkspace";
 import { DashboardSummaryStrip } from "@/features/dashboard/DashboardSummaryStrip";
@@ -297,6 +299,7 @@ export default function StudentInformationPage() {
   const [showImportStudents, setShowImportStudents] = useState(false);
   const [importNotice, setImportNotice] = useState("");
   const [selectedYear, setSelectedYear] = useState<string>("All");
+  const [statusFilter, setStatusFilter] = useState<"ALL" | "ACTIVE" | "FROZEN" | "LEFT" | "INACTIVE">("ACTIVE");
   const [studentStep, setStudentStep] = useState<"levels" | "list">("levels");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStudent, setSelectedStudent] = useState<StudentRecord | null>(null);
@@ -333,7 +336,7 @@ export default function StudentInformationPage() {
               : [];
         const list = rawList.filter((st) => {
           const rec = st as Record<string, unknown>;
-          return !rec.isFrozen && String(rec.accountStatus || "").toUpperCase() !== "FROZEN";
+          return !rec.deletedAt;
         });
         const meta = data?.meta as Record<string, unknown> | undefined;
         setStudents(list);
@@ -385,10 +388,28 @@ export default function StudentInformationPage() {
     return ["All", ...Array.from(unique)];
   }, [dbLevels]);
 
+  const statusCounts = useMemo(() => {
+    const counts = { ALL: students.length, ACTIVE: 0, FROZEN: 0, LEFT: 0, INACTIVE: 0 };
+    for (const s of students) {
+      const st = getStatusText(s).toUpperCase();
+      if (st === "FROZEN" || (s as Record<string, unknown>).isFrozen) counts.FROZEN++;
+      else if (st === "LEFT" || st === "TRANSFERRED") counts.LEFT++;
+      else if (st === "INACTIVE") counts.INACTIVE++;
+      else counts.ACTIVE++;
+    }
+    return counts;
+  }, [students]);
+
   const filteredStudents = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return students.filter((s) => {
       if (!matchesYearTab(s, selectedYear, activeClasses)) return false;
+      const st = getStatusText(s).toUpperCase();
+      const isFroz = st === "FROZEN" || Boolean((s as Record<string, unknown>).isFrozen);
+      if (statusFilter === "ACTIVE" && (isFroz || st === "LEFT" || st === "TRANSFERRED" || st === "INACTIVE")) return false;
+      if (statusFilter === "FROZEN" && !isFroz) return false;
+      if (statusFilter === "LEFT" && st !== "LEFT" && st !== "TRANSFERRED") return false;
+      if (statusFilter === "INACTIVE" && st !== "INACTIVE") return false;
       if (!q) return true;
       const hay = [
         getStudentCode(s),
@@ -404,7 +425,7 @@ export default function StudentInformationPage() {
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [students, selectedYear, searchQuery, activeClasses]);
+  }, [students, selectedYear, statusFilter, searchQuery, activeClasses]);
 
   useEffect(() => {
     if (!selectedStudent) return;
@@ -550,18 +571,31 @@ export default function StudentInformationPage() {
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               {studentStep === "list" ? (
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search by name, major, series, or class..."
+                    placeholder="Search students"
                     aria-label="Search students"
-                    className="h-9 w-72 rounded-xl border border-black/[0.1] bg-white px-3 text-sm outline-none"
+                    className="h-9 w-64 rounded-xl border border-black/[0.1] bg-white px-3 text-xs outline-none"
                   />
-                  <span className="inline-flex h-9 items-center rounded-md border border-zinc-200 bg-zinc-100 px-3 text-xs font-semibold text-zinc-800">
-                    {selectedYear}
-                  </span>
+                  <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-black/[0.08] bg-white p-1">
+                    {(["ALL", "ACTIVE", "FROZEN", "LEFT", "INACTIVE"] as const).map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setStatusFilter(st)}
+                        className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                          statusFilter === st
+                            ? "bg-[#2E4777] text-white"
+                            : "text-[#6E6E73] hover:bg-black/[0.04]"
+                        }`}
+                      >
+                        {st[0] + st.slice(1).toLowerCase()} ({statusCounts[st]})
+                      </button>
+                    ))}
+                  </div>
                 </div>
               ) : (
                 <div />
@@ -664,44 +698,51 @@ export default function StudentInformationPage() {
                 </div>
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-zinc-300 bg-white text-zinc-900 transition">
+              <div className="overflow-x-auto rounded-2xl border border-black/[0.08] bg-white text-[#1D1D1F] shadow-2xs">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-zinc-200 text-zinc-700">
+                  <thead className="border-b border-black/[0.06] bg-[#F5F5F7] text-[11px] font-semibold text-[#6E6E73]">
                     <tr>
-                      <th className="px-4 py-3 font-mono uppercase">Student ID</th>
-                      <th className="px-4 py-3 font-mono uppercase">Name</th>
-                      <th className="px-4 py-3 font-mono uppercase">Level</th>
-                      <th className="px-4 py-3 font-mono uppercase">Year</th>
-                      <th className="px-4 py-3 font-mono uppercase">Major</th>
-                      <th className="px-4 py-3 font-mono uppercase">Class</th>
-                      <th className="px-4 py-3 font-mono uppercase">Status</th>
+                      <th className="px-4 py-3">Student ID</th>
+                      <th className="px-4 py-3">Name</th>
+                      <th className="px-4 py-3">Level</th>
+                      <th className="px-4 py-3">Class</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3">Source</th>
+                      <th className="px-4 py-3">Updated</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-black/[0.05]">
                     {filteredStudents.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="px-4 py-8 text-center">
+                        <td colSpan={7} className="px-4 py-8 text-center text-[#6E6E73]">
                           {loading ? "Loading students..." : "No matching students found."}
                         </td>
                       </tr>
                     ) : (
                       filteredStudents.map((s) => {
+                        const rec = s as Record<string, unknown>;
+                        const batchId = typeof rec.lastImportBatchId === "string" ? rec.lastImportBatchId : null;
+                        const updatedRaw = typeof rec.updatedAt === "string" ? rec.updatedAt : null;
                         return (
                           <tr
                             key={String(s.id)}
-                            onClick={() => router.push(`/students/${encodeURIComponent(String(s.id))}`)}
-                            className="cursor-pointer border-b last:border-b-0 border-zinc-200 bg-white text-zinc-900 hover:bg-zinc-100 transition"
+                            onClick={() => setSelectedStudent(s)}
+                            className="cursor-pointer hover:bg-black/[0.02] transition"
                           >
                             <td className="px-4 py-3 font-mono font-semibold">{getStudentCode(s)}</td>
                             <td className="px-4 py-3 font-medium">{getStudentName(s)}</td>
-                            <td className="px-4 py-3">{getLevelTitle(s, activeClasses) || "-"}</td>
-                            <td className="px-4 py-3">{toSafeText(s.academicYear) || "-"}</td>
-                            <td className="px-4 py-3">{getMajorTitle(s)}</td>
+                            <td className="px-4 py-3 text-[#6E6E73]">{getLevelTitle(s, activeClasses) || "-"}</td>
                             <td className="px-4 py-3 font-medium">{getClassTitle(s, activeClasses)}</td>
                             <td className="px-4 py-3">
-                              <span className="inline-block rounded px-2 py-0.5 text-[10px] font-mono uppercase bg-black text-white">
+                              <span className={getStatusChipClass(getStatusText(s))}>
                                 {getStatusText(s)}
                               </span>
+                            </td>
+                            <td className="px-4 py-3 text-[#6E6E73]">
+                              {batchId ? "Imported" : "Manual"}
+                            </td>
+                            <td className="px-4 py-3 text-[#6E6E73] whitespace-nowrap">
+                              {updatedRaw ? new Date(updatedRaw).toLocaleDateString() : "-"}
                             </td>
                           </tr>
                         );
@@ -712,239 +753,56 @@ export default function StudentInformationPage() {
               </div>
             )}
 
-            {selectedStudent && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                  <div
+            <Drawer
+              open={Boolean(selectedStudent)}
+              onClose={() => setSelectedStudent(null)}
+              title={selectedStudent ? getStudentName(selectedStudent) : "Student"}
+              subtitle={selectedStudent ? getStudentCode(selectedStudent) : undefined}
+              badge={selectedStudent ? <span className={getStatusChipClass(getStatusText(selectedStudent))}>{getStatusText(selectedStudent)}</span> : undefined}
+              widthClass="max-w-md"
+              footer={selectedStudent ? (
+                <div className="flex w-full items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => { const id = selectedStudent.id; setSelectedStudent(null); router.push("/students/" + encodeURIComponent(String(id))); }}
+                    className="h-9 rounded-xl bg-[#2E4777] px-4 text-xs font-semibold text-white hover:bg-[#243960]"
+                  >
+                    Open profile
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setSelectedStudent(null)}
-                    className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
-                    aria-hidden="true"
-                  />
-                  <div
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label="Student Details"
-                    className="relative z-10 w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-zinc-200 bg-white text-zinc-900 p-6 shadow-2xl flex flex-col justify-between gap-6"
+                    className="h-9 rounded-xl border border-black/[0.1] bg-white px-4 text-xs font-semibold text-[#1D1D1F]"
                   >
-                    <div className="space-y-6">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <h2 className="text-xl font-bold">{getStudentName(selectedStudent)}</h2>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedStudent(null)}
-                          title="Close"
-                          aria-label="Close student details"
-                          className={`h-8 w-8 flex items-center justify-center rounded-md border text-sm font-medium transition ${
-                            "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
-                          }`}
-                        >
-                          &times;
-                        </button>
-                      </div>
-
-                      <div className="space-y-3 text-sm">
-                        <div className="flex items-center justify-between py-2 border-b border-zinc-200">
-                          <span className={"text-zinc-500"}>Level</span>
-                          <span className="font-medium">{getLevelTitle(selectedStudent, activeClasses) || "-"}</span>
-                        </div>
-                        <div className="flex items-center justify-between py-2 border-b border-zinc-200">
-                          <span className={"text-zinc-500"}>
-                            Academic Year
-                          </span>
-                          <span className="font-medium">
-                            {toSafeText(selectedStudent.academicYear) || "-"}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between py-2 border-b border-zinc-200">
-                          <span className={"text-zinc-500"}>Major</span>
-                          <span className="font-medium">{getMajorTitle(selectedStudent)}</span>
-                        </div>
-                        <div className="flex items-start justify-between gap-4 py-2 border-b border-zinc-200">
-                          <span className={"text-zinc-500 shrink-0"}>Subjects</span>
-                          {getCourseTitles(selectedStudent).length > 0 ? (
-                            <div className="flex flex-wrap justify-end gap-1">
-                              {getCourseTitles(selectedStudent).map((title) => (
-                                <span
-                                  key={title}
-                                  className="inline-flex items-center rounded border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-900"
-                                >
-                                  {title}
-                                </span>
-                              ))}
-                            </div>
-                          ) : (
-                            <span className="font-medium">-</span>
-                          )}
-                        </div>
-                        <div className="flex items-center justify-between py-2 border-b border-zinc-200">
-                          <span className={"text-zinc-500"}>
-                            Assigned Class
-                          </span>
-                          <span className="font-medium">{getClassTitle(selectedStudent, activeClasses)}</span>
-                        </div>
-                        <div className="flex items-center justify-between py-2 border-b border-zinc-200">
-                          <span className={"text-zinc-500"}>Phone</span>
-                          <span className="font-medium">
-                            {toSafeText(selectedStudent.phone) || "-"}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between py-2 border-b border-zinc-200">
-                          <span className={"text-zinc-500"}>
-                            Parent / Guardian
-                          </span>
-                          {getParentName(selectedStudent) !== "-" ? (
-                            <button
-                              type="button"
-                              onClick={() => openGuardianDetails(selectedStudent)}
-                              className="font-medium underline underline-offset-2 hover:opacity-80 cursor-pointer text-right"
-                              title={`View ${getParentName(selectedStudent)} details`}
-                            >
-                              {getParentName(selectedStudent)}
-                            </button>
-                          ) : (
-                            <span className="font-medium">-</span>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-center space-y-3 text-zinc-900">
-                        {drawerQrSrc && (
-                          <img
-                            src={drawerQrSrc}
-                            alt={`${getStudentName(selectedStudent)} QR Code`}
-                            className="mx-auto h-44 w-44 rounded-lg bg-white p-2 border border-zinc-300"
-                          />
-                        )}
-                        <p className="text-xs font-mono">{getStudentCode(selectedStudent)}</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-200">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedStudent(null)}
-                        className={`rounded-md border px-4 py-2 text-xs font-medium transition ${
-                          "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
-                        }`}
-                      >
-                        Close
-                      </button>
-                      <Link
-                        href={`/students/${encodeURIComponent(String(selectedStudent.id))}`}
-                        className="rounded-md border border-zinc-300 bg-white px-4 py-2 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 transition"
-                      >
-                        Open Full Profile
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => handleDownloadQr(selectedStudent)}
-                        className="rounded-md bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition"
-                      >
-                        Download QR
-                      </button>
-                    </div>
-                  </div>
+                    Close
+                  </button>
+                </div>
+              ) : undefined}
+            >
+              {selectedStudent && (
+                <div className="space-y-3 text-xs">
+                  <div className="flex justify-between border-b border-black/[0.06] py-2"><span className="text-[#6E6E73]">Level</span><span className="font-medium">{getLevelTitle(selectedStudent, activeClasses) || "-"}</span></div>
+                  <div className="flex justify-between border-b border-black/[0.06] py-2"><span className="text-[#6E6E73]">Class</span><span className="font-medium">{getClassTitle(selectedStudent, activeClasses)}</span></div>
+                  <div className="flex justify-between border-b border-black/[0.06] py-2"><span className="text-[#6E6E73]">Academic Year</span><span className="font-medium">{toSafeText(selectedStudent.academicYear) || "-"}</span></div>
+                  <div className="flex justify-between border-b border-black/[0.06] py-2"><span className="text-[#6E6E73]">Guardian</span><span className="font-medium">{getParentName(selectedStudent)}</span></div>
+                  <div className="flex justify-between border-b border-black/[0.06] py-2"><span className="text-[#6E6E73]">Phone</span><span className="font-medium">{toSafeText(selectedStudent.phone) || "-"}</span></div>
+                  <div className="flex justify-between border-b border-black/[0.06] py-2"><span className="text-[#6E6E73]">Email</span><span className="font-medium">{toSafeText(selectedStudent.email) || "-"}</span></div>
                 </div>
               )}
-
-              {selectedGuardian && (
-                <div className="fixed inset-0 z-60 flex items-center justify-center p-4">
-                  <div
-                    onClick={() => setSelectedGuardian(null)}
-                    className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
-                    aria-hidden="true"
-                  />
-                  <div
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label="Guardian Details"
-                    className={`relative z-10 w-full max-w-md rounded-xl border p-6 shadow-2xl space-y-5 ${
-                      "border-zinc-200 bg-white text-zinc-900"
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-4 border-b border-zinc-200 pb-4">
-                      <div>
-                        <h3 className="text-lg font-bold">
-                          {getGuardianName(selectedGuardian.guardian, selectedGuardian.student)}
-                        </h3>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedGuardian(null)}
-                        aria-label="Close guardian details"
-                        className={`h-8 w-8 flex items-center justify-center rounded-md border text-sm font-medium transition ${
-                          "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
-                        }`}
-                      >
-                        &times;
-                      </button>
-                    </div>
-
-                    <div className="space-y-2.5 text-sm">
-                      <div className="flex items-center justify-between py-2 border-b border-zinc-200">
-                        <span className={"text-zinc-500"}>
-                          Guardian ID / Code
-                        </span>
-                        <span className="font-mono font-medium">
-                          {getGuardianCode(selectedGuardian.guardian, selectedGuardian.student)}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between py-2 border-b border-zinc-200">
-                        <span className={"text-zinc-500"}>Phone</span>
-                        <span className="font-medium">
-                          {getGuardianPhone(selectedGuardian.guardian, selectedGuardian.student)}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between py-2 border-b border-zinc-200">
-                        <span className={"text-zinc-500"}>Email</span>
-                        <span className="font-medium">
-                          {getGuardianEmail(selectedGuardian.guardian, selectedGuardian.student)}
-                        </span>
-                      </div>
-                      <div className="pt-1">
-                        <span
-                          className={`block text-xs font-mono uppercase tracking-wider mb-2 ${
-                            "text-zinc-500"
-                          }`}
-                        >
-                          Associated Student
-                        </span>
-                        <div
-                          className={`rounded-lg border px-3 py-2 text-xs font-medium ${
-                            "border-zinc-200 bg-zinc-50"
-                          }`}
-                        >
-                          {getStudentName(selectedGuardian.student)} (
-                          {getStudentCode(selectedGuardian.student)})
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex justify-end pt-2 border-t border-zinc-200">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedGuardian(null)}
-                        className="rounded-md bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition"
-                      >
-                        Close
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
+            </Drawer>
           </div>
         )}
         {showImportStudents && (
-          <BulkExcelImportModal
+          <ImportDrawer
             open={showImportStudents}
-            mode="students"
+            kind="STUDENTS"
             endpoint="/api/academics/import/students"
-            title="Import All Students (CSV / Excel)"
+            title="Import Students"
             onClose={() => setShowImportStudents(false)}
-            onImported={(message) => {
-              setShowImportStudents(false);
-              setImportNotice(message);
+            onImported={(_batchId, summary) => {
+              setImportNotice(
+                `Imported ${summary.create} created, ${summary.update} updated, ${summary.noop} skipped.`,
+              );
               invalidateClientCache();
               for (const entity of ["students", "classes", "courses", "levels"]) {
                 window.dispatchEvent(new CustomEvent("hinthar:sync", { detail: { entity } }));

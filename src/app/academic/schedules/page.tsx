@@ -1,1 +1,5 @@
-export { default } from "@/app/schedule/page";
+import { redirect } from "next/navigation";
+
+export default function AcademicSchedulesRedirect() {
+  redirect("/schedule");
+}

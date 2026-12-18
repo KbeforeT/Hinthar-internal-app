@@ -157,6 +157,13 @@ export const CORE_MENU_REGISTRY: readonly NavMenuItem[] = [
     allowedRoles: [...FULL_ADMIN_ROLES, "ACADEMIC_ADMIN"],
   },
   {
+    href: "/academic/years",
+    label: "Academic Years",
+    icon: "calendar",
+    appGroup: "academic",
+    allowedRoles: [...FULL_ADMIN_ROLES, "ACADEMIC_ADMIN"],
+  },
+  {
     href: "/academic/schedules",
     label: "Schedules",
     icon: "schedule",
@@ -193,6 +200,13 @@ export const CORE_MENU_REGISTRY: readonly NavMenuItem[] = [
     allowedRoles: [...FULL_ADMIN_ROLES, "FINANCE_ADMIN"],
   },
   // ---- Founder / Governance ----
+  {
+    href: "/data-imports",
+    label: "Data Imports",
+    icon: "directory",
+    appGroup: "governance",
+    allowedRoles: ["SUPER_ADMIN", "ADMIN", "ACADEMIC_ADMIN", "STUDENT_SERVICE_ADMIN"],
+  },
   {
     href: "/staff-accounts",
     label: "Staff Accounts",

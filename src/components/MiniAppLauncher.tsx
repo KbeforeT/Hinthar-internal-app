@@ -16,9 +16,9 @@ import {
   UserCheck,
   Users,
   Wallet,
-  X,
 } from "lucide-react";
 import { AdminShell } from "@/components/AdminShell";
+import { Drawer } from "@/components/Drawer";
 import { useAuth } from "@/components/AuthProvider";
 import {
   getGroupedVisibleModulesForRole,
@@ -176,47 +176,32 @@ function StudentServiceMiniDashboard() {
         </button>
       </div>
 
-      {showMissingModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-5 shadow-xl space-y-3 max-h-[85vh] flex flex-col">
-            <div className="flex items-center justify-between border-b border-zinc-100 pb-2.5">
-              <div>
-                <h3 className="text-sm font-bold text-[#1D1D1F]">
-                  Not Arrived Today ({missingList.length})
-                </h3>
-                <p className="text-[11px] text-[#6E6E73]">Active students without gate check-in</p>
+      <Drawer
+        open={showMissingModal}
+        onClose={() => setShowMissingModal(false)}
+        title={`Not Arrived Today (${missingList.length})`}
+        widthClass="max-w-md"
+      >
+        <div className="divide-y divide-black/[0.06]">
+          {missingList.length === 0 ? (
+            <p className="py-6 text-center text-xs text-[#6E6E73]">
+              All active students have arrived today.
+            </p>
+          ) : (
+            missingList.map((st) => (
+              <div key={st.id} className="flex items-center justify-between py-2.5 text-xs">
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-[#1D1D1F]">{st.name}</p>
+                  <p className="text-[11px] text-[#6E6E73] font-mono">{st.uniqueCode}</p>
+                </div>
+                <span className="shrink-0 rounded-lg bg-[#F5F5F7] px-2 py-0.5 text-[11px] font-medium text-[#1D1D1F]">
+                  {st.className}
+                </span>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowMissingModal(false)}
-                className="rounded-lg border border-zinc-200 p-1.5 text-zinc-500 hover:bg-zinc-100"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="overflow-y-auto divide-y divide-zinc-100 flex-1">
-              {missingList.length === 0 ? (
-                <p className="py-6 text-center text-xs text-zinc-500">
-                  All active students have arrived today.
-                </p>
-              ) : (
-                missingList.map((st) => (
-                  <div key={st.id} className="flex items-center justify-between py-2 text-xs">
-                    <div className="min-w-0">
-                      <p className="truncate font-medium text-[#1D1D1F]">{st.name}</p>
-                      <p className="text-[11px] text-[#6E6E73] font-mono">{st.uniqueCode}</p>
-                    </div>
-                    <span className="shrink-0 rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-700">
-                      {st.className}
-                    </span>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+            ))
+          )}
         </div>
-      )}
+      </Drawer>
     </>
   );
 }

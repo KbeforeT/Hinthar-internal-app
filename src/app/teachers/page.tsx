@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
-import { BulkExcelImportModal } from "@/components/BulkExcelImportModal";
+import { ImportDrawer } from "@/components/ImportDrawer";
 import { useBrowserSyncStore } from "@/components/BrowserSyncStoreProvider";
 
 type TeacherLevelRateItem = {
@@ -451,14 +451,14 @@ export default function TeachersPage() {
           </div>
         )}
 
-        <BulkExcelImportModal
+        <ImportDrawer
           open={importOpen}
-          mode="teachers"
+          kind="TEACHERS"
           endpoint="/api/academics/import/teachers"
-          title="Import Teachers (Excel / CSV)"
+          title="Import Teachers"
           onClose={() => setImportOpen(false)}
-          onImported={(msg) => {
-            setBanner(msg);
+          onImported={(_batchId, summary) => {
+            setBanner(`Imported ${summary.create} created, ${summary.update} updated.`);
             void loadTeachers();
           }}
         />
