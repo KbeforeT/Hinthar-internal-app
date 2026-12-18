@@ -8,7 +8,6 @@ import {
   type InactiveFormPayload,
 } from "@/features/academic-setup/components/InactiveStudentModal";
 import { CloseYearConfirmModal } from "./CloseYearConfirmModal";
-import { ImportSheetModal } from "./ImportSheetModal";
 import { SubjectChipsEditorModal } from "./SubjectChipsEditorModal";
 import type { SheetEnrollmentRow, YearSheetPayload } from "./types";
 
@@ -52,7 +51,6 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
   const [savingInactive, setSavingInactive] = useState(false);
 
   const [showCloseModal, setShowCloseModal] = useState(false);
-  const [showImportModal, setShowImportModal] = useState(false);
   const [downloading, setDownloading] = useState<string>("");
 
   const loadSheet = useCallback(async () => {
@@ -384,16 +382,6 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
           >
             {downloading === "year-xlsx" ? "Generating .xlsx..." : "Export to Excel (.xlsx)"}
           </button>
-
-          {canManageInactiveOrImport && (
-            <button
-              type="button"
-              onClick={() => setShowImportModal(true)}
-              className="rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
-            >
-              Import Sheet
-            </button>
-          )}
 
           {!isClosed && isAcademicAdmin && (
             <button
@@ -934,23 +922,6 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
         />
       )}
 
-      {/* Google Sheet Import Modal (ADMIN / SUPER_ADMIN only) */}
-      {showImportModal && (
-        <ImportSheetModal
-          academicYearId={academicYearId}
-          academicYearLabel={sheet.academicYear.label}
-          classNames={sheet.classes
-            .filter((c) => !c.id.startsWith("unassigned:"))
-            .map((c) => c.title)}
-          onClose={() => setShowImportModal(false)}
-          onImported={async (msg) => {
-            setShowImportModal(false);
-            setBanner(msg);
-            await loadSheet();
-            onYearChanged?.();
-          }}
-        />
-      )}
     </div>
   );
 }

@@ -154,9 +154,9 @@ function StudentServiceMiniDashboard() {
         >
           <div className="flex items-center justify-between text-[#6E6E73]">
             <span className="text-[11px] font-semibold uppercase tracking-wider">Check-In Today</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            <CheckCircle2 className="h-4 w-4 text-[#2E4777]" />
           </div>
-          <p className="mt-1.5 text-2xl font-bold text-[#1D1D1F]">
+          <p className="mt-1.5 text-2xl font-bold text-[#13295B]">
             {arrivedCount === null ? "…" : arrivedCount}
           </p>
         </Link>
@@ -164,16 +164,15 @@ function StudentServiceMiniDashboard() {
         <button
           type="button"
           onClick={() => setShowMissingModal(true)}
-          className="text-left rounded-2xl border border-black/[0.06] bg-white p-3.5 sm:p-4 shadow-sm hover:border-[#2E4777]/50 transition"
+          className="text-left rounded-2xl border border-[#C9A227]/30 bg-white p-3.5 sm:p-4 shadow-sm hover:border-[#C9A227] transition"
         >
           <div className="flex items-center justify-between text-[#6E6E73]">
             <span className="text-[11px] font-semibold uppercase tracking-wider">Not Arrived</span>
-            <ListChecks className="h-4 w-4 text-[#2E4777]" />
+            <ListChecks className="h-4 w-4 text-[#B8922E]" />
           </div>
-          <p className="mt-1.5 text-2xl font-bold text-[#2E4777]">
+          <p className="mt-1.5 text-2xl font-bold text-[#13295B]">
             {arrivedCount === null ? "…" : missingList.length}
           </p>
-          <p className="mt-0.5 text-[10px] text-[#6E6E73]">Tap to view list</p>
         </button>
       </div>
 
@@ -354,12 +353,12 @@ export function MiniAppLauncher({
               <Link
                 key={item.href}
                 href={item.href}
-                className="group flex flex-col items-center justify-center rounded-2xl border border-zinc-200/80 bg-white p-3 sm:p-4 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-[#2E4777]/50 hover:shadow-md active:scale-[0.98]"
+                className="group flex flex-col items-center justify-center rounded-2xl border border-black/[0.07] bg-white p-3 sm:p-4 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-[#C9A227]/65 hover:shadow-[0_4px_16px_rgba(201,162,39,0.16)] active:scale-[0.98]"
               >
-                <span className="inline-flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl bg-[#2E4777]/10 text-[#2E4777] group-hover:bg-[#2E4777] group-hover:text-white transition-colors">
+                <span className="inline-flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#13295B]/10 via-[#2E4777]/10 to-[#C9A227]/15 text-[#13295B] ring-1 ring-[#C9A227]/30 group-hover:from-[#13295B] group-hover:to-[#2E4777] group-hover:text-[#E6C96A] group-hover:ring-[#C9A227] transition-all">
                   <TileIcon icon={item.icon} />
                 </span>
-                <h2 className="mt-2 text-[11px] sm:text-xs font-semibold leading-tight text-zinc-900 group-hover:text-[#2E4777] line-clamp-2">
+                <h2 className="mt-2 text-[11px] sm:text-xs font-semibold leading-tight text-[#1D1D1F] group-hover:text-[#13295B] line-clamp-2">
                   {item.label}
                 </h2>
               </Link>

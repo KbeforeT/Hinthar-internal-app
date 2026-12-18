@@ -945,6 +945,10 @@ export default function StudentInformationPage() {
             onImported={(message) => {
               setShowImportStudents(false);
               setImportNotice(message);
+              invalidateClientCache();
+              for (const entity of ["students", "classes", "courses", "levels"]) {
+                window.dispatchEvent(new CustomEvent("hinthar:sync", { detail: { entity } }));
+              }
               void loadStudents(true);
             }}
           />
