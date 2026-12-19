@@ -725,17 +725,6 @@ export default function SchedulePage() {
         )}
 
         <div className="space-y-3">
-          {selectedYear && (
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => setImportModalOpen(true)}
-                className="rounded-lg border border-[#2E4777] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#2E4777] hover:bg-[#2E4777]/5 transition"
-              >
-                Import Timetable (Excel / CSV)
-              </button>
-            </div>
-          )}
                     <div className="space-y-2.5">
             {/* Row 1: Academic Year + Level */}
             <div className="flex flex-wrap items-center gap-2">

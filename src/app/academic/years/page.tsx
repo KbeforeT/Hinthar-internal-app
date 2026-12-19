@@ -249,23 +249,14 @@ function extractClassRows(payload: unknown): ClassItem[] {
                 </button>
               </div>
               {!showSubjects && (
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowImportYears(true)}
-                    className="inline-flex h-9 items-center justify-center rounded-xl border border-[#2E4777] bg-white px-4 text-xs font-semibold text-[#2E4777] shadow-2xs transition hover:bg-[#2E4777]/5"
-                  >
-                    Import CSV
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowAddYear((v) => !v)}
-                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-[#2E4777] px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-[#243960]"
-                  >
-                    <span>+</span>
-                    Add Year
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAddYear((v) => !v)}
+                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-[#2E4777] px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-[#243960]"
+                >
+                  <span>+</span>
+                  Add Year
+                </button>
               )}
             </div>
 

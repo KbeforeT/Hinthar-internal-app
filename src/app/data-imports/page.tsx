@@ -226,7 +226,21 @@ export default function DataImportsPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {!isSsa && (
+            {isSsa ? (
+              <button
+                type="button"
+                onClick={() =>
+                  setImportTarget({
+                    kind: "STUDENTS",
+                    endpoint: "/api/academics/import/students",
+                    title: "Import Students",
+                  })
+                }
+                className="h-9 rounded-xl bg-[#2E4777] px-3.5 text-xs font-semibold text-white hover:bg-[#243960]"
+              >
+                Import Students
+              </button>
+            ) : (
               <>
                 <a
                   href="/api/academics/import/templates/full-workbook.xlsx"
@@ -250,19 +264,6 @@ export default function DataImportsPage() {
                 </button>
               </>
             )}
-            <button
-              type="button"
-              onClick={() =>
-                setImportTarget({
-                  kind: "STUDENTS",
-                  endpoint: "/api/academics/import/students",
-                  title: "Import Students",
-                })
-              }
-              className="h-9 rounded-xl bg-[#2E4777] px-3.5 text-xs font-semibold text-white hover:bg-[#243960]"
-            >
-              Import Students
-            </button>
           </div>
         </div>
 

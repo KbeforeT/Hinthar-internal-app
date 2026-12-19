@@ -1578,60 +1578,6 @@ export default function AcademicSetupPage() {
 
          {setupHubView ? (
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-end gap-2 max-w-3xl mx-auto">
-              <button
-                type="button"
-                onClick={() =>
-                  setBulkImportTarget({
-                    mode: "students",
-                    endpoint: "/api/academics/import/students",
-                    title: "Import All Students (CSV / Excel)",
-                  })
-                }
-                className="inline-flex h-9 items-center justify-center rounded-xl border border-[#2E4777] bg-white px-3.5 text-xs font-semibold text-[#2E4777] hover:bg-[#2E4777]/5 transition"
-              >
-                Import Students CSV
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setBulkImportTarget({
-                    mode: "years",
-                    endpoint: "/api/academics/import/years",
-                    title: "Import Academic Years (CSV / Excel)",
-                  })
-                }
-                className="inline-flex h-9 items-center justify-center rounded-xl border border-[#2E4777] bg-white px-3.5 text-xs font-semibold text-[#2E4777] hover:bg-[#2E4777]/5 transition"
-              >
-                Import Years CSV
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setBulkImportTarget({
-                    mode: "classes",
-                    endpoint: "/api/academics/import/classes",
-                    title: "Import Classes / Batches (CSV / Excel)",
-                  })
-                }
-                className="inline-flex h-9 items-center justify-center rounded-xl border border-[#2E4777] bg-white px-3.5 text-xs font-semibold text-[#2E4777] hover:bg-[#2E4777]/5 transition"
-              >
-                Import Classes CSV
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setBulkImportTarget({
-                    mode: "courses",
-                    endpoint: "/api/academics/import/courses",
-                    title: "Import Courses / Subjects (CSV / Excel)",
-                  })
-                }
-                className="inline-flex h-9 items-center justify-center rounded-xl border border-[#2E4777] bg-white px-3.5 text-xs font-semibold text-[#2E4777] hover:bg-[#2E4777]/5 transition"
-              >
-                Import Courses CSV
-              </button>
-            </div>
             {error && (
               <div className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 max-w-6xl mx-auto">
                 {error}

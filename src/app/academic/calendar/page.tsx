@@ -329,30 +329,15 @@ export default function AcademicCalendarPage() {
               </button>
             </div>
             {canWrite && (
-              <>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setImportTarget({
-                      kind: "CALENDAR_EVENTS",
-                      endpoint: "/api/academics/import/calendar-events",
-                      title: "Import Calendar Events",
-                    })
-                  }
-                  className="h-9 rounded-xl border border-[#2E4777] bg-white px-3.5 text-xs font-semibold text-[#2E4777] hover:bg-[#2E4777]/5"
-                >
-                  Import
-                </button>
-                <button
-                  type="button"
-                  disabled={isYearClosed}
-                  title={isYearClosed ? "Academic year is closed" : "Add Calendar Event"}
-                  onClick={() => openCreateDrawer()}
-                  className="h-9 rounded-xl bg-[#2E4777] px-3.5 text-xs font-semibold text-white hover:bg-[#243960] disabled:opacity-40"
-                >
-                  + Event
-                </button>
-              </>
+              <button
+                type="button"
+                disabled={isYearClosed}
+                title={isYearClosed ? "Academic year is closed" : "Add Calendar Event"}
+                onClick={() => openCreateDrawer()}
+                className="h-9 rounded-xl bg-[#2E4777] px-3.5 text-xs font-semibold text-white hover:bg-[#243960] disabled:opacity-40"
+              >
+                + Event
+              </button>
             )}
           </div>
         </div>

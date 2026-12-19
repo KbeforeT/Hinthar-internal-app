@@ -231,13 +231,6 @@ export default function TeachersPage() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setImportOpen(true)}
-              className="rounded-lg border border-[#2E4777] bg-white px-3.5 py-2 text-xs font-semibold text-[#2E4777] hover:bg-[#2E4777]/5 transition"
-            >
-              Import Excel / CSV
-            </button>
-            <button
-              type="button"
               onClick={openCreateModal}
               className="rounded-lg bg-[#2E4777] px-4 py-2 text-xs font-semibold text-white hover:bg-[#243960] transition"
             >
