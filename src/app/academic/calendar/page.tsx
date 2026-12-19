@@ -78,6 +78,10 @@ export default function AcademicCalendarPage() {
   const [errorMsg, setErrorMsg] = useState("");
   const [banner, setBanner] = useState("");
 
+  const [quickDate, setQuickDate] = useState(() => schoolDate());
+  const [quickType, setQuickType] = useState("SCHOOL_EVENT");
+  const [quickTitle, setQuickTitle] = useState("");
+
   const [form, setForm] = useState({
     academicYearId: "",
     campusId: "",
@@ -200,6 +204,39 @@ export default function AcademicCalendarPage() {
       notes: ev.notes || "",
     });
     setFormOpen(true);
+  }
+
+  async function handleQuickAdd(e: React.FormEvent) {
+    e.preventDefault();
+    const targetYearId = yearId || years[0]?.id || "";
+    if (!targetYearId || !quickTitle.trim() || !quickDate) return;
+    setSaving(true);
+    setErrorMsg("");
+    try {
+      const res = await fetch("/api/academics/calendar/events", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          academicYearId: targetYearId,
+          campusId: campusFilter || null,
+          type: quickType,
+          title: quickTitle.trim(),
+          startDate: quickDate,
+          endDate: quickDate,
+          allDay: true,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setErrorMsg(data.message || "Failed to add event.");
+        return;
+      }
+      setQuickTitle("");
+      setBanner("Event added.");
+      await loadEvents();
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function handleSave(e: React.FormEvent) {
@@ -347,6 +384,55 @@ export default function AcademicCalendarPage() {
             {banner}
           </div>
         )}
+        {errorMsg && !formOpen && (
+          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-medium text-red-700">
+            {errorMsg}
+          </div>
+        )}
+
+        {canWrite && !isYearClosed && (
+          <form
+            onSubmit={(e) => void handleQuickAdd(e)}
+            className="flex flex-wrap items-center gap-2 rounded-2xl border border-black/[0.08] bg-white p-3 shadow-2xs"
+          >
+            <input
+              type="date"
+              required
+              value={quickDate}
+              onChange={(e) => setQuickDate(e.target.value)}
+              aria-label="Event date"
+              className="h-9 rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 text-xs font-medium text-[#1D1D1F]"
+            />
+            <select
+              value={quickType}
+              onChange={(e) => setQuickType(e.target.value)}
+              aria-label="Quick event type"
+              className="h-9 rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 text-xs font-medium text-[#1D1D1F]"
+            >
+              {EVENT_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {t.replace(/_/g, " ")}
+                </option>
+              ))}
+            </select>
+            <input
+              type="text"
+              required
+              value={quickTitle}
+              onChange={(e) => setQuickTitle(e.target.value)}
+              placeholder="Event title for date"
+              aria-label="Event title"
+              className="h-9 min-w-[200px] flex-1 rounded-xl border border-black/[0.1] bg-white px-3 text-xs text-[#1D1D1F] outline-none"
+            />
+            <button
+              type="submit"
+              disabled={saving || !quickTitle.trim()}
+              className="h-9 rounded-xl bg-[#2E4777] px-4 text-xs font-semibold text-white hover:bg-[#243960] disabled:opacity-40"
+            >
+              Add
+            </button>
+          </form>
+        )}
 
         {viewMode === "month" ? (
           <div className="rounded-2xl border border-black/[0.08] bg-white p-4 shadow-2xs space-y-3">
@@ -386,8 +472,11 @@ export default function AcademicCalendarPage() {
                   <div
                     key={cell.date}
                     onClick={() => {
-                      if (canWrite && !isYearClosed && dayEvents.length === 0) {
-                        openCreateDrawer(cell.date!);
+                      if (canWrite && !isYearClosed) {
+                        setQuickDate(cell.date!);
+                        if (dayEvents.length === 0) {
+                          openCreateDrawer(cell.date!);
+                        }
                       }
                     }}
                     className="min-h-[84px] rounded-xl border border-black/[0.06] bg-white p-1.5 text-left hover:border-[#2E4777]/30 transition"

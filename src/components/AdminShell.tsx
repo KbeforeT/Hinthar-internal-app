@@ -8,8 +8,6 @@ import { useScheduleStore } from "@/components/ScheduleStoreProvider";
 import { useAttendanceStore } from "@/components/AttendanceStoreProvider";
 import { useBrowserSyncStore } from "@/components/BrowserSyncStoreProvider";
 import { useAuth } from "@/components/AuthProvider";
-import { ImportDrawer } from "@/components/ImportDrawer";
-import { invalidateClientCache } from "@/lib/client-cache";
 import {
   canAccessGateCheckIn,
   CHECKIN_SUBMODULES,
@@ -209,59 +207,6 @@ export function AdminShell({
   const groupedModules = getGroupedVisibleModulesForRole(role);
   const canAccessCheckIn = canAccessGateCheckIn(role);
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [quickCreateOpen, setQuickCreateOpen] = useState(false);
-  const [quickImportStudentsOpen, setQuickImportStudentsOpen] = useState(false);
-
-  const allQuickCreateActions: Array<{
-    label: string;
-    href: string;
-    icon: NavIconName;
-    roles: string[];
-  }> = [
-    {
-      label: "Import data...",
-      href: "/data-imports",
-      icon: "directory",
-      roles: ["SUPER_ADMIN", "ADMIN", "STUDENT_SERVICE_ADMIN", "ACADEMIC_ADMIN"],
-    },
-    {
-      label: "Add academic year",
-      href: "/academic/years",
-      icon: "calendar",
-      roles: ["SUPER_ADMIN", "ADMIN", "ACADEMIC_ADMIN"],
-    },
-    {
-      label: "Add calendar event",
-      href: "/academic/calendar",
-      icon: "calendar",
-      roles: ["SUPER_ADMIN", "ADMIN", "ACADEMIC_ADMIN"],
-    },
-    {
-      label: "Add schedule slot",
-      href: "/schedule",
-      icon: "schedule",
-      roles: ["SUPER_ADMIN", "ADMIN", "ACADEMIC_ADMIN"],
-    },
-    {
-      label: "Add teacher",
-      href: "/teachers",
-      icon: "teachers",
-      roles: ["SUPER_ADMIN", "ADMIN", "ACADEMIC_ADMIN"],
-    },
-    {
-      label: "Add notice / event",
-      href: "/student-service/communications",
-      icon: "megaphone",
-      roles: ["SUPER_ADMIN", "ADMIN", "STUDENT_SERVICE_ADMIN"],
-    },
-    {
-      label: "Add staff account",
-      href: "/staff-accounts",
-      icon: "shield",
-      roles: ["SUPER_ADMIN"],
-    },
-  ];
-  const quickCreateActions = allQuickCreateActions.filter((a) => a.roles.includes(role));
 
   const isStudentServiceModule =
     pathname !== "/student-service" &&
@@ -580,97 +525,10 @@ export function AdminShell({
                 </h1>
               )}
             </div>
-            {quickCreateActions.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setQuickCreateOpen(true)}
-                title="Quick Create"
-                aria-label="Quick Create"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#C9A227]/55 bg-gradient-to-br from-[#13295B] to-[#2E4777] text-lg font-bold text-[#E6C96A] shadow-[0_2px_10px_rgba(201,162,39,0.2)] hover:brightness-110 transition"
-              >
-                +
-              </button>
-            )}
           </div>
           {children}
         </div>
       </main>
-
-      {quickCreateOpen && (
-        <div
-          className="print:hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-          onClick={() => setQuickCreateOpen(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl border border-[#C9A227]/40 bg-white p-5 shadow-xl space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-black/[0.06] pb-3">
-              <h2 className="text-sm font-bold text-[#13295B]">Quick Create</h2>
-              <button
-                type="button"
-                onClick={() => setQuickCreateOpen(false)}
-                aria-label="Close Quick Create"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-black/[0.08] text-xs font-semibold text-[#6E6E73] hover:bg-black/[0.04]"
-              >
-                &times;
-              </button>
-            </div>
-            <div className="grid grid-cols-3 gap-2.5">
-              {quickCreateActions.map((act) =>
-                act.href === "/student-service/students" ? (
-                  <button
-                    key={act.href}
-                    type="button"
-                    onClick={() => {
-                      setQuickCreateOpen(false);
-                      setQuickImportStudentsOpen(true);
-                    }}
-                    className="group flex flex-col items-center justify-center rounded-2xl border border-black/[0.07] bg-white p-3 text-center transition hover:-translate-y-0.5 hover:border-[#C9A227]/65 hover:shadow-[0_4px_14px_rgba(201,162,39,0.16)]"
-                  >
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#13295B]/10 via-[#2E4777]/10 to-[#C9A227]/15 text-[#13295B] ring-1 ring-[#C9A227]/30 group-hover:from-[#13295B] group-hover:to-[#2E4777] group-hover:text-[#E6C96A] transition-all">
-                      <NavIcon name={act.icon} className="h-4 w-4" />
-                    </span>
-                    <span className="mt-2 text-[11px] font-semibold leading-tight text-[#1D1D1F] group-hover:text-[#13295B]">
-                      {act.label}
-                    </span>
-                  </button>
-                ) : (
-                  <Link
-                    key={act.href}
-                    href={act.href}
-                    onClick={() => setQuickCreateOpen(false)}
-                    className="group flex flex-col items-center justify-center rounded-2xl border border-black/[0.07] bg-white p-3 text-center transition hover:-translate-y-0.5 hover:border-[#C9A227]/65 hover:shadow-[0_4px_14px_rgba(201,162,39,0.16)]"
-                  >
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#13295B]/10 via-[#2E4777]/10 to-[#C9A227]/15 text-[#13295B] ring-1 ring-[#C9A227]/30 group-hover:from-[#13295B] group-hover:to-[#2E4777] group-hover:text-[#E6C96A] transition-all">
-                      <NavIcon name={act.icon} className="h-4 w-4" />
-                    </span>
-                    <span className="mt-2 text-[11px] font-semibold leading-tight text-[#1D1D1F] group-hover:text-[#13295B]">
-                      {act.label}
-                    </span>
-                  </Link>
-                ),
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {quickImportStudentsOpen && (
-        <ImportDrawer
-          open={quickImportStudentsOpen}
-          kind="STUDENTS"
-          endpoint="/api/academics/import/students"
-          title="Import Students"
-          onClose={() => setQuickImportStudentsOpen(false)}
-          onImported={() => {
-            invalidateClientCache();
-            for (const entity of ["students", "classes", "courses", "levels"]) {
-              window.dispatchEvent(new CustomEvent("hinthar:sync", { detail: { entity } }));
-            }
-          }}
-        />
-      )}
     </div>
   );
 }

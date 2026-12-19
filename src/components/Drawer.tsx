@@ -30,13 +30,20 @@ export function Drawer({
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
+  const dirtyRef = useRef(dirty);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    dirtyRef.current = dirty;
+    onCloseRef.current = onClose;
+  }, [dirty, onClose]);
 
   const attemptClose = () => {
-    if (dirty) {
+    if (dirtyRef.current) {
       setConfirmDiscard(true);
       return;
     }
-    onClose();
+    onCloseRef.current();
   };
 
   useEffect(() => {
@@ -61,10 +68,10 @@ export function Drawer({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        if (dirty) {
+        if (dirtyRef.current) {
           setConfirmDiscard(true);
         } else {
-          onClose();
+          onCloseRef.current();
         }
         return;
       }
@@ -94,7 +101,7 @@ export function Drawer({
       document.body.style.overflow = prevOverflow;
       lastFocusedRef.current?.focus?.();
     };
-  }, [open, dirty, onClose]);
+  }, [open]);
 
   if (!open || typeof document === "undefined") return null;
 
