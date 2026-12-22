@@ -2,39 +2,31 @@
 
 ## Product
 
-**Hinthar Education SuperApp** is a unified school management platform built in TypeScript for **Hinthar Education** (operating first on **Shwe Padauk Campus** `CMP-SP`, architected for future multi-campus expansion to `Shwe Hinthar` and `Ywama` plus `ONLINE` delivery mode).
+**Hinthar School Management System (v2 SSOT)** is a unified school management platform built on a **Single Source of Truth** normalized PostgreSQL database, serving:
 
-The platform operates as **one core backend and PostgreSQL database** serving two strictly separated client surfaces:
+1. **Internal Staff Web Console (`internal-app`):** React.js + TypeScript/JavaScript (Next.js App Router) for `SUPER_ADMIN`, `ACADEMIC`, `STUDENT_SERVICE`, and `FINANCE`.
+2. **External Portal (`external-mobile`):** Target React/mobile app for `TEACHER`, `STUDENT`, and `PARENT`.
+3. **Core Backend (`Hinthar-core-backend`):** NestJS + TypeScript + Prisma + PostgreSQL REST API (`/docs` Swagger).
 
-1. **Internal Staff Web Console (`apps/internal-admin`, Next.js 16, `aud: "internal"`):** Active production web console used on Shwe Padauk office computers/tablets by Founders (`SUPER_ADMIN`), School Admins (`ADMIN`), Student Service, Academic Admin, Finance Admin, Reception, and Gate QR Kiosk.
-2. **External Mobile SuperApp (`apps/external-mobile`, Target: Expo React Native for Android APK/Play Store & iOS App Store, `aud: "portal"`):** Target mobile app for Students, Parents (`GUARDIAN`), and Teachers with native KBZPay-style lock-screen push notifications (`FCM` / `APNs` / `Expo`).
+Canonical diagram source: `../../docs/TARGET-DIAGRAMS.md`.
 
-See [current-state.md](./current-state.md) for verified runtime behavior today and [vision-road.md](./vision-road.md) for target milestones.
+## User Roles (`UserRole` on single base `USER` table)
 
-## Internal Users & Roles (`StaffRole`)
+- **`SUPER_ADMIN`**: Manages staff accounts (`STUDENT_SERVICE`, `ACADEMIC`, `FINANCE`), `CAMPUS` records, and `ACTION_LOG`.
+- **`ACADEMIC`**: Manages `LEVEL`, `MAJOR`, `BATCH`, `ACADEMIC_CALENDAR`, `SUBJECT`, `CLASS_ROOM`, `TEACHER`, `PLACEMENT_QUESTION` bank, `PLACEMENT_TEST` reviews, `SCHEDULE`, and `EXAM_TIMETABLE`.
+- **`STUDENT_SERVICE`**: Processes `APPLICATION`, enrolls new/returning students into `ENROLLMENT`, links `PARENT` (`1:N` → `STUDENT`), confirms QR `CHECK_IN` (`PENDING` → `ARRIVED`), marks `STUDENT_ATTENDANCE` and `TEACHER_ATTENDANCE` against `SCHEDULE`, and reviews teaching hours.
+- **`FINANCE`**: Configures `TEACHER_LEVEL_RATE` and generates `PAYROLL` / `PAYROLL_LINE` from `TEACHER_ATTENDANCE`. *(Student `PAYMENT` and `ASSIGNMENT` are deferred out of v1.)*
+- **`TEACHER`**: Enters `EXAM_MARK` per student, views `SCHEDULE`, `EXAM_TIMETABLE`, teaching hours by `LEVEL`, and `PAYROLL`.
+- **`STUDENT`**: Self-registers and takes online MCQ `PLACEMENT_TEST`, scans QR `CHECK_IN`, views `SCHEDULE`, `SUBJECT`, `EXAM_TIMETABLE`, and `EXAM_MARK`.
+- **`PARENT`**: Household account linked `1:N` to one or more `STUDENT` records; receives arrival notifications and views child info, attendance, and exam results.
 
-- **`SUPER_ADMIN` (`kthu00415@gmail.com`)**: Founder-level authority. Inherits all operational `ADMIN` access and is the **only** role allowed to create, deactivate, or reset passwords for internal accounts (split between `/staff-accounts` for `ADMIN` & staff, and `/super-admins` for co-founder `SUPER_ADMIN` accounts).
-- **`ADMIN`**: Full operational access across Shwe Padauk directories, schedules, attendance, check-in, and reports; cannot create or modify staff/admin accounts.
-- **`STUDENT_SERVICE_ADMIN`**: Student & parent directory, enrollments, and Gate Check-In ledger.
-- **`ACADEMIC_ADMIN`**: Academic calendar, curriculum (`AcademicLevel`, `Major`, `Course`), schedules, teachers, and student/teacher/guide session attendance.
-- **`FINANCE_ADMIN`**: Directory read access and Finance/Payroll screens *(Finance fee rules frozen pending Finance department interview)*.
-- **`RECEPTION`**: Station-locked to `/pending` to verify and confirm Gate QR scans (`PendingScan` → `CheckIn` + Parent `GATE_ARRIVAL` notification).
-- **`GATE_KIOSK`**: Station-locked to `/terminal` for QR badge scanning (`POST /api/v1/attendance/pending`).
-- **`TEACHER` / `STAFF`**: Scoped internal roles.
+## Core Workflows (Swimlanes 1–8)
 
-## External Users (`PortalRole`)
-
-- **`STUDENT`**: Views profile, QR badge (`checkInToken`), per-subject (`Course`) attendance %, confirmed Exam Timetables, marks, events, and submits answer-sheet photos for `ONLINE` exams only.
-- **`TEACHER`**: Views profile, timetable, teaching hours/attendance, assigned `Course` students, posts text assignments, and enters exam/assignment marks.
-- **`GUARDIAN` (Parent)**: Receives instant Gate QR arrival push notifications (`"[Student Name] arrived at Shwe Padauk Campus at [HH:mm]"`) + daily arrival history, and views linked children's profile, timetable, marks, and events.
-
-## Core Domain Terminology
-
-- **`Campus` (`CMP-SP`)**: Physical school branch (`Shwe Padauk` active default). `Online` is **not** a campus; online classes use `DeliveryMode.ONLINE` inside their host physical campus.
-- **`Course` (`courseCode`)**: Single authoritative Subject table (`37` live subjects such as `IGCSE Mathematics`, `IAL Physics`). The legacy duplicate `Subject` / `ClassSubject` tables have been retired.
-- **`ClassGroup` (`classCode`)**: Student class/cohort (e.g., `K2B`, `L2B`, `L Online`) linked to `AcademicLevel`, `AcademicYear`, and `Campus`.
-- **`Student` (`uniqueCode`)**: Permanent learner record with `checkInToken`, `isFrozen` status, `StudentEnrollment` (per-academic-year history), and `StudentSubjectEnrollment` (effective-dated subject membership).
-- **Combined-Class Session**: Simultaneous teaching of multiple classes by one teacher (e.g., `K2B + K4`) deduplicated by `(teacherId, date, startTime, endTime)` as **1 session** for teaching hours and `MMK` pay.
-- **Exam Workflows**:
-  - **IGCSE O Level (3 Terms):** Internal staff draws the school Exam Timetable (~1 month prior), confirms it (`DRAFT → CONFIRMED`), and notifies Students/Teachers/Parents. Marks are entered by Teachers.
-  - **IAL (22 Months, Pearson Edexcel):** Hinthar announces Pearson exam sittings; ready students notify Hinthar offline and staff registers their sitting entry.
+1. **Placement Test (Online MCQ):** Teacher provides Q&A → Academic uploads to question bank filtered by `LEVEL` & `MAJOR` → Applicant self-registers & submits → System auto-scores and **hides result until `resultReleaseDate`** (visible immediately to Academic & Student Service).
+2. **Application & Non-Destructive Enrollment:** Approved applicants submit `APPLICATION` → Student Service approves: new student creates `USER` + `STUDENT` (with QR) + `ENROLLMENT`; returning student (`isOldStudent = true`) inserts a **new `ENROLLMENT` row** preserving past history.
+3. **Academic Calendar:** Academic creates timeline entries per `BATCH`.
+4. **Schedule & Attendance:** Academic creates `SCHEDULE`; Student Service marks `STUDENT_ATTENDANCE` and `TEACHER_ATTENDANCE` linked to `SCHEDULE`.
+5. **QR School Arrival Check-in:** Student scans QR (`PENDING`) → Student Service confirms (`ARRIVED`) → System creates `NOTIFICATION` for linked `PARENT`.
+6. **Exam Timetable:** Academic schedules `EXAM_TIMETABLE` by `LEVEL` (optional `BATCH`).
+7. **Exam Marks:** Teacher grades papers and enters `EXAM_MARK`.
+8. **Level-Based Payroll:** System aggregates `TEACHER_ATTENDANCE.teachingHours` per `LEVEL` → Finance applies `TEACHER_LEVEL_RATE` and generates `PAYROLL` + `PAYROLL_LINE`.
