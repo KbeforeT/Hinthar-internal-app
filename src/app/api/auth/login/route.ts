@@ -1,14 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSessionCookie } from "@/lib/auth";
 
-const BACKEND_URL = process.env.BACKEND_API_URL || "http://127.0.0.1:8000/api/v1";
+const BACKEND_URL = (
+  process.env.BACKEND_V2_URL ||
+  process.env.BACKEND_API_URL?.replace(/\/api\/v1\/?$/, "") ||
+  "http://127.0.0.1:3001"
+).replace(/\/$/, "");
 
 export async function POST(req: NextRequest) {
   const { email, password } = await req.json();
   const res = await fetch(`${BACKEND_URL}/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ identifier: email, password }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
