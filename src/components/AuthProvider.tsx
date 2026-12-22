@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { apiFetch, resetUnauthorizedFlag } from "@/core/transport/api-client";
 
 type AuthUser = {
-  id: number;
+  id: string | number;
   email: string;
   role?: string;
 };
@@ -26,8 +26,11 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 const KNOWN_INTERNAL_ROLES = new Set([
   "SUPER_ADMIN",
   "ADMIN",
+  "STUDENT_SERVICE",
   "STUDENT_SERVICE_ADMIN",
+  "ACADEMIC",
   "ACADEMIC_ADMIN",
+  "FINANCE",
   "FINANCE_ADMIN",
   "RECEPTION",
   "GATE_KIOSK",
