@@ -1,32 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAccessToken } from "@/lib/auth";
-
-const BACKEND_URL = process.env.BACKEND_API_URL || "http://127.0.0.1:8000/api/v1";
+import { backendFetch } from "@/lib/backend-fetch";
 
 export async function GET() {
-  const token = await getAccessToken();
-  if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const res = await fetch(`${BACKEND_URL}/auth/staff`, {
-    headers: { Authorization: `Bearer ${token}` },
-    cache: "no-store",
-  });
-  const data = await res.json().catch(() => ({}));
-  return NextResponse.json(data, { status: res.status });
+  const res = await backendFetch("/users");
+  const data = await res.json().catch(() => []);
+  if (!res.ok) return NextResponse.json([], { status: res.status });
+  return NextResponse.json(data, { status: 200 });
 }
 
 export async function POST(req: NextRequest) {
-  const token = await getAccessToken();
-  if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const body = await req.json().catch(() => ({}));
-  const res = await fetch(`${BACKEND_URL}/auth/staff`, {
+  const body = await req.json();
+  const res = await backendFetch("/users/staff", {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(body),
+    body: JSON.stringify({
+      role: body.role,
+      name: body.name ?? body.fullName,
+      username: body.username ?? String(body.email || "").split("@")[0],
+      email: body.email,
+      password: body.password,
+      phoneNumber: body.phoneNumber ?? body.phone,
+    }),
   });
   const data = await res.json().catch(() => ({}));
   return NextResponse.json(data, { status: res.status });
