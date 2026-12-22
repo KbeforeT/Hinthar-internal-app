@@ -83,10 +83,16 @@ export default function AdmissionsPage() {
 
   useEffect(() => {
     const saved = typeof window !== "undefined" ? localStorage.getItem("hinthar_v2_token") : null;
-    if (saved) {
+    if (!saved) return;
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (!active) return;
       setToken(saved);
       void loadStaffData(saved);
-    }
+    });
+    return () => {
+      active = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
