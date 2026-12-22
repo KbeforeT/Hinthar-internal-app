@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
     });
   }
   const user = data.user || data.staff || data;
-  const userId = Number(user?.id ?? user?.userId ?? 0);
+  const userId = String(user?.id ?? user?.userId ?? "");
   const userEmail = String(user?.email ?? email);
   const userRole = String(user?.role || "").trim().toUpperCase();
   if (!userRole) {

@@ -442,7 +442,7 @@ export function AdminShell({
                 <div className="grid grid-cols-2 gap-1.5">
                   {CHECKIN_SUBMODULES.map((sub) => {
                     const subActive = pathname === sub.href;
-                    const iconName: NavIconName = sub.href === "/terminal" ? "scan" : "pending";
+                    const iconName: NavIconName = String(sub.href) === "/terminal" ? "scan" : "pending";
                     return (
                       <Link
                         key={sub.href}

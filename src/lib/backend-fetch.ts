@@ -6,8 +6,11 @@ import {
   getRefreshToken,
 } from "@/lib/auth";
 
-export const BACKEND_API_URL =
-  process.env.BACKEND_API_URL || "http://127.0.0.1:8000/api/v1";
+export const BACKEND_API_URL = (
+  process.env.BACKEND_V2_URL ||
+  process.env.BACKEND_API_URL?.replace(/\/api\/v1\/?$/, "") ||
+  "http://127.0.0.1:3001"
+).replace(/\/$/, "");
 
 export interface ProxyOptions {
   /** Require a valid session cookie before hitting the backend (default: true). */
@@ -43,7 +46,7 @@ async function tryRefreshTokens(): Promise<string | null> {
     }
     await createSessionCookie(
       {
-        userId: Number(user.id ?? 0),
+        userId: String(user.id ?? ""),
         email: String(user.email ?? ""),
         role: String(user.role).trim().toUpperCase(),
       },

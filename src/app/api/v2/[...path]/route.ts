@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getAccessToken } from "@/lib/auth";
 
 const BACKEND_V2_URL = (
   process.env.BACKEND_V2_URL ||
@@ -17,8 +18,16 @@ async function forward(
   const headers: Record<string, string> = {};
   const contentType = req.headers.get("content-type");
   if (contentType) headers["Content-Type"] = contentType;
-  const auth = req.headers.get("authorization");
-  if (auth) headers["Authorization"] = auth;
+
+  const incomingAuth = req.headers.get("authorization");
+  if (incomingAuth) {
+    headers["Authorization"] = incomingAuth;
+  } else {
+    const cookieToken = await getAccessToken();
+    if (cookieToken) {
+      headers["Authorization"] = `Bearer ${cookieToken}`;
+    }
+  }
 
   const hasBody = !["GET", "HEAD"].includes(req.method.toUpperCase());
   const body = hasBody ? await req.text() : undefined;

@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     }
 
     const user = data.user || {};
-    const userId = Number(user.id ?? 0);
+    const userId = String(user.id ?? "");
     const userEmail = String(user.email ?? "");
     const userRole = String(user.role || "").trim().toUpperCase();
     if (!userRole || !data?.accessToken) {

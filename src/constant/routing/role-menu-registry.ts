@@ -1,8 +1,11 @@
 export type StaffRoleCode =
   | "SUPER_ADMIN"
   | "ADMIN"
+  | "STUDENT_SERVICE"
   | "STUDENT_SERVICE_ADMIN"
+  | "ACADEMIC"
   | "ACADEMIC_ADMIN"
+  | "FINANCE"
   | "FINANCE_ADMIN"
   | "RECEPTION"
   | "GATE_KIOSK"
@@ -38,10 +41,10 @@ export interface AppGroupMeta {
 
 export const APP_GROUP_ORDER: readonly AppGroupMeta[] = [
   { key: "overview", label: "School Overview", hubHref: "/" },
-  { key: "student-service", label: "Student Service App", hubHref: "/student-service" },
-  { key: "academic", label: "Academic App", hubHref: "/academic" },
-  { key: "finance", label: "Finance App", hubHref: "/finance" },
-  { key: "governance", label: "Founder & Governance" },
+  { key: "student-service", label: "Student Service", hubHref: "/admissions" },
+  { key: "academic", label: "Academic", hubHref: "/v2/resources" },
+  { key: "finance", label: "Payroll", hubHref: "/v2/payroll" },
+  { key: "governance", label: "Super Admin" },
 ] as const;
 
 export interface NavMenuItem {
@@ -52,8 +55,24 @@ export interface NavMenuItem {
   allowedRoles: readonly StaffRoleCode[];
 }
 
-const FULL_ADMIN_ROLES: readonly StaffRoleCode[] = ["SUPER_ADMIN", "ADMIN"];
+const ADMIN_ROLES: readonly StaffRoleCode[] = ["SUPER_ADMIN", "ADMIN"];
+const STUDENT_SERVICE_ROLES: readonly StaffRoleCode[] = [
+  ...ADMIN_ROLES,
+  "STUDENT_SERVICE",
+  "STUDENT_SERVICE_ADMIN",
+];
+const ACADEMIC_ROLES: readonly StaffRoleCode[] = [
+  ...ADMIN_ROLES,
+  "ACADEMIC",
+  "ACADEMIC_ADMIN",
+];
+const FINANCE_ROLES: readonly StaffRoleCode[] = [
+  ...ADMIN_ROLES,
+  "FINANCE",
+  "FINANCE_ADMIN",
+];
 
+// All links point to live v2 SSOT Navy + Gold + White workspaces (Payment & Assignments deferred out of v1)
 export const CORE_MENU_REGISTRY: readonly NavMenuItem[] = [
   {
     href: "/",
@@ -63,149 +82,49 @@ export const CORE_MENU_REGISTRY: readonly NavMenuItem[] = [
     allowedRoles: [
       "SUPER_ADMIN",
       "ADMIN",
+      "STUDENT_SERVICE",
       "STUDENT_SERVICE_ADMIN",
+      "ACADEMIC",
       "ACADEMIC_ADMIN",
+      "FINANCE",
       "FINANCE_ADMIN",
       "STAFF",
     ],
   },
-  // ---- 1. Student Service App ----
   {
-    href: "/student-service/students",
-    label: "Student Information",
+    href: "/admissions",
+    label: "Admissions & Placement Test",
     icon: "directory",
     appGroup: "student-service",
-    allowedRoles: [
-      ...FULL_ADMIN_ROLES,
-      "STUDENT_SERVICE_ADMIN",
-      "ACADEMIC_ADMIN",
-      "FINANCE_ADMIN",
-    ],
+    allowedRoles: [...STUDENT_SERVICE_ROLES, "ACADEMIC", "ACADEMIC_ADMIN"],
   },
   {
-    href: "/student-service/directory",
-    label: "Directory",
-    icon: "directory",
-    appGroup: "student-service",
-    allowedRoles: [
-      ...FULL_ADMIN_ROLES,
-      "STUDENT_SERVICE_ADMIN",
-      "ACADEMIC_ADMIN",
-      "FINANCE_ADMIN",
-    ],
-  },
-  {
-    href: "/student-service/student-attendance",
-    label: "Student Attendance",
-    icon: "attendance",
-    appGroup: "student-service",
-    allowedRoles: [...FULL_ADMIN_ROLES, "STUDENT_SERVICE_ADMIN"],
-  },
-  {
-    href: "/student-service/teacher-attendance",
-    label: "Teacher Attendance",
-    icon: "teacher-attendance",
-    appGroup: "student-service",
-    allowedRoles: [...FULL_ADMIN_ROLES, "STUDENT_SERVICE_ADMIN", "ACADEMIC_ADMIN"],
-  },
-  {
-    href: "/student-service/guide-attendance",
-    label: "Guide Attendance",
-    icon: "teacher-attendance",
-    appGroup: "student-service",
-    allowedRoles: [...FULL_ADMIN_ROLES, "STUDENT_SERVICE_ADMIN", "ACADEMIC_ADMIN"],
-  },
-  {
-    href: "/student-service/teaching-hours",
-    label: "Teaching Hours",
-    icon: "teacher-attendance",
-    appGroup: "student-service",
-    allowedRoles: [
-      ...FULL_ADMIN_ROLES,
-      "STUDENT_SERVICE_ADMIN",
-      "ACADEMIC_ADMIN",
-      "FINANCE_ADMIN",
-    ],
-  },
-  {
-    href: "/student-service/frozen-students",
-    label: "Frozen Students",
-    icon: "snowflake",
-    appGroup: "student-service",
-    allowedRoles: [...FULL_ADMIN_ROLES, "STUDENT_SERVICE_ADMIN"],
-  },
-  {
-    href: "/student-service/communications",
-    label: "Notices & Events",
-    icon: "megaphone",
-    appGroup: "student-service",
-    allowedRoles: [...FULL_ADMIN_ROLES, "STUDENT_SERVICE_ADMIN"],
-  },
-  {
-    href: "/student-service/check-in",
-    label: "Gate Check-In",
+    href: "/v2/operations",
+    label: "Schedule, Attendance & QR",
     icon: "qr",
     appGroup: "student-service",
-    allowedRoles: [...FULL_ADMIN_ROLES, "STUDENT_SERVICE_ADMIN"],
+    allowedRoles: [...STUDENT_SERVICE_ROLES, "ACADEMIC", "ACADEMIC_ADMIN"],
   },
-  // ---- 2. Academic App ----
   {
-    href: "/academic/calendar",
-    label: "Academic Calendar",
+    href: "/v2/resources",
+    label: "Resources & People",
     icon: "calendar",
     appGroup: "academic",
-    allowedRoles: [...FULL_ADMIN_ROLES, "ACADEMIC_ADMIN"],
+    allowedRoles: [...ACADEMIC_ROLES, "STUDENT_SERVICE", "STUDENT_SERVICE_ADMIN"],
   },
   {
-    href: "/academic/years",
-    label: "Academic Years",
-    icon: "calendar",
-    appGroup: "academic",
-    allowedRoles: [...FULL_ADMIN_ROLES, "ACADEMIC_ADMIN"],
-  },
-  {
-    href: "/academic/schedules",
-    label: "Schedules",
-    icon: "schedule",
-    appGroup: "academic",
-    allowedRoles: [...FULL_ADMIN_ROLES, "ACADEMIC_ADMIN"],
-  },
-  {
-    href: "/academic/teacher-timetable",
-    label: "Teacher Timetable",
-    icon: "schedule",
-    appGroup: "academic",
-    allowedRoles: [...FULL_ADMIN_ROLES, "ACADEMIC_ADMIN"],
-  },
-  {
-    href: "/academic/teachers",
-    label: "Teachers",
-    icon: "teachers",
-    appGroup: "academic",
-    allowedRoles: [...FULL_ADMIN_ROLES, "ACADEMIC_ADMIN"],
-  },
-  {
-    href: "/academic/grading",
-    label: "Exams & Grades",
+    href: "/v2/exams",
+    label: "Exams & Marks",
     icon: "attendance",
     appGroup: "academic",
-    allowedRoles: [...FULL_ADMIN_ROLES, "ACADEMIC_ADMIN"],
+    allowedRoles: [...ACADEMIC_ROLES, "STUDENT_SERVICE", "STUDENT_SERVICE_ADMIN"],
   },
-  // ---- 3. Finance App ----
   {
-    href: "/finance",
-    label: "Finance",
+    href: "/v2/payroll",
+    label: "Teacher Payroll",
     icon: "payroll",
     appGroup: "finance",
-    allowedRoles: [...FULL_ADMIN_ROLES, "FINANCE_ADMIN"],
-  },
-  // ---- Founder / Governance ----
-  {
-    href: "/data-imports",
-    label: "Data Imports",
-    icon: "directory",
-    appGroup: "governance",
-    allowedRoles: ["SUPER_ADMIN", "ADMIN", "ACADEMIC_ADMIN", "STUDENT_SERVICE_ADMIN"],
+    allowedRoles: [...FINANCE_ROLES, "STUDENT_SERVICE", "STUDENT_SERVICE_ADMIN"],
   },
   {
     href: "/staff-accounts",
@@ -216,19 +135,16 @@ export const CORE_MENU_REGISTRY: readonly NavMenuItem[] = [
   },
   {
     href: "/people/audit-log",
-    label: "Audit Log",
+    label: "Action Log",
     icon: "shield",
     appGroup: "governance",
     allowedRoles: ["SUPER_ADMIN"],
   },
 ] as const;
 
-export const FINANCE_SUBMODULES = [{ href: "/finance/payroll", label: "Payroll" }] as const;
+export const FINANCE_SUBMODULES = [{ href: "/v2/payroll", label: "Payroll" }] as const;
 
-export const CHECKIN_SUBMODULES = [
-  { href: "/terminal", label: "Scanner" },
-  { href: "/pending", label: "Pending" },
-] as const;
+export const CHECKIN_SUBMODULES = [{ href: "/v2/operations", label: "QR Check-In" }] as const;
 
 /**
  * Fail-closed role menu lookup. Unknown or empty roles return zero modules.
@@ -256,7 +172,7 @@ export function getGroupedVisibleModulesForRole(rawRole?: string | null): Array<
 
 export function canAccessFinanceSubmenu(rawRole?: string | null): boolean {
   const r = (rawRole || "").trim().toUpperCase();
-  return r === "SUPER_ADMIN" || r === "ADMIN" || r === "FINANCE_ADMIN";
+  return r === "SUPER_ADMIN" || r === "ADMIN" || r === "FINANCE" || r === "FINANCE_ADMIN";
 }
 
 export function canAccessGateCheckIn(rawRole?: string | null): boolean {
@@ -264,6 +180,7 @@ export function canAccessGateCheckIn(rawRole?: string | null): boolean {
   return (
     r === "SUPER_ADMIN" ||
     r === "ADMIN" ||
+    r === "STUDENT_SERVICE" ||
     r === "STUDENT_SERVICE_ADMIN" ||
     r === "GATE_KIOSK" ||
     r === "RECEPTION"

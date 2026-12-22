@@ -12,14 +12,14 @@ function getSecret() {
 }
 
 export interface SessionPayload {
-  userId: number;
+  userId: string;
   email: string;
   role: string;
   exp?: number;
 }
 
 export async function createSessionCookie(
-  payload: { userId: number; email: string; role: string },
+  payload: { userId: string; email: string; role: string },
   accessToken?: string,
   refreshToken?: string
 ) {
