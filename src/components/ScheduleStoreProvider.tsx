@@ -114,7 +114,7 @@ export const DEFAULT_PERIODS: PeriodCol[] = [
   { start: "15:00", end: "15:50", top: "3:00 pm", bottom: "3:50 pm" },
 ];
 
-const STORAGE_KEY = "hinthar_schedule_store_v1";
+const STORAGE_KEY = "hinthar_schedule_store_v2";
 const EMPTY_OPS: PendingOps = { creates: [], updates: [], deletes: [] };
 const EMPTY_META: ScheduleMeta = {
   levels: [],

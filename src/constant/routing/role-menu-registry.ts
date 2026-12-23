@@ -98,32 +98,11 @@ export const CORE_MENU_REGISTRY: readonly NavMenuItem[] = [
     allowedRoles: [...FULL_ADMIN_ROLES, ...SS_ROLES, ...AC_ROLES],
   },
   {
-    href: "/student-service/guide-attendance",
-    label: "Guide Attendance",
-    icon: "teacher-attendance",
-    appGroup: "student-service",
-    allowedRoles: [...FULL_ADMIN_ROLES, ...SS_ROLES, ...AC_ROLES],
-  },
-  {
     href: "/student-service/teaching-hours",
     label: "Teaching Hours",
     icon: "teacher-attendance",
     appGroup: "student-service",
     allowedRoles: [...FULL_ADMIN_ROLES, ...SS_ROLES, ...AC_ROLES, ...FN_ROLES],
-  },
-  {
-    href: "/student-service/frozen-students",
-    label: "Frozen Students",
-    icon: "snowflake",
-    appGroup: "student-service",
-    allowedRoles: [...FULL_ADMIN_ROLES, ...SS_ROLES],
-  },
-  {
-    href: "/student-service/communications",
-    label: "Notices & Events",
-    icon: "megaphone",
-    appGroup: "student-service",
-    allowedRoles: [...FULL_ADMIN_ROLES, ...SS_ROLES],
   },
   {
     href: "/student-service/check-in",
@@ -184,13 +163,6 @@ export const CORE_MENU_REGISTRY: readonly NavMenuItem[] = [
     allowedRoles: [...FULL_ADMIN_ROLES, ...FN_ROLES],
   },
   // ---- Founder / Governance ----
-  {
-    href: "/data-imports",
-    label: "Data Imports",
-    icon: "directory",
-    appGroup: "governance",
-    allowedRoles: [...FULL_ADMIN_ROLES, ...AC_ROLES, ...SS_ROLES],
-  },
   {
     href: "/staff-accounts",
     label: "Staff Accounts",
