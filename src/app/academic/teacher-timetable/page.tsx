@@ -48,9 +48,7 @@ export default function TeacherTimetablePage() {
     }
   }, [teacherId]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(() => { const id = setTimeout(() => { void load(); }, 0); return () => clearTimeout(id); }, [load]);
 
   return (
     <AdminShell title="Teacher Timetable">

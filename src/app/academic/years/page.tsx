@@ -94,9 +94,7 @@ export default function BatchesAndLevelsPage() {
     }
   }, []);
 
-  useEffect(() => {
-    void loadAll();
-  }, [loadAll]);
+  useEffect(() => { const id = setTimeout(() => { void loadAll(); }, 0); return () => clearTimeout(id); }, [loadAll]);
 
   async function runCreate(path: string, body: unknown, onDone: () => void, label: string) {
     setBusy(true);

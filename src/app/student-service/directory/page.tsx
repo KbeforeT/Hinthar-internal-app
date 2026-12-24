@@ -49,9 +49,7 @@ export default function DirectoryParentsPage() {
     }
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(() => { const id = setTimeout(() => { void load(); }, 0); return () => clearTimeout(id); }, [load]);
 
   async function onCreateParent(e: React.FormEvent) {
     e.preventDefault();

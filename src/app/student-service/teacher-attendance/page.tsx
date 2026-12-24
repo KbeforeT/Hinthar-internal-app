@@ -59,9 +59,7 @@ export default function TeacherAttendancePage() {
     }
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(() => { const id = setTimeout(() => { void load(); }, 0); return () => clearTimeout(id); }, [load]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();

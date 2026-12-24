@@ -70,9 +70,7 @@ export default function FinancePaymentsPage() {
     }
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(() => { const id = setTimeout(() => { void load(); }, 0); return () => clearTimeout(id); }, [load]);
 
   const selectedStudent = students.find((s) => s.id === form.studentId);
 

@@ -66,9 +66,7 @@ export default function PayrollPage() {
     }
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(() => { const id = setTimeout(() => { void load(); }, 0); return () => clearTimeout(id); }, [load]);
 
   async function onSetRate(e: React.FormEvent) {
     e.preventDefault();

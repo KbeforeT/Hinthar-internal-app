@@ -76,9 +76,7 @@ export default function TeachersAndSubjectsPage() {
     }
   }, []);
 
-  useEffect(() => {
-    void loadAll();
-  }, [loadAll]);
+  useEffect(() => { const id = setTimeout(() => { void loadAll(); }, 0); return () => clearTimeout(id); }, [loadAll]);
 
   async function createItem(path: string, body: unknown, onDone: () => void, label: string) {
     setBusy(true);

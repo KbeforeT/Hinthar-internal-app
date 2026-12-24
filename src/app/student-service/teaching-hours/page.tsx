@@ -43,9 +43,7 @@ export default function TeachingHoursPage() {
     }
   }, [month, monthMode]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(() => { const id = setTimeout(() => { void load(); }, 0); return () => clearTimeout(id); }, [load]);
 
   return (
     <AdminShell title="Teaching Hours">
