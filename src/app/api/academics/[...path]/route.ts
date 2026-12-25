@@ -28,7 +28,7 @@ async function proxy(req: NextRequest, segments: string[]) {
   let targetPath = `/resources/${segments.map(encodeURIComponent).join("/")}`;
   if (joined === "teachers/overview") {
     targetPath = "/resources/teachers";
-  } else if (joined.startsWith("academic-years")) {
+  } else if (joined === "years" || joined.startsWith("years/") || joined.startsWith("academic-years")) {
     targetPath = "/resources/batches";
   } else if (joined.startsWith("calendar")) {
     targetPath = "/resources/calendars";

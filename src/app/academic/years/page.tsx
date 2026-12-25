@@ -1,540 +1,870 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 import AdminShell from "@/components/AdminShell";
+import { ImportDrawer } from "@/components/ImportDrawer";
+import { useAuth } from "@/components/AuthProvider";
+import { CoverCard, type CoverPresetId } from "@/components/CoverCard";
+import { AcademicYearSheetWorkspace } from "@/features/academic-sheets/AcademicYearSheetWorkspace";
+import { CloseYearConfirmModal } from "@/features/academic-sheets/CloseYearConfirmModal";
+import { AcademicYearArchivePanel } from "@/features/reports/AcademicYearArchivePanel";
+import { MonthlyRecordsPanel } from "@/features/reports/MonthlyRecordsPanel";
 
-type Level = { id: string; levelCode: string; levelName: string };
-type Major = { id: string; majorCode: string; majorName: string };
-type Batch = {
+type Term = { id: string; name: string; startDate: string; endDate: string };
+type LevelOpt = { id: string; levelCode: string; title: string };
+type ClassItem = {
   id: string;
-  batchCode: string;
-  levelId: string;
-  startDate: string;
-  endDate: string;
-  level?: Level;
+  classCode: string;
+  title: string;
+  academicYearId?: string | null;
+  academicYear?: { id: string; label: string } | null;
+  level?: { title: string };
 };
-type Subject = {
-  id: string;
-  subjectCode: string;
-  subjectName: string;
-  levelId: string;
-  majorId: string;
-  level?: Level;
-  major?: Major;
-};
-type AcademicCalendar = {
-  id: string;
-  batchId: string;
-  timelineTitle: string;
-  startDate: string;
-  endDate: string;
-  batch?: Batch;
-};
+type Year = { id: string; label: string; batchSeries?: string | null; startDate: string; endDate: string; isCurrent: boolean; isClosed?: boolean; terms: Term[]; classes: ClassItem[] };
+type Course = { id: string; courseCode: string; title: string; level?: { title: string }; term?: { name: string } };
 
-type Tab = "batches" | "levels" | "majors" | "subjects" | "calendars";
+const CAMPUSES = ["Shwe Padauk Campus", "Shwe Hinthar Campus", "Ywama Campus"];
 
-async function api<T>(path: string, method = "GET", body?: unknown): Promise<T> {
-  const res = await fetch(`/api/backend/resources/${path}`, {
+const PRESETS: CoverPresetId[] = ["cobalt-pixels", "sky-plaid", "amber-hex", "slate-circles", "ochre-triangles", "cool-facets"];
+const TERM_BAR_COLORS = ["bg-[#2E4777]", "bg-[#34C759]", "bg-[#FF9500]", "bg-[#AF52DE]", "bg-[#5856D6]"];
+
+async function api(path: string, method = "GET", body?: unknown) {
+  const res = await fetch(`/api/academics/${path}`, {
     method,
     headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,
-    cache: "no-store",
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const msg = Array.isArray(data?.message) ? data.message.join(", ") : data?.message;
-    throw new Error(msg || `Request failed (${res.status})`);
+  if (!res.ok) throw new Error(data.message || `Request failed (${res.status})`);
+  return data;
+}
+
+function isoDay(value?: string | null) {
+  return value ? value.slice(0, 10) : "";
+}
+
+function computeTimelineBar(yearStart: string, yearEnd: string, termStart: string, termEnd: string) {
+  const ys = Date.parse(isoDay(yearStart));
+  const ye = Date.parse(isoDay(yearEnd));
+  const ts = Date.parse(isoDay(termStart));
+  const te = Date.parse(isoDay(termEnd));
+  if (!Number.isFinite(ys) || !Number.isFinite(ye) || !Number.isFinite(ts) || !Number.isFinite(te) || ye <= ys) {
+    return { leftPct: 0, widthPct: 100 };
   }
-  return data as T;
+  const total = ye - ys;
+  const clampedStart = Math.max(ys, Math.min(ye, ts));
+  const clampedEnd = Math.max(clampedStart, Math.min(ye, te));
+  const leftPct = ((clampedStart - ys) / total) * 100;
+  const widthPct = Math.max(4, ((clampedEnd - clampedStart) / total) * 100);
+  return { leftPct, widthPct };
 }
 
-function isoDay(val?: string | null) {
-  return val ? val.slice(0, 10) : "";
-}
+export default function AcademicYearPage() {
+  const { user } = useAuth();
+  const isAcademicAdmin = (user?.role || "").toUpperCase() === "ACADEMIC_ADMIN";
 
-export default function BatchesAndLevelsPage() {
-  const [tab, setTab] = useState<Tab>("batches");
-  const [levels, setLevels] = useState<Level[]>([]);
-  const [majors, setMajors] = useState<Major[]>([]);
-  const [batches, setBatches] = useState<Batch[]>([]);
-  const [subjects, setSubjects] = useState<Subject[]>([]);
-  const [calendars, setCalendars] = useState<AcademicCalendar[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
+  const [years, setYears] = useState<Year[]>([]);
+  const [classes, setClasses] = useState<ClassItem[]>([]);
+  const [levels, setLevels] = useState<LevelOpt[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [selectedYearId, setSelectedYearId] = useState<string | null>(null);
+  const [selectedYearSection, setSelectedYearSection] = useState<"sheet" | "calendar">("sheet");
+  const [showCloseYearModal, setShowCloseYearModal] = useState(false);
+  const [yearTab, setYearTab] = useState<"open" | "closed">("open");
+  const [showAddYear, setShowAddYear] = useState(false);
+  const [showImportYears, setShowImportYears] = useState(false);
+  const [showAddCohort, setShowAddCohort] = useState(false);
+  const [showSubjects, setShowSubjects] = useState(false);
+  const [cohortForm, setCohortForm] = useState({
+    title: "",
+    levelId: "",
+    room: CAMPUSES[0],
+    deliveryMode: "IN_PERSON" as "IN_PERSON" | "ONLINE",
+  });
+
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  const [levelForm, setLevelForm] = useState({ levelCode: "", levelName: "" });
-  const [majorForm, setMajorForm] = useState({ majorCode: "", majorName: "" });
-  const [batchForm, setBatchForm] = useState({ batchCode: "", levelId: "", startDate: "", endDate: "" });
-  const [subjectForm, setSubjectForm] = useState({ subjectCode: "", subjectName: "", levelId: "", majorId: "" });
-  const [calForm, setCalForm] = useState({ batchId: "", timelineTitle: "", startDate: "", endDate: "" });
+  // Add Year form
+  const [yearForm, setYearForm] = useState({ label: "", batchSeries: "", startDate: "", endDate: "" });
 
-  const loadAll = useCallback(async () => {
-    setLoading(true);
-    setErr("");
-    try {
-      const [lv, mj, bt, sb, cl] = await Promise.all([
-        api<Level[]>("levels"),
-        api<Major[]>("majors"),
-        api<Batch[]>("batches"),
-        api<Subject[]>("subjects"),
-        api<AcademicCalendar[]>("calendars"),
-      ]);
-      setLevels(lv);
-      setMajors(mj);
-      setBatches(bt);
-      setSubjects(sb);
-      setCalendars(cl);
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : "Failed to load resources");
-    } finally {
-      setLoading(false);
+  // Edit Selected Year form
+  const [yearEdit, setYearEdit] = useState({ label: "", batchSeries: "", startDate: "", endDate: "" });
+
+  // Edit Terms map
+  const [termEdits, setTermEdits] = useState<Record<string, { name: string; startDate: string; endDate: string }>>({});
+
+  // Add Term form
+  const [termForm, setTermForm] = useState({ name: "", startDate: "", endDate: "" });
+
+  // Assign Cohort
+  const [assignClassId, setAssignClassId] = useState("");
+
+  function syncSelectedDrafts(year: Year | null) {
+    if (!year) return;
+    setYearEdit({
+      label: year.label,
+      batchSeries: year.batchSeries ?? "",
+      startDate: isoDay(year.startDate),
+      endDate: isoDay(year.endDate),
+    });
+    const nextTerms: Record<string, { name: string; startDate: string; endDate: string }> = {};
+    for (const t of year.terms) {
+      nextTerms[t.id] = {
+        name: t.name,
+        startDate: isoDay(t.startDate),
+        endDate: isoDay(t.endDate),
+      };
     }
+    setTermEdits(nextTerms);
+    setAssignClassId("");
+  }
+
+  function selectYear(year: Year) {
+    setSelectedYearId(year.id);
+    setSelectedYearSection("sheet");
+    syncSelectedDrafts(year);
+  }
+
+function extractClassRows(payload: unknown): ClassItem[] {
+  if (Array.isArray(payload)) return payload as ClassItem[];
+  if (payload && typeof payload === "object" && Array.isArray((payload as { classes?: unknown }).classes)) {
+    return (payload as { classes: ClassItem[] }).classes;
+  }
+  return [];
+}
+
+  async function load(activeYearId = selectedYearId) {
+    try {
+      const [yRes, clRes, coRes, lvRes] = await Promise.all([
+        fetch("/api/academics/years"),
+        fetch("/api/classes"),
+        fetch("/api/courses"),
+        fetch("/api/levels"),
+      ]);
+      const [y, cl, co, lv] = await Promise.all([
+        yRes.json().catch(() => []),
+        clRes.json().catch(() => []),
+        coRes.json().catch(() => []),
+        lvRes.json().catch(() => []),
+      ]);
+      const yearList: Year[] = Array.isArray(y) ? y : [];
+      setYears(yearList);
+      setClasses(extractClassRows(cl));
+      setCourses(Array.isArray(co) ? co : []);
+      setLevels(Array.isArray(lv) ? lv : []);
+      if (activeYearId) {
+        syncSelectedDrafts(yearList.find((item) => item.id === activeYearId) ?? null);
+      }
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Failed to load academic data");
+    }
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const [yRes, clRes, coRes, lvRes] = await Promise.all([
+          fetch("/api/academics/years"),
+          fetch("/api/classes"),
+          fetch("/api/courses"),
+          fetch("/api/levels"),
+        ]);
+        const [y, cl, co, lv] = await Promise.all([
+          yRes.json().catch(() => []),
+          clRes.json().catch(() => []),
+          coRes.json().catch(() => []),
+          lvRes.json().catch(() => []),
+        ]);
+        if (cancelled) return;
+        setYears(Array.isArray(y) ? y : []);
+        setClasses(extractClassRows(cl));
+        setCourses(Array.isArray(co) ? co : []);
+        setLevels(Array.isArray(lv) ? lv : []);
+      } catch (e) {
+        if (!cancelled) setErr(e instanceof Error ? e.message : "Failed to load academic data");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  useEffect(() => { const id = setTimeout(() => { void loadAll(); }, 0); return () => clearTimeout(id); }, [loadAll]);
+  const selectedYear = useMemo(
+    () => years.find((y) => y.id === selectedYearId) ?? null,
+    [years, selectedYearId],
+  );
 
-  async function runCreate(path: string, body: unknown, onDone: () => void, label: string) {
+  async function run(fn: () => Promise<void>, okMsg: string) {
     setBusy(true);
     setErr("");
     setMsg("");
     try {
-      await api(path, "POST", body);
-      setMsg(`${label} created.`);
-      onDone();
-      await loadAll();
+      await fn();
+      setMsg(okMsg);
+      await load();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : `Failed to create ${label}`);
+      setErr(e instanceof Error ? e.message : "Action failed");
     } finally {
       setBusy(false);
     }
   }
 
-  const tabs: { key: Tab; label: string; count: number }[] = [
-    { key: "batches", label: "Batches", count: batches.length },
-    { key: "levels", label: "Levels", count: levels.length },
-    { key: "majors", label: "Majors", count: majors.length },
-    { key: "subjects", label: "Subjects", count: subjects.length },
-    { key: "calendars", label: "Academic Calendar", count: calendars.length },
-  ];
+  const unassignedOrOtherClasses = useMemo(
+    () => classes.filter((c) => !c.academicYearId),
+    [classes],
+  );
 
   return (
-    <AdminShell title="Batches & Levels">
-      <div className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/academic"
-              className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-[#0F1F4B] hover:bg-slate-50"
-            >
-              ← Academic App
-            </Link>
-            <h1 className="text-2xl font-bold text-[#0F1F4B]">Batches, Levels & Subjects</h1>
-          </div>
-          <button
-            type="button"
-            onClick={() => void loadAll()}
-            disabled={loading}
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-[#0F1F4B] hover:bg-slate-50 disabled:opacity-50"
-          >
-            {loading ? "Loading..." : "Refresh"}
-          </button>
-        </div>
-
+    <AdminShell title="Academic Calendar">
+      <div className="space-y-6">
         {err && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{err}</div>
+          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+            {err}
+          </div>
         )}
         {msg && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{msg}</div>
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-700">
+            {msg}
+          </div>
         )}
 
-        <div className="flex flex-wrap gap-2">
-          {tabs.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => {
-                setTab(t.key);
-                setErr("");
-                setMsg("");
-              }}
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                tab === t.key
-                  ? "bg-[#0F1F4B] text-white ring-1 ring-[#D4AF37]"
-                  : "border border-slate-200 bg-white text-[#0F1F4B] hover:bg-slate-50"
-              }`}
-            >
-              {t.label} ({t.count})
-            </button>
-          ))}
-        </div>
+        {!selectedYear ? (
+          <>
+            {/* Top Action Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowSubjects((v) => !v)}
+                  className={`inline-flex h-9 items-center justify-center rounded-xl px-4 text-xs font-semibold transition ${
+                    showSubjects
+                      ? "bg-[#1D1D1F] text-white"
+                      : "border border-black/[0.08] bg-white text-[#1D1D1F] hover:bg-black/[0.03]"
+                  }`}
+                >
+                  {showSubjects ? "← Academic Years" : `Subjects (${courses.length})`}
+                </button>
+              </div>
+              {!showSubjects && (
+                <button
+                  type="button"
+                  onClick={() => setShowAddYear((v) => !v)}
+                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-[#2E4777] px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-[#243960]"
+                >
+                  <span>+</span>
+                  Add Year
+                </button>
+              )}
+            </div>
 
-        {tab === "batches" && (
-          <div className="space-y-4">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void runCreate(
-                  "batches",
-                  batchForm,
-                  () => setBatchForm({ batchCode: "", levelId: "", startDate: "", endDate: "" }),
-                  "Batch"
-                );
-              }}
-              className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-5"
-            >
-              <input
-                required
-                placeholder="Batch Code (e.g. 2026-B1)"
-                value={batchForm.batchCode}
-                onChange={(e) => setBatchForm((p) => ({ ...p, batchCode: e.target.value }))}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm text-[#0F1F4B]"
-              />
-              <select
-                required
-                value={batchForm.levelId}
-                onChange={(e) => setBatchForm((p) => ({ ...p, levelId: e.target.value }))}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm text-[#0F1F4B]"
-              >
-                <option value="">Select Level *</option>
-                {levels.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.levelCode} — {l.levelName}
-                  </option>
-                ))}
-              </select>
-              <input
-                required
-                type="date"
-                value={batchForm.startDate}
-                onChange={(e) => setBatchForm((p) => ({ ...p, startDate: e.target.value }))}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm text-[#0F1F4B]"
-              />
-              <input
-                required
-                type="date"
-                value={batchForm.endDate}
-                onChange={(e) => setBatchForm((p) => ({ ...p, endDate: e.target.value }))}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm text-[#0F1F4B]"
-              />
-              <button
-                type="submit"
-                disabled={busy || levels.length === 0}
-                className="rounded-xl bg-[#0F1F4B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E3A8A] disabled:opacity-50"
-              >
-                Save Batch
-              </button>
-            </form>
+            {showSubjects ? (
+              <section className="rounded-2xl border border-black/[0.06] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                <h2 className="text-base font-semibold tracking-tight text-[#1D1D1F]">School Subjects Catalog</h2>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {courses.map((c) => (
+                    <div key={c.id} className="rounded-xl border border-black/[0.06] bg-[#F5F5F7]/70 p-4">
+                      <div className="text-sm font-semibold text-[#1D1D1F]">{c.title}</div>
+                      <div className="mt-1 text-xs text-[#6E6E73]">
+                        {c.courseCode} · {c.level?.title || "—"} {c.term?.name ? `· ${c.term.name}` : ""}
+                      </div>
+                    </div>
+                  ))}
+                  {courses.length === 0 && <div className="text-xs text-[#6E6E73]">No subjects yet.</div>}
+                </div>
+              </section>
+            ) : (
+              <>
+                {showAddYear && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      run(async () => {
+                        await api("years", "POST", yearForm);
+                        setYearForm({ label: "", batchSeries: "", startDate: "", endDate: "" });
+                        setShowAddYear(false);
+                      }, "Academic year created.");
+                    }}
+                    className="grid gap-3 rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] sm:grid-cols-5 sm:items-end"
+                  >
+                    <div>
+                      <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">Year Label</label>
+                      <input
+                        className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white"
+                        placeholder="2026-2028 (L Batch)"
+                        value={yearForm.label}
+                        onChange={(e) => setYearForm({ ...yearForm, label: e.target.value })}
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">Series</label>
+                      <input
+                        className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white"
+                        placeholder="L Series"
+                        value={yearForm.batchSeries}
+                        onChange={(e) => setYearForm({ ...yearForm, batchSeries: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">Start Date</label>
+                      <input
+                        type="date"
+                        className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white"
+                        value={yearForm.startDate}
+                        onChange={(e) => setYearForm({ ...yearForm, startDate: e.target.value })}
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">End Date</label>
+                      <input
+                        type="date"
+                        className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white"
+                        value={yearForm.endDate}
+                        onChange={(e) => setYearForm({ ...yearForm, endDate: e.target.value })}
+                        required
+                      />
+                    </div>
+                    <button
+                      disabled={busy}
+                      className="rounded-xl bg-[#2E4777] px-4 py-2.5 text-xs font-medium text-white shadow-sm transition hover:bg-[#243960] disabled:opacity-50"
+                    >
+                      Save Year
+                    </button>
+                  </form>
+                )}
 
-            {levels.length === 0 && (
-              <p className="text-xs text-amber-700">Create at least one Level first before creating a Batch.</p>
+                {/* Active vs Closed Years Tabs */}
+                <div className="mx-auto mb-4 flex max-w-3xl items-center gap-2 border-b border-black/[0.06] pb-2">
+                  <button
+                    type="button"
+                    onClick={() => setYearTab("open")}
+                    className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
+                      yearTab === "open"
+                        ? "bg-[#2E4777] text-white shadow-sm"
+                        : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                    }`}
+                  >
+                    Active &amp; Open Years ({years.filter((y) => !y.isClosed).length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setYearTab("closed")}
+                    className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
+                      yearTab === "closed"
+                        ? "bg-zinc-900 text-white shadow-sm"
+                        : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                    }`}
+                  >
+                    Closed Academic Years ({years.filter((y) => y.isClosed).length})
+                  </button>
+                </div>
+
+                {/* Timeline Boxes Grid */}
+                <div className="mx-auto grid max-w-3xl grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                  {years
+                    .filter((y) => (yearTab === "closed" ? Boolean(y.isClosed) : !y.isClosed))
+                    .map((y, idx) => (
+                      <CoverCard
+                        key={y.id}
+                        cardKey={`academic-year-${y.id}`}
+                        title={y.label}
+                        subtitle={`${isoDay(y.startDate)} → ${isoDay(y.endDate)}${y.isClosed ? " · CLOSED" : ""}`}
+                        footerText={`${y.batchSeries ? `${y.batchSeries} · ` : ""}${y.terms.length} Terms · ${y.classes.length} Cohorts`}
+                        defaultPreset={PRESETS[idx % PRESETS.length]}
+                        onClick={() => selectYear(y)}
+                      />
+                    ))}
+                  {years.filter((y) => (yearTab === "closed" ? Boolean(y.isClosed) : !y.isClosed)).length === 0 && (
+                    <div className="col-span-full rounded-2xl border border-black/[0.06] bg-white p-10 text-center text-sm text-[#6E6E73]">
+                      {yearTab === "closed"
+                        ? "No closed academic years yet."
+                        : "No active/open academic years found."}
+                    </div>
+                  )}
+                </div>
+              </>
             )}
+          </>
+        ) : (
+          /* Screen 2: Selected Academic Year — Student Database Sheet & Calendar */
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedYearId(null)}
+                  aria-label="Back to Academic Years"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-black/[0.08] bg-white text-sm font-semibold text-[#1D1D1F] shadow-sm transition hover:bg-black/[0.03]"
+                >
+                  &larr;
+                </button>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-lg font-semibold tracking-tight text-[#1D1D1F]">{selectedYear.label}</h2>
+                    {selectedYear.batchSeries && (
+                      <span className="rounded-full bg-[#2E4777]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#2E4777]">
+                        {selectedYear.batchSeries}
+                      </span>
+                    )}
+                    {selectedYear.isClosed ? (
+                      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                        Closed (Read-Only)
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                        Open
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-[#6E6E73]">
+                    {isoDay(selectedYear.startDate)} &rarr; {isoDay(selectedYear.endDate)}
+                  </p>
+                </div>
+              </div>
 
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-[#0F1F4B] text-white">
-                  <tr>
-                    <th className="px-4 py-3 font-semibold">Batch Code</th>
-                    <th className="px-4 py-3 font-semibold">Level</th>
-                    <th className="px-4 py-3 font-semibold">Start Date</th>
-                    <th className="px-4 py-3 font-semibold">End Date</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {batches.length === 0 ? (
-                    <tr><td colSpan={4} className="px-4 py-8 text-center text-slate-500">No batches found.</td></tr>
-                  ) : batches.map((b) => (
-                    <tr key={b.id} className="hover:bg-slate-50">
-                      <td className="px-4 py-3 font-semibold text-[#0F1F4B]">{b.batchCode}</td>
-                      <td className="px-4 py-3 text-slate-700">{b.level ? `${b.level.levelCode} — ${b.level.levelName}` : b.levelId}</td>
-                      <td className="px-4 py-3 text-slate-700">{isoDay(b.startDate)}</td>
-                      <td className="px-4 py-3 text-slate-700">{isoDay(b.endDate)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex rounded-xl border border-black/[0.08] bg-zinc-100 p-1">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedYearSection("sheet")}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      selectedYearSection === "sheet"
+                        ? "bg-[#1B365D] text-white shadow-xs"
+                        : "text-zinc-700 hover:text-zinc-900"
+                    }`}
+                  >
+                    Student Database Sheet
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedYearSection("calendar")}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      selectedYearSection === "calendar"
+                        ? "bg-white text-zinc-900 shadow-xs"
+                        : "text-zinc-700 hover:text-zinc-900"
+                    }`}
+                  >
+                    Calendar, Terms &amp; Archive
+                  </button>
+                </div>
+
+                {!selectedYear.isClosed && isAcademicAdmin && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setShowCloseYearModal(true)}
+                    className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100"
+                  >
+                    Close Year
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-        )}
 
-        {tab === "levels" && (
-          <div className="space-y-4">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void runCreate("levels", levelForm, () => setLevelForm({ levelCode: "", levelName: "" }), "Level");
-              }}
-              className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-3"
-            >
-              <input
-                required
-                placeholder="Level Code (e.g. IGCSE-1)"
-                value={levelForm.levelCode}
-                onChange={(e) => setLevelForm((p) => ({ ...p, levelCode: e.target.value }))}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm text-[#0F1F4B]"
+            {selectedYearSection === "sheet" ? (
+              <AcademicYearSheetWorkspace
+                academicYearId={selectedYear.id}
+                onYearChanged={() => void load(selectedYear.id)}
               />
-              <input
-                required
-                placeholder="Level Name (e.g. IGCSE Year 1)"
-                value={levelForm.levelName}
-                onChange={(e) => setLevelForm((p) => ({ ...p, levelName: e.target.value }))}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm text-[#0F1F4B]"
-              />
-              <button
-                type="submit"
-                disabled={busy}
-                className="rounded-xl bg-[#0F1F4B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E3A8A] disabled:opacity-50"
+            ) : (
+              <>
+            {/* Academic Year Date Editor */}
+            <section className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+              <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#6E6E73]">
+                Academic Year Dates {selectedYear.isClosed ? "(Read-Only)" : ""}
+              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (selectedYear.isClosed) return;
+                  run(
+                    () => api(`years/${selectedYear.id}`, "PATCH", yearEdit),
+                    "Academic year dates updated.",
+                  );
+                }}
+                className="grid gap-3 sm:grid-cols-5 sm:items-end"
               >
-                Save Level
-              </button>
-            </form>
+                <div>
+                  <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">Label</label>
+                  <input
+                    disabled={Boolean(selectedYear.isClosed)}
+                    className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white disabled:opacity-60"
+                    value={yearEdit.label}
+                    onChange={(e) => setYearEdit({ ...yearEdit, label: e.target.value })}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">Series</label>
+                  <input
+                    disabled={Boolean(selectedYear.isClosed)}
+                    className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white disabled:opacity-60"
+                    value={yearEdit.batchSeries}
+                    onChange={(e) => setYearEdit({ ...yearEdit, batchSeries: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">Start Date</label>
+                  <input
+                    type="date"
+                    disabled={Boolean(selectedYear.isClosed)}
+                    className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white disabled:opacity-60"
+                    value={yearEdit.startDate}
+                    onChange={(e) => setYearEdit({ ...yearEdit, startDate: e.target.value })}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">End Date</label>
+                  <input
+                    type="date"
+                    disabled={Boolean(selectedYear.isClosed)}
+                    className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white disabled:opacity-60"
+                    value={yearEdit.endDate}
+                    onChange={(e) => setYearEdit({ ...yearEdit, endDate: e.target.value })}
+                    required
+                  />
+                </div>
+                {!selectedYear.isClosed && (
+                  <button
+                    disabled={busy}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2E4777] px-4 py-2.5 text-xs font-medium text-white shadow-sm transition hover:bg-[#243960] disabled:opacity-50"
+                  >
+                    Save Year
+                  </button>
+                )}
+              </form>
+            </section>
 
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-[#0F1F4B] text-white">
-                  <tr>
-                    <th className="px-4 py-3 font-semibold">Level Code</th>
-                    <th className="px-4 py-3 font-semibold">Level Name</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {levels.length === 0 ? (
-                    <tr><td colSpan={2} className="px-4 py-8 text-center text-slate-500">No levels found.</td></tr>
-                  ) : levels.map((l) => (
-                    <tr key={l.id} className="hover:bg-slate-50">
-                      <td className="px-4 py-3 font-semibold text-[#0F1F4B]">{l.levelCode}</td>
-                      <td className="px-4 py-3 text-slate-700">{l.levelName}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
+            {/* Visual Timeline + Term Editor */}
+            <section className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="text-sm font-semibold text-[#1D1D1F]">Term Timeline</h3>
+                <span className="text-xs text-[#6E6E73]">
+                  {isoDay(yearEdit.startDate)} → {isoDay(yearEdit.endDate)}
+                </span>
+              </div>
 
-        {tab === "majors" && (
-          <div className="space-y-4">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void runCreate("majors", majorForm, () => setMajorForm({ majorCode: "", majorName: "" }), "Major");
-              }}
-              className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-3"
-            >
-              <input
-                required
-                placeholder="Major Code (e.g. SCI)"
-                value={majorForm.majorCode}
-                onChange={(e) => setMajorForm((p) => ({ ...p, majorCode: e.target.value }))}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm text-[#0F1F4B]"
-              />
-              <input
-                required
-                placeholder="Major Name (e.g. Science)"
-                value={majorForm.majorName}
-                onChange={(e) => setMajorForm((p) => ({ ...p, majorName: e.target.value }))}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm text-[#0F1F4B]"
-              />
-              <button
-                type="submit"
-                disabled={busy}
-                className="rounded-xl bg-[#0F1F4B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E3A8A] disabled:opacity-50"
+              {/* Visual Bar Track */}
+              <div className="mb-6 space-y-2 rounded-xl bg-[#F5F5F7] p-4">
+                {selectedYear.terms.length === 0 ? (
+                  <div className="text-xs text-[#6E6E73]">No terms yet.</div>
+                ) : (
+                  selectedYear.terms.map((t, idx) => {
+                    const draft = termEdits[t.id] ?? { name: t.name, startDate: isoDay(t.startDate), endDate: isoDay(t.endDate) };
+                    const bar = computeTimelineBar(yearEdit.startDate, yearEdit.endDate, draft.startDate, draft.endDate);
+                    const barColor = TERM_BAR_COLORS[idx % TERM_BAR_COLORS.length];
+                    return (
+                      <div key={t.id} className="space-y-1">
+                        <div className="flex items-center justify-between text-[11px] font-medium text-[#1D1D1F]">
+                          <span>{draft.name}</span>
+                          <span className="text-[#6E6E73]">
+                            {draft.startDate} → {draft.endDate}
+                          </span>
+                        </div>
+                        <div className="relative h-3 w-full overflow-hidden rounded-full bg-black/[0.06]">
+                          <div
+                            className={`absolute top-0 h-full rounded-full transition-all ${barColor}`}
+                            style={{ left: `${bar.leftPct}%`, width: `${bar.widthPct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              {/* Editable Term Rows */}
+              <div className="space-y-2.5">
+                {selectedYear.terms.map((t) => {
+                  const draft = termEdits[t.id] ?? { name: t.name, startDate: isoDay(t.startDate), endDate: isoDay(t.endDate) };
+                  return (
+                    <div
+                      key={t.id}
+                      className="grid gap-2.5 rounded-xl border border-black/[0.06] bg-[#F5F5F7]/50 p-3 sm:grid-cols-[1.5fr_1fr_1fr_auto_auto] sm:items-center"
+                    >
+                      <input
+                        className="rounded-xl border border-black/[0.08] bg-white px-3 py-2 text-sm font-medium text-[#1D1D1F] outline-none focus:border-[#2E4777]"
+                        value={draft.name}
+                        onChange={(e) =>
+                          setTermEdits((prev) => ({ ...prev, [t.id]: { ...draft, name: e.target.value } }))
+                        }
+                      />
+                      <input
+                        type="date"
+                        className="rounded-xl border border-black/[0.08] bg-white px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777]"
+                        value={draft.startDate}
+                        onChange={(e) =>
+                          setTermEdits((prev) => ({ ...prev, [t.id]: { ...draft, startDate: e.target.value } }))
+                        }
+                      />
+                      <input
+                        type="date"
+                        className="rounded-xl border border-black/[0.08] bg-white px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777]"
+                        value={draft.endDate}
+                        onChange={(e) =>
+                          setTermEdits((prev) => ({ ...prev, [t.id]: { ...draft, endDate: e.target.value } }))
+                        }
+                      />
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => run(() => api(`terms/${t.id}`, "PATCH", draft), `${draft.name} updated.`)}
+                        className="rounded-xl bg-[#2E4777] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#243960] disabled:opacity-50"
+                      >
+                        Save
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => run(() => api(`terms/${t.id}`, "DELETE"), `${draft.name} deleted.`)}
+                        aria-label={`Delete ${draft.name}`}
+                        className="inline-flex items-center justify-center rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Add New Term */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  run(async () => {
+                    await api(`years/${selectedYear.id}/terms`, "POST", termForm);
+                    setTermForm({ name: "", startDate: "", endDate: "" });
+                  }, "Term added.");
+                }}
+                className="mt-4 grid gap-2.5 border-t border-black/[0.06] pt-4 sm:grid-cols-[1.5fr_1fr_1fr_auto] sm:items-end"
               >
-                Save Major
-              </button>
-            </form>
+                <div>
+                  <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">New Term Name</label>
+                  <input
+                    className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white"
+                    placeholder="Term 4 / Exam"
+                    value={termForm.name}
+                    onChange={(e) => setTermForm({ ...termForm, name: e.target.value })}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">Start</label>
+                  <input
+                    type="date"
+                    className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white"
+                    value={termForm.startDate}
+                    onChange={(e) => setTermForm({ ...termForm, startDate: e.target.value })}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">End</label>
+                  <input
+                    type="date"
+                    className="w-full rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white"
+                    value={termForm.endDate}
+                    onChange={(e) => setTermForm({ ...termForm, endDate: e.target.value })}
+                    required
+                  />
+                </div>
+                <button
+                  disabled={busy}
+                  className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#1D1D1F] px-4 py-2.5 text-xs font-medium text-white transition hover:bg-black/85 disabled:opacity-50"
+                >
+                  + Add Term
+                </button>
+              </form>
+            </section>
 
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-[#0F1F4B] text-white">
-                  <tr>
-                    <th className="px-4 py-3 font-semibold">Major Code</th>
-                    <th className="px-4 py-3 font-semibold">Major Name</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {majors.length === 0 ? (
-                    <tr><td colSpan={2} className="px-4 py-8 text-center text-slate-500">No majors found.</td></tr>
-                  ) : majors.map((m) => (
-                    <tr key={m.id} className="hover:bg-slate-50">
-                      <td className="px-4 py-3 font-semibold text-[#0F1F4B]">{m.majorCode}</td>
-                      <td className="px-4 py-3 text-slate-700">{m.majorName}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
+            {/* Cohorts in this Academic Year */}
+            <section className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="text-sm font-semibold text-[#1D1D1F]">Classes ({selectedYear.classes.length})</h3>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowAddCohort((prev) => !prev)}
+                    className="rounded-xl bg-[#1D1D1F] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-black/85"
+                  >
+                    {showAddCohort ? "Close" : "+ Add Class"}
+                  </button>
+                  <select
+                    className="rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 py-1.5 text-xs text-[#1D1D1F] outline-none focus:border-[#2E4777] focus:bg-white"
+                    value={assignClassId}
+                    onChange={(e) => setAssignClassId(e.target.value)}
+                  >
+                    <option value="">
+                      {unassignedOrOtherClasses.length === 0 ? "No unassigned classes" : "Assign class..."}
+                    </option>
+                    {unassignedOrOtherClasses.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.title} {c.level?.title ? `(${c.level.title})` : ""} — Unassigned
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={busy || !assignClassId}
+                    onClick={() =>
+                      run(
+                        () => api(`classes/${assignClassId}/academic-year`, "PATCH", { academicYearId: selectedYear.id }),
+                        "Class assigned.",
+                      )
+                    }
+                    className="rounded-xl bg-[#2E4777] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#243960] disabled:opacity-40"
+                  >
+                    Assign
+                  </button>
+                </div>
+              </div>
 
-        {tab === "subjects" && (
-          <div className="space-y-4">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void runCreate(
-                  "subjects",
-                  subjectForm,
-                  () => setSubjectForm({ subjectCode: "", subjectName: "", levelId: "", majorId: "" }),
-                  "Subject"
-                );
-              }}
-              className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-5"
-            >
-              <input
-                required
-                placeholder="Subject Code (e.g. MATH-101)"
-                value={subjectForm.subjectCode}
-                onChange={(e) => setSubjectForm((p) => ({ ...p, subjectCode: e.target.value }))}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm text-[#0F1F4B]"
-              />
-              <input
-                required
-                placeholder="Subject Name"
-                value={subjectForm.subjectName}
-                onChange={(e) => setSubjectForm((p) => ({ ...p, subjectName: e.target.value }))}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm text-[#0F1F4B]"
-              />
-              <select
-                required
-                value={subjectForm.levelId}
-                onChange={(e) => setSubjectForm((p) => ({ ...p, levelId: e.target.value }))}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm text-[#0F1F4B]"
-              >
-                <option value="">Select Level *</option>
-                {levels.map((l) => (
-                  <option key={l.id} value={l.id}>{l.levelCode} — {l.levelName}</option>
+              {showAddCohort && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!cohortForm.title.trim()) return;
+                    void run(async () => {
+                      const res = await fetch("/api/classes", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          title: cohortForm.title.trim(),
+                          levelId: cohortForm.levelId || null,
+                          room: cohortForm.room || null,
+                          deliveryMode: cohortForm.deliveryMode,
+                          academicYearId: selectedYear.id,
+                        }),
+                      });
+                      const data = await res.json().catch(() => ({}));
+                      if (!res.ok) throw new Error(data.message || data.error || "Failed to create class");
+                      setCohortForm({ title: "", levelId: "", room: CAMPUSES[0], deliveryMode: "IN_PERSON" });
+                      setShowAddCohort(false);
+                    }, "Class created and linked to this academic year.");
+                  }}
+                  className="grid gap-3 rounded-xl border border-black/[0.06] bg-[#F5F5F7]/50 p-3 sm:grid-cols-5 sm:items-end"
+                >
+                  <div>
+                    <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">Class Name *</label>
+                    <input
+                      required
+                      placeholder="e.g. K5 or IAL H"
+                      value={cohortForm.title}
+                      onChange={(e) => setCohortForm({ ...cohortForm, title: e.target.value })}
+                      className="w-full rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#2E4777]"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">Academic Level</label>
+                    <select
+                      value={cohortForm.levelId}
+                      onChange={(e) => setCohortForm({ ...cohortForm, levelId: e.target.value })}
+                      className="w-full rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#2E4777]"
+                    >
+                      <option value="">Select level...</option>
+                      {levels.map((lv) => (
+                        <option key={lv.id} value={lv.id}>
+                          {lv.title}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">Campus</label>
+                    <select
+                      value={cohortForm.room}
+                      onChange={(e) => setCohortForm({ ...cohortForm, room: e.target.value })}
+                      className="w-full rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#2E4777]"
+                    >
+                      {CAMPUSES.map((campus) => (
+                        <option key={campus} value={campus}>
+                          {campus}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-medium text-[#6E6E73]">Mode</label>
+                    <select
+                      value={cohortForm.deliveryMode}
+                      onChange={(e) =>
+                        setCohortForm({ ...cohortForm, deliveryMode: e.target.value as "IN_PERSON" | "ONLINE" })
+                      }
+                      className="w-full rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-xs text-[#1D1D1F] outline-none focus:border-[#2E4777]"
+                    >
+                      <option value="IN_PERSON">In-Person</option>
+                      <option value="ONLINE">Online</option>
+                    </select>
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="rounded-xl bg-[#2E4777] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#243960] disabled:opacity-50"
+                  >
+                    Create Class
+                  </button>
+                </form>
+              )}
+              <div className="flex flex-wrap gap-2">
+                {selectedYear.classes.map((c) => (
+                  <span
+                    key={c.id}
+                    className="rounded-xl border border-black/[0.06] bg-[#F5F5F7] px-3 py-1.5 text-xs font-medium text-[#1D1D1F]"
+                  >
+                    {c.title} {c.level?.title ? `(${c.level.title})` : ""}
+                  </span>
                 ))}
-              </select>
-              <select
-                required
-                value={subjectForm.majorId}
-                onChange={(e) => setSubjectForm((p) => ({ ...p, majorId: e.target.value }))}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm text-[#0F1F4B]"
-              >
-                <option value="">Select Major *</option>
-                {majors.map((m) => (
-                  <option key={m.id} value={m.id}>{m.majorCode} — {m.majorName}</option>
-                ))}
-              </select>
-              <button
-                type="submit"
-                disabled={busy || levels.length === 0 || majors.length === 0}
-                className="rounded-xl bg-[#0F1F4B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E3A8A] disabled:opacity-50"
-              >
-                Save Subject
-              </button>
-            </form>
-
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-[#0F1F4B] text-white">
-                  <tr>
-                    <th className="px-4 py-3 font-semibold">Subject Code</th>
-                    <th className="px-4 py-3 font-semibold">Subject Name</th>
-                    <th className="px-4 py-3 font-semibold">Level</th>
-                    <th className="px-4 py-3 font-semibold">Major</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {subjects.length === 0 ? (
-                    <tr><td colSpan={4} className="px-4 py-8 text-center text-slate-500">No subjects found.</td></tr>
-                  ) : subjects.map((s) => (
-                    <tr key={s.id} className="hover:bg-slate-50">
-                      <td className="px-4 py-3 font-semibold text-[#0F1F4B]">{s.subjectCode}</td>
-                      <td className="px-4 py-3 text-slate-700">{s.subjectName}</td>
-                      <td className="px-4 py-3 text-slate-700">{s.level?.levelName || s.levelId}</td>
-                      <td className="px-4 py-3 text-slate-700">{s.major?.majorName || s.majorId}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                {selectedYear.classes.length === 0 && (
+                  <span className="text-xs text-[#6E6E73]">No classes assigned to this academic year yet.</span>
+                )}
+              </div>
+            </section>
+              </>
+            )}
           </div>
         )}
-
-        {tab === "calendars" && (
-          <div className="space-y-4">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void runCreate(
-                  "calendars",
-                  calForm,
-                  () => setCalForm({ batchId: "", timelineTitle: "", startDate: "", endDate: "" }),
-                  "Calendar entry"
-                );
-              }}
-              className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-5"
-            >
-              <select
-                required
-                value={calForm.batchId}
-                onChange={(e) => setCalForm((p) => ({ ...p, batchId: e.target.value }))}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm text-[#0F1F4B]"
-              >
-                <option value="">Select Batch *</option>
-                {batches.map((b) => (
-                  <option key={b.id} value={b.id}>{b.batchCode}</option>
-                ))}
-              </select>
-              <input
-                required
-                placeholder="Timeline Title (e.g. Term 1)"
-                value={calForm.timelineTitle}
-                onChange={(e) => setCalForm((p) => ({ ...p, timelineTitle: e.target.value }))}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm text-[#0F1F4B]"
-              />
-              <input
-                required
-                type="date"
-                value={calForm.startDate}
-                onChange={(e) => setCalForm((p) => ({ ...p, startDate: e.target.value }))}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm text-[#0F1F4B]"
-              />
-              <input
-                required
-                type="date"
-                value={calForm.endDate}
-                onChange={(e) => setCalForm((p) => ({ ...p, endDate: e.target.value }))}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm text-[#0F1F4B]"
-              />
-              <button
-                type="submit"
-                disabled={busy || batches.length === 0}
-                className="rounded-xl bg-[#0F1F4B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E3A8A] disabled:opacity-50"
-              >
-                Save Timeline
-              </button>
-            </form>
-
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-[#0F1F4B] text-white">
-                  <tr>
-                    <th className="px-4 py-3 font-semibold">Batch</th>
-                    <th className="px-4 py-3 font-semibold">Timeline Title</th>
-                    <th className="px-4 py-3 font-semibold">Start Date</th>
-                    <th className="px-4 py-3 font-semibold">End Date</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {calendars.length === 0 ? (
-                    <tr><td colSpan={4} className="px-4 py-8 text-center text-slate-500">No calendar entries found.</td></tr>
-                  ) : calendars.map((c) => (
-                    <tr key={c.id} className="hover:bg-slate-50">
-                      <td className="px-4 py-3 font-semibold text-[#0F1F4B]">{c.batch?.batchCode || c.batchId}</td>
-                      <td className="px-4 py-3 text-slate-700">{c.timelineTitle}</td>
-                      <td className="px-4 py-3 text-slate-700">{isoDay(c.startDate)}</td>
-                      <td className="px-4 py-3 text-slate-700">{isoDay(c.endDate)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+        {selectedYear && selectedYearSection === "calendar" && (
+          <>
+            <AcademicYearArchivePanel
+              academicYearId={selectedYear.id}
+              academicYearLabel={selectedYear.label}
+              isClosed={selectedYear.isClosed}
+            />
+            <MonthlyRecordsPanel
+              academicYearId={selectedYear.id}
+              academicYearLabel={selectedYear.label}
+            />
+          </>
+        )}
+        {selectedYear && showCloseYearModal && (
+          <CloseYearConfirmModal
+            academicYearId={selectedYear.id}
+            academicYearLabel={selectedYear.label}
+            onClose={() => setShowCloseYearModal(false)}
+            onClosed={async () => {
+              setShowCloseYearModal(false);
+              setMsg(`Academic year "${selectedYear.label}" closed and snapshotted (read-only).`);
+              await load(selectedYear.id);
+            }}
+          />
+        )}
+        {showImportYears && (
+          <ImportDrawer
+            open={showImportYears}
+            kind="ACADEMIC_YEARS"
+            endpoint="/api/academics/import/years"
+            title="Import Academic Years"
+            onClose={() => setShowImportYears(false)}
+            onImported={async (_batchId, summary) => {
+              setMsg(`Imported ${summary.create} created, ${summary.update} updated.`);
+              await load();
+            }}
+          />
         )}
       </div>
     </AdminShell>
