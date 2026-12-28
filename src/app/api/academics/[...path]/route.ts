@@ -4,6 +4,235 @@ import { getAccessToken } from "@/lib/auth";
 
 const BACKEND_URL = BACKEND_API_URL;
 
+const WEEKDAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+const STATUS_TO_UI: Record<string, "PRESENT" | "LEAVE" | "ABSENT"> = {
+  PRESENT: "PRESENT",
+  LATE: "PRESENT",
+  EXCUSED: "LEAVE",
+  ABSENT: "ABSENT",
+};
+const STATUS_TO_V2: Record<string, "PRESENT" | "EXCUSED" | "ABSENT"> = {
+  PRESENT: "PRESENT",
+  LEAVE: "EXCUSED",
+  ABSENT: "ABSENT",
+};
+
+async function fetchV2Array(path: string, headers: Record<string, string>): Promise<Array<Record<string, unknown>>> {
+  const res = await fetch(`${BACKEND_URL}${path}`, { method: "GET", headers, cache: "no-store" });
+  if (!res.ok) return [];
+  const data = await res.json().catch(() => []);
+  return Array.isArray(data) ? (data as Array<Record<string, unknown>>) : [];
+}
+
+function buildMonthDates(month: string): Array<{ date: string; weekday: string }> {
+  const m = /^(\d{4})-(\d{2})$/.exec(month);
+  if (!m) return [];
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const daysInMonth = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+  const out: Array<{ date: string; weekday: string }> = [];
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dt = new Date(Date.UTC(y, mo - 1, d));
+    out.push({
+      date: `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`,
+      weekday: WEEKDAYS[dt.getUTCDay()],
+    });
+  }
+  return out;
+}
+
+async function handleStudentAttendanceWorkflow(
+  req: NextRequest,
+  joined: string,
+  headers: Record<string, string>,
+  rawBody?: string,
+) {
+  if (joined === "cohorts" && req.method === "GET") {
+    const academicYearId = req.nextUrl.searchParams.get("academicYearId") || "";
+    const [batches, schedules, students] = await Promise.all([
+      fetchV2Array("/resources/batches", headers),
+      fetchV2Array("/scheduling/schedules", headers),
+      fetchV2Array("/users/students", headers),
+    ]);
+    const years = batches.map((b) => ({
+      id: String(b.id),
+      label: String(b.batchCode ?? b.id),
+      batchSeries: null,
+      isCurrent: true,
+      startDate: b.startDate ? String(b.startDate).slice(0, 10) : undefined,
+      endDate: b.endDate ? String(b.endDate).slice(0, 10) : undefined,
+    }));
+    const activeBatches = academicYearId
+      ? batches.filter((b) => String(b.id) === academicYearId)
+      : batches;
+    const cohorts = activeBatches.map((b) => {
+      const bId = String(b.id);
+      const level = (b.level || {}) as Record<string, unknown>;
+      const batchSchedules = schedules.filter((s) => String(s.batchId) === bId);
+      const subjectIds = new Set(batchSchedules.map((s) => String(s.subjectId)));
+      const enrolledStudents = students.filter((st) => {
+        const enrs = Array.isArray(st.enrollments) ? (st.enrollments as Array<Record<string, unknown>>) : [];
+        return enrs.some((e) => String(e.batchId) === bId && String(e.status || "ACTIVE") === "ACTIVE");
+      });
+      return {
+        id: bId,
+        classCode: String(b.batchCode ?? bId),
+        title: String(b.batchCode ?? bId),
+        room: null,
+        studentCount: enrolledStudents.length,
+        subjectCount: subjectIds.size,
+        level: level.id ? { id: String(level.id), title: String(level.levelName ?? level.levelCode ?? "") } : null,
+        academicYear: {
+          id: bId,
+          label: String(b.batchCode ?? bId),
+          batchSeries: null,
+          isCurrent: true,
+        },
+      };
+    });
+    return NextResponse.json({ years, cohorts });
+  }
+
+  if (joined === "attendance-workflow/month" && req.method === "GET") {
+    const batchId = req.nextUrl.searchParams.get("classId") || "";
+    const month = req.nextUrl.searchParams.get("month") || "";
+    const [schedules, students, attRows] = await Promise.all([
+      fetchV2Array(`/scheduling/schedules?batchId=${encodeURIComponent(batchId)}`, headers),
+      fetchV2Array("/users/students", headers),
+      fetchV2Array(`/scheduling/attendance/student?from=${encodeURIComponent(`${month}-01`)}&to=${encodeURIComponent(`${month}-31`)}`, headers),
+    ]);
+    const activeStudents = students.filter((st) => {
+      const enrs = Array.isArray(st.enrollments) ? (st.enrollments as Array<Record<string, unknown>>) : [];
+      return enrs.some((e) => String(e.batchId) === batchId && String(e.status || "ACTIVE") === "ACTIVE");
+    });
+    const attMap = new Map<string, "PRESENT" | "LEAVE" | "ABSENT">();
+    const enteredSet = new Set<string>();
+    for (const row of attRows) {
+      const key = `${String(row.attendanceDate)}|${String(row.scheduleId)}|${String(row.studentId)}`;
+      attMap.set(key, STATUS_TO_UI[String(row.status)] || "PRESENT");
+      enteredSet.add(`${String(row.attendanceDate)}|${String(row.scheduleId)}`);
+    }
+    const dates = buildMonthDates(month);
+    const days = dates
+      .map(({ date, weekday }) => {
+        const daySchedules = schedules.filter((s) => String(s.dayOfWeek || "").toUpperCase() === weekday);
+        if (daySchedules.length === 0) return null;
+        return {
+          date,
+          weekday,
+          sessions: daySchedules.map((s) => {
+            const sId = String(s.id);
+            const subj = (s.subject || {}) as Record<string, unknown>;
+            return {
+              scheduleId: sId,
+              courseId: s.subjectId ? String(s.subjectId) : null,
+              date,
+              startTime: String(s.startTime || ""),
+              endTime: String(s.endTime || ""),
+              subject: String(subj.subjectName ?? subj.subjectCode ?? "Subject"),
+              majorsKey: "",
+              combined: false,
+              entered: enteredSet.has(`${date}|${sId}`),
+              cancelled: false,
+              roster: activeStudents.map((st) => {
+                const u = (st.user || {}) as Record<string, unknown>;
+                const stId = String(st.id);
+                return {
+                  studentId: stId,
+                  name: String(u.name ?? st.studentCode ?? stId),
+                  className: String(st.studentCode ?? ""),
+                  status: attMap.get(`${date}|${sId}|${stId}`) || "PRESENT",
+                };
+              }),
+            };
+          }),
+        };
+      })
+      .filter(Boolean);
+    return NextResponse.json({ days });
+  }
+
+  if (joined === "attendance-workflow/live" && req.method === "GET") {
+    const batchId = req.nextUrl.searchParams.get("classId") || "";
+    const month = req.nextUrl.searchParams.get("month") || "ALL";
+    const qs = month && month !== "ALL"
+      ? `?from=${encodeURIComponent(`${month}-01`)}&to=${encodeURIComponent(`${month}-31`)}`
+      : "";
+    const [students, attRows] = await Promise.all([
+      fetchV2Array("/users/students", headers),
+      fetchV2Array(`/scheduling/attendance/student${qs}`, headers),
+    ]);
+    const activeStudents = students.filter((st) => {
+      const enrs = Array.isArray(st.enrollments) ? (st.enrollments as Array<Record<string, unknown>>) : [];
+      return enrs.some((e) => String(e.batchId) === batchId && String(e.status || "ACTIVE") === "ACTIVE");
+    });
+    const rows = activeStudents.map((st) => {
+      const stId = String(st.id);
+      const u = (st.user || {}) as Record<string, unknown>;
+      const mine = attRows.filter((r) => {
+        const sch = (r.schedule || {}) as Record<string, unknown>;
+        return String(r.studentId) === stId && String(sch.batchId) === batchId;
+      });
+      const present = mine.filter((r) => r.status === "PRESENT" || r.status === "LATE").length;
+      const leave = mine.filter((r) => r.status === "EXCUSED").length;
+      const absent = mine.filter((r) => r.status === "ABSENT").length;
+      const total = present + leave + absent;
+      return {
+        studentId: stId,
+        name: String(u.name ?? st.studentCode ?? stId),
+        total,
+        present,
+        leave,
+        absent,
+        presentPct: total > 0 ? present / total : null,
+      };
+    });
+    const withData = rows.filter((r) => r.presentPct !== null);
+    const avgPresentPct =
+      withData.length > 0
+        ? withData.reduce((sum, r) => sum + (r.presentPct ?? 0), 0) / withData.length
+        : null;
+    return NextResponse.json({ rows, totalStudents: rows.length, avgPresentPct });
+  }
+
+  if (joined === "attendance-workflow/month/save" && req.method === "POST") {
+    const parsed = rawBody ? (JSON.parse(rawBody) as { sessions?: Array<{ scheduleId: string; date: string; action: string; entries: Array<{ studentId: string | number; status: string }> }> }) : {};
+    const sessions = Array.isArray(parsed.sessions) ? parsed.sessions : [];
+    let saved = 0;
+    let absences = 0;
+    let cancelled = 0;
+    for (const s of sessions) {
+      if (s.action === "cancel") {
+        cancelled++;
+        continue;
+      }
+      for (const entry of s.entries || []) {
+        const status = STATUS_TO_V2[entry.status] || "PRESENT";
+        if (status === "ABSENT") absences++;
+        const res = await fetch(`${BACKEND_URL}/scheduling/attendance/student`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            studentId: String(entry.studentId),
+            scheduleId: s.scheduleId,
+            attendanceDate: s.date,
+            status,
+          }),
+          cache: "no-store",
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({ message: "Failed to save attendance" }));
+          return NextResponse.json(errData, { status: res.status });
+        }
+      }
+      saved++;
+    }
+    return NextResponse.json({ saved, absences, cancelled });
+  }
+
+  return null;
+}
+
 async function proxy(req: NextRequest, segments: string[]) {
   const token = await getAccessToken();
   const headers: Record<string, string> = {};
@@ -21,6 +250,9 @@ async function proxy(req: NextRequest, segments: string[]) {
   if (joined.startsWith("import-batches")) {
     return NextResponse.json({ items: [], total: 0, page: 1, limit: 20 });
   }
+
+  const workflowResp = await handleStudentAttendanceWorkflow(req, joined, headers, body);
+  if (workflowResp) return workflowResp;
 
   let targetPath = `/resources/${segments.map(encodeURIComponent).join("/")}`;
   const isYearsRoute =

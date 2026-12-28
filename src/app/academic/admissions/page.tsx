@@ -149,9 +149,9 @@ export default function AcademicAdmissionsPage() {
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold text-[#1D1D1F]">Admissions &amp; Placement Quizzes</h1>
+            <h1 className="text-xl font-bold text-[#1D1D1F]">Admissions &amp; Placement Tests</h1>
             <p className="text-xs text-[#6E6E73]">
-              Manage placement quiz questions (shared with the placement test mini-app) and review submitted tests.
+              Manage placement test questions and review submitted tests.
             </p>
           </div>
           <div className="flex gap-2">
@@ -166,7 +166,7 @@ export default function AcademicAdmissionsPage() {
                     : "border border-black/[0.1] bg-white text-[#1D1D1F] hover:bg-black/[0.04]"
                 }`}
               >
-                {t === "tests" ? "Test Reviews" : "Quiz Questions"}
+                {t === "tests" ? "Test Reviews" : "Placement Test Questions"}
               </button>
             ))}
           </div>

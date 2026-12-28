@@ -62,6 +62,8 @@ export const PLANNED_FEATURES = [
   { label: "Data Imports", status: "Planned" },
   { label: "Invoices", status: "Planned" },
   { label: "Expenses", status: "Planned" },
+  { label: "Admissions & Placement Tests (Academic)", status: "Planned" },
+  { label: "Admissions & Enrollment (Student Service)", status: "Planned" },
 ] as const;
 
 export const CORE_MENU_REGISTRY: readonly NavMenuItem[] = [
@@ -115,13 +117,6 @@ export const CORE_MENU_REGISTRY: readonly NavMenuItem[] = [
     appGroup: "student-service",
     allowedRoles: [...FULL_ADMIN_ROLES, ...SS_ROLES],
   },
-  {
-    href: "/student-service/admissions",
-    label: "Admissions & Enrollment",
-    icon: "directory",
-    appGroup: "student-service",
-    allowedRoles: [...FULL_ADMIN_ROLES, ...SS_ROLES],
-  },
   // ---- 2. Academic App (v2 table names) ----
   {
     href: "/academic/calendar",
@@ -171,13 +166,6 @@ export const CORE_MENU_REGISTRY: readonly NavMenuItem[] = [
     icon: "directory",
     appGroup: "academic",
     allowedRoles: [...FULL_ADMIN_ROLES, ...AC_ROLES, "TEACHER"],
-  },
-  {
-    href: "/academic/admissions",
-    label: "Admissions & Quizzes",
-    icon: "directory",
-    appGroup: "academic",
-    allowedRoles: [...FULL_ADMIN_ROLES, ...AC_ROLES],
   },
   // ---- 3. Finance App ----
   {
