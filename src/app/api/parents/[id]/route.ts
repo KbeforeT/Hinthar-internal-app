@@ -17,7 +17,7 @@ export async function DELETE(
   const { id } = await context.params;
   const token = await getAccessToken();
   try {
-    const res = await fetch(`${BACKEND_URL}/parents/` + encodeURIComponent(id), {
+    const res = await fetch(`${BACKEND_URL}/users/parents/` + encodeURIComponent(id), {
       method: "DELETE",
       headers: authHeaders(token),
     });

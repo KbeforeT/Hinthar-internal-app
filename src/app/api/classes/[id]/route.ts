@@ -19,14 +19,14 @@ async function forwardUpdate(
   const token = await getAccessToken();
   try {
     const body = await req.json();
-    let res = await fetch(`${BACKEND_URL}/classes/${encodeURIComponent(id)}`, {
+    let res = await fetch(`${BACKEND_URL}/resources/classrooms/${encodeURIComponent(id)}`, {
       method,
       headers: authHeaders(token),
       body: JSON.stringify(body),
     });
     // Fallback to PUT if backend rejects PATCH with 405
     if ((res.status === 404 || res.status === 405) && method === "PATCH") {
-      res = await fetch(`${BACKEND_URL}/classes/${encodeURIComponent(id)}`, {
+      res = await fetch(`${BACKEND_URL}/resources/classrooms/${encodeURIComponent(id)}`, {
         method: "PUT",
         headers: authHeaders(token),
         body: JSON.stringify(body),
@@ -60,7 +60,7 @@ export async function DELETE(
   const { id } = await context.params;
   const token = await getAccessToken();
   try {
-    const res = await fetch(`${BACKEND_URL}/classes/` + encodeURIComponent(id), {
+    const res = await fetch(`${BACKEND_URL}/resources/classrooms/` + encodeURIComponent(id), {
       method: "DELETE",
       headers: authHeaders(token),
     });

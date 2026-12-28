@@ -18,7 +18,7 @@ export async function PATCH(
   const token = await getAccessToken();
   try {
     const body = await req.json();
-    const res = await fetch(`${BACKEND_URL}/courses/` + encodeURIComponent(id), {
+    const res = await fetch(`${BACKEND_URL}/resources/subjects/` + encodeURIComponent(id), {
       method: "PATCH",
       headers: authHeaders(token),
       body: JSON.stringify(body),
@@ -37,7 +37,7 @@ export async function DELETE(
   const { id } = await context.params;
   const token = await getAccessToken();
   try {
-    const res = await fetch(`${BACKEND_URL}/courses/` + encodeURIComponent(id), {
+    const res = await fetch(`${BACKEND_URL}/resources/subjects/` + encodeURIComponent(id), {
       method: "DELETE",
       headers: authHeaders(token),
     });

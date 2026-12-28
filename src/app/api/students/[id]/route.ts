@@ -15,7 +15,7 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
   try {
     const { id } = await context.params;
     const body = await req.json();
-    const res = await fetch(`${BACKEND_URL}/student-management/${encodeURIComponent(id)}`, {
+    const res = await fetch(`${BACKEND_URL}/users/students/${encodeURIComponent(id)}`, {
       method: "PATCH",
       headers: buildHeaders(accessToken),
       body: JSON.stringify(body),
@@ -31,7 +31,7 @@ export async function DELETE(_req: NextRequest, context: { params: Promise<{ id:
   const accessToken = await getAccessToken();
   try {
     const { id } = await context.params;
-    const res = await fetch(`${BACKEND_URL}/student-management/${encodeURIComponent(id)}`, {
+    const res = await fetch(`${BACKEND_URL}/users/students/${encodeURIComponent(id)}`, {
       method: "DELETE",
       headers: buildHeaders(accessToken),
     });

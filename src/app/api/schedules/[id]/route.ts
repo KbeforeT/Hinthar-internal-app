@@ -6,7 +6,7 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
-  return proxyToBackend(req, `/schedules/${encodeURIComponent(id)}`);
+  return proxyToBackend(req, `/scheduling/schedules/${encodeURIComponent(id)}`);
 }
 
 export async function DELETE(
@@ -14,5 +14,5 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
-  return proxyToBackend(req, `/schedules/${encodeURIComponent(id)}`);
+  return proxyToBackend(req, `/scheduling/schedules/${encodeURIComponent(id)}`);
 }

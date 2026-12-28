@@ -14,7 +14,7 @@ async function forwardUpdate(req: NextRequest, id: string, method: "PATCH" | "PU
   const token = await getAccessToken();
   try {
     const body = await req.json();
-    const res = await fetch(`${BACKEND_URL}/teachers/${encodeURIComponent(id)}`, {
+    const res = await fetch(`${BACKEND_URL}/resources/teachers/${encodeURIComponent(id)}`, {
       method,
       headers: authHeaders(token),
       body: JSON.stringify(body),
@@ -40,7 +40,7 @@ export async function DELETE(_req: NextRequest, context: { params: Promise<{ id:
   const { id } = await context.params;
   const token = await getAccessToken();
   try {
-    const res = await fetch(`${BACKEND_URL}/teachers/${encodeURIComponent(id)}`, {
+    const res = await fetch(`${BACKEND_URL}/resources/teachers/${encodeURIComponent(id)}`, {
       method: "DELETE",
       headers: authHeaders(token),
     });
