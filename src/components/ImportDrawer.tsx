@@ -587,13 +587,9 @@ export function ImportDrawer({
             <div className="text-xs text-emerald-900">
               Created: {commitResult.summary.create} · Updated: {commitResult.summary.update} · Skipped: {commitResult.summary.noop}
             </div>
-            <Link
-              href={`/data-imports?batchId=${encodeURIComponent(commitResult.batchId)}`}
-              onClick={handleClose}
-              className="inline-flex h-8 items-center rounded-xl border border-emerald-300 bg-white px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
-            >
-              View Batch in Data Imports
-            </Link>
+            <span className="inline-flex h-8 items-center rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-medium text-zinc-500">
+              Data Imports (Planned)
+            </span>
           </div>
         )}
       </div>

@@ -1,11 +1,8 @@
+import { BACKEND_API_URL } from "@/lib/backend-fetch";
 import { NextRequest, NextResponse } from "next/server";
 import { getAccessToken } from "@/lib/auth";
 
-const BACKEND_URL = (
-  process.env.BACKEND_V2_URL ||
-  process.env.BACKEND_API_URL?.replace(/\/api\/v1\/?$/, "") ||
-  "http://127.0.0.1:3001"
-).replace(/\/$/, "");
+const BACKEND_URL = BACKEND_API_URL;
 
 async function proxyGrading(req: NextRequest, pathSegments: string[]) {
   const token = await getAccessToken();

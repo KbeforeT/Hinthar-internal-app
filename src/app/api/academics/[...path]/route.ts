@@ -1,11 +1,8 @@
+import { BACKEND_API_URL } from "@/lib/backend-fetch";
 import { NextRequest, NextResponse } from "next/server";
 import { getAccessToken } from "@/lib/auth";
 
-const BACKEND_URL = (
-  process.env.BACKEND_V2_URL ||
-  process.env.BACKEND_API_URL?.replace(/\/api\/v1\/?$/, "") ||
-  "http://127.0.0.1:3001"
-).replace(/\/$/, "");
+const BACKEND_URL = BACKEND_API_URL;
 
 async function proxy(req: NextRequest, segments: string[]) {
   const token = await getAccessToken();
@@ -17,7 +14,7 @@ async function proxy(req: NextRequest, segments: string[]) {
 
   const joined = segments.join("/");
   const qs = req.nextUrl.search || "";
-  const body =
+  let body =
     req.method === "GET" || req.method === "DELETE" ? undefined : await req.text();
 
   // Data Imports removed from v2 SSOT schema
@@ -26,15 +23,50 @@ async function proxy(req: NextRequest, segments: string[]) {
   }
 
   let targetPath = `/resources/${segments.map(encodeURIComponent).join("/")}`;
+  const isYearsRoute =
+    joined === "years" || joined.startsWith("years/") || joined.startsWith("academic-years");
+
   if (joined === "teachers/overview") {
     targetPath = "/resources/teachers";
-  } else if (joined === "years" || joined.startsWith("years/") || joined.startsWith("academic-years")) {
+  } else if (isYearsRoute) {
     targetPath = "/resources/batches";
   } else if (joined.startsWith("calendar")) {
     targetPath = "/resources/calendars";
   }
 
   try {
+    // Translate v1 POST /academics/years payload -> v2 POST /resources/batches payload
+    if (isYearsRoute && req.method === "POST" && body) {
+      const parsed = JSON.parse(body) as Record<string, unknown>;
+      if (!parsed.batchCode) {
+        let levelId = typeof parsed.levelId === "string" ? parsed.levelId : "";
+        if (!levelId) {
+          const lvRes = await fetch(`${BACKEND_URL}/resources/levels`, {
+            method: "GET",
+            headers,
+            cache: "no-store",
+          });
+          const levels = (await lvRes.json().catch(() => [])) as Array<{ id?: string }>;
+          levelId = Array.isArray(levels) && levels[0]?.id ? String(levels[0].id) : "";
+        }
+        if (!levelId) {
+          return NextResponse.json(
+            { message: "Create at least one Level first before saving a Batch/Year." },
+            { status: 400 },
+          );
+        }
+        const label = String(parsed.label || "").trim();
+        const series = String(parsed.batchSeries || "").trim();
+        const batchCode = series && !label.includes(series) ? `${label}-${series}` : label;
+        body = JSON.stringify({
+          batchCode,
+          levelId,
+          startDate: parsed.startDate,
+          endDate: parsed.endDate,
+        });
+      }
+    }
+
     const res = await fetch(`${BACKEND_URL}${targetPath}${qs}`, {
       method: req.method,
       headers,
@@ -44,6 +76,26 @@ async function proxy(req: NextRequest, segments: string[]) {
 
     if (res.status === 204) return new NextResponse(null, { status: 204 });
     const data = await res.json().catch(() => ({}));
+
+    // Shape v2 Batch[] into v1 Year[] so the original UI renders without changes
+    if (isYearsRoute && req.method === "GET" && res.ok && Array.isArray(data)) {
+      return NextResponse.json(
+        data.map((b: Record<string, unknown>) => ({
+          id: b.id,
+          label: b.batchCode,
+          batchCode: b.batchCode,
+          batchSeries: null,
+          levelId: b.levelId,
+          level: b.level ?? null,
+          startDate: b.startDate,
+          endDate: b.endDate,
+          isCurrent: true,
+          isClosed: false,
+          terms: [],
+          classes: [],
+        })),
+      );
+    }
 
     if (joined === "teachers/overview" && res.ok && Array.isArray(data)) {
       return NextResponse.json({

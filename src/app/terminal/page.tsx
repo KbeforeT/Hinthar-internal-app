@@ -5,6 +5,13 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle, ArrowLeft, CheckCircle2, Loader2, Lock, QrCode } from "lucide-react";
 import { QrScanner, type QrScannerHandle } from "@/components/qr-scanner";
 import { useAuth } from "@/components/AuthProvider";
+import { toLocalDateString } from "@/lib/date-utils";
+
+interface CampusOption {
+  id: string;
+  name?: string;
+  campusName?: string;
+}
 
 interface QueueNotification {
   status: "success" | "error";
@@ -21,8 +28,27 @@ export default function TerminalPage() {
   const scannerRef = React.useRef<QrScannerHandle>(null);
   const [manualCode, setManualCode] = React.useState("");
   const [looking, setLooking] = React.useState(false);
+  const [campuses, setCampuses] = React.useState<CampusOption[]>([]);
+  const [campusId, setCampusId] = React.useState("");
   const [queueNoti, setQueueNoti] = React.useState<QueueNotification | null>(null);
   const resetTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  React.useEffect(() => {
+    let active = true;
+    fetch("/api/campuses", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((rows) => {
+        if (!active || !Array.isArray(rows)) return;
+        setCampuses(rows);
+        if (rows.length > 0 && rows[0]?.id) {
+          setCampusId((prev) => prev || String(rows[0].id));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const [unlockAction, setUnlockAction] = React.useState<null | { type: "route"; href: string }>(null);
   const [unlockPassword, setUnlockPassword] = React.useState("");
@@ -65,23 +91,37 @@ export default function TerminalPage() {
     }, unlockAfterMs);
   };
 
-  const lookup = async (payload: { check_in_token?: string; unique_code?: string }) => {
-    if (looking) return;
+  const lookup = async (qrCode: string) => {
+    const cleanQr = qrCode.trim();
+    if (looking || !cleanQr) return;
+    if (!campusId) {
+      showQueueNotification(
+        {
+          status: "error",
+          title: "Campus Required",
+          message: "Select a campus before scanning.",
+          time: new Date().toLocaleTimeString(),
+        },
+        2000
+      );
+      return;
+    }
     setLooking(true);
     try {
+      const checkinDate = toLocalDateString();
       const res = await fetch("/api/pending-scans", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ qrCode: cleanQr, campusId, checkinDate }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
         showQueueNotification(
           {
             status: "error",
             title: "Scan Rejected",
-            message: data.error || "Student not found or already checked in.",
+            message: data.error || data.message || "Invalid student QR code.",
             time: new Date().toLocaleTimeString(),
           },
           2000
@@ -94,8 +134,8 @@ export default function TerminalPage() {
         {
           status: "success",
           title: "Scanned Successfully",
-          studentName: data.item?.studentName || "Student Verified",
-          studentCode: data.item?.studentCode || payload.unique_code || "",
+          studentName: data.student?.user?.name || "Student Verified",
+          studentCode: data.student?.studentCode || cleanQr,
           message: "Sent to pending screen.",
           time: new Date().toLocaleTimeString(),
         },
@@ -140,6 +180,20 @@ export default function TerminalPage() {
             </div>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
+            {campuses.length > 0 && (
+              <select
+                value={campusId}
+                onChange={(e) => setCampusId(e.target.value)}
+                aria-label="Campus"
+                className="h-7 rounded-lg border border-black/[0.1] bg-white px-2 text-xs text-zinc-700"
+              >
+                {campuses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name || c.campusName || c.id}
+                  </option>
+                ))}
+              </select>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -206,7 +260,7 @@ export default function TerminalPage() {
       <div className="mx-auto flex max-w-7xl flex-col gap-4 p-4 sm:p-6">
         <div className="flex flex-col gap-6 lg:flex-row">
           <div className="flex min-w-0 flex-1 flex-col">
-            <QrScanner ref={scannerRef} onScan={(token) => void lookup({ check_in_token: token })} />
+            <QrScanner ref={scannerRef} onScan={(token) => void lookup(token)} />
           </div>
 
           <div className="flex w-full shrink-0 flex-col gap-5 lg:w-[26rem]">
@@ -278,7 +332,7 @@ export default function TerminalPage() {
                   onChange={(e) => setManualCode(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && manualCode.trim()) {
-                      void lookup({ unique_code: manualCode.trim() });
+                      void lookup(manualCode.trim());
                     }
                   }}
                   className="h-9 flex-1 rounded-md border border-zinc-300 bg-transparent px-3 font-mono text-xs"
@@ -286,7 +340,7 @@ export default function TerminalPage() {
                 <button
                   type="button"
                   disabled={looking || !manualCode.trim()}
-                  onClick={() => void lookup({ unique_code: manualCode.trim() })}
+                  onClick={() => void lookup(manualCode.trim())}
                   className="h-9 rounded-md border border-zinc-300 px-3 font-mono text-xs uppercase"
                 >
                   Look Up

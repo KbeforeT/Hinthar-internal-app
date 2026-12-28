@@ -6,7 +6,32 @@ import { AdminShell } from "@/components/AdminShell";
 import { schoolDate } from "@/lib/date-utils";
 
 type CampusItem = { id: string; name: string };
-type StudentItem = { id: number; uniqueCode: string; name: string; className?: string | null };
+type EnrollmentOption = {
+  id: string;
+  status?: string;
+  batch?: { batchCode?: string } | null;
+  level?: { levelName?: string; levelCode?: string } | null;
+  major?: { majorName?: string } | null;
+};
+type StudentItem = {
+  id: string;
+  uniqueCode?: string;
+  studentCode?: string;
+  name: string;
+  className?: string | null;
+  enrollments?: EnrollmentOption[];
+};
+type PaymentStatusValue = "PENDING" | "PAID" | "OVERDUE";
+type V2PaymentItem = {
+  id: string;
+  studentId: string;
+  enrollmentId: string;
+  amount: string | number;
+  paymentDate: string;
+  status: PaymentStatusValue;
+  student?: { id: string; studentCode?: string; user?: { id: string; name: string; email: string } } | null;
+  enrollment?: EnrollmentOption | null;
+};
 type FeeItem = {
   id: string;
   title: string;
@@ -83,6 +108,15 @@ export default function FinancePage() {
   const [invoices, setInvoices] = useState<InvoiceItem[]>([]);
   const [expenses, setExpenses] = useState<ExpenseItem[]>([]);
   const [fees, setFees] = useState<FeeItem[]>([]);
+  const [v2Payments, setV2Payments] = useState<V2PaymentItem[]>([]);
+  const [paymentStatusFilter, setPaymentStatusFilter] = useState<"" | PaymentStatusValue>("");
+  const [newPaymentForm, setNewPaymentForm] = useState(() => ({
+    studentId: "",
+    enrollmentId: "",
+    amount: "",
+    paymentDate: schoolDate(),
+    status: "PENDING" as PaymentStatusValue,
+  }));
 
   const [error, setError] = useState("");
   const [banner, setBanner] = useState("");
@@ -120,28 +154,26 @@ export default function FinancePage() {
       const qs = new URLSearchParams({ month });
       if (campusId) qs.set("campusId", campusId);
 
-      const [sumRes, invRes, expRes, feeRes, cmpRes, stRes] = await Promise.all([
-        fetch(`/api/finance/summary?${qs.toString()}`, { cache: "no-store" }),
-        fetch(`/api/finance/invoices${campusId ? `?campusId=${encodeURIComponent(campusId)}` : ""}`, { cache: "no-store" }),
-        fetch(`/api/finance/expenses?${qs.toString()}`, { cache: "no-store" }),
-        fetch("/api/finance/fee-structures", { cache: "no-store" }),
+      const pQs = paymentStatusFilter ? `?status=${encodeURIComponent(paymentStatusFilter)}` : "";
+      const [payRes, cmpRes, stRes] = await Promise.all([
+        fetch(`/api/finance/payments${pQs}`, { cache: "no-store" }),
         fetch("/api/campuses", { cache: "no-store" }),
         fetch("/api/students", { cache: "no-store" }),
       ]);
 
-      const [sumData, invData, expData, feeData, cmpData, stData] = await Promise.all([
-        sumRes.json().catch(() => null),
-        invRes.json().catch(() => []),
-        expRes.json().catch(() => []),
-        feeRes.json().catch(() => []),
+      const [payData, cmpData, stData] = await Promise.all([
+        payRes.json().catch(() => []),
         cmpRes.json().catch(() => []),
-        stRes.json().catch(() => ({})),
+        stRes.json().catch(() => []),
       ]);
 
-      if (sumRes.ok && sumData) setSummary(sumData);
-      setInvoices(Array.isArray(invData) ? invData : []);
-      setExpenses(Array.isArray(expData) ? expData : []);
-      setFees(Array.isArray(feeData) ? feeData : []);
+      if (!payRes.ok) {
+        const msg = Array.isArray(payData?.message)
+          ? payData.message.join(", ")
+          : payData?.message || "Failed to load payments.";
+        setError(msg);
+      }
+      setV2Payments(Array.isArray(payData) ? payData : []);
       setCampuses(Array.isArray(cmpData) ? cmpData : []);
       const stList = Array.isArray(stData?.students)
         ? stData.students
@@ -152,7 +184,69 @@ export default function FinancePage() {
     } catch {
       setError("Failed to load finance data.");
     }
-  }, [month, campusId]);
+  }, [paymentStatusFilter]);
+
+  async function handleCreateV2Payment(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newPaymentForm.studentId || !newPaymentForm.enrollmentId || !newPaymentForm.amount) {
+      setError("Student, enrollment, and amount are required.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setBanner("");
+    try {
+      const res = await fetch("/api/finance/payments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          studentId: newPaymentForm.studentId,
+          enrollmentId: newPaymentForm.enrollmentId,
+          amount: Number(newPaymentForm.amount),
+          paymentDate: newPaymentForm.paymentDate,
+          status: newPaymentForm.status,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        const msg = Array.isArray(data?.message)
+          ? data.message.join(", ")
+          : data?.message || "Could not record payment.";
+        setError(msg);
+      } else {
+        setBanner("Payment recorded.");
+        setNewPaymentForm((p) => ({ ...p, amount: "" }));
+        await loadAll();
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleUpdatePaymentStatus(id: string, status: PaymentStatusValue) {
+    setBusy(true);
+    setError("");
+    setBanner("");
+    try {
+      const res = await fetch(`/api/finance/payments/${encodeURIComponent(id)}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        const msg = Array.isArray(data?.message)
+          ? data.message.join(", ")
+          : data?.message || "Could not update payment status.";
+        setError(msg);
+      } else {
+        setBanner(`Payment marked ${status}.`);
+        await loadAll();
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
@@ -299,24 +393,19 @@ export default function FinancePage() {
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 max-w-2xl">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveApp("accounting");
-                setTab("expenses");
-              }}
-              className="group flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-zinc-900 hover:shadow-md min-h-[128px]"
-            >
+            <div className="flex flex-col justify-between rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 p-4 text-left min-h-[128px]">
               <div>
-                <p className="text-sm font-bold text-zinc-900">Finance</p>
+                <div className="flex items-center gap-2">
+                  <p className="text-sm font-bold text-zinc-700">Invoices &amp; Expenses</p>
+                  <span className="rounded-full bg-zinc-200 px-2 py-0.5 text-[10px] font-semibold uppercase text-zinc-600">
+                    Planned
+                  </span>
+                </div>
                 <p className="mt-1 text-xs text-zinc-500">
-                  Monthly net summary, expenses &amp; fee structures.
+                  Planned for a future release.
                 </p>
               </div>
-              <span className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-[#2E4777] group-hover:underline">
-                Open &rarr;
-              </span>
-            </button>
+            </div>
 
             <button
               type="button"
@@ -329,7 +418,7 @@ export default function FinancePage() {
               <div>
                 <p className="text-sm font-bold text-zinc-900">Payment</p>
                 <p className="mt-1 text-xs text-zinc-500">
-                  Student invoices &amp; payment records.
+                  Student payment records &amp; verification.
                 </p>
               </div>
               <span className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-[#2E4777] group-hover:underline">
@@ -465,7 +554,199 @@ export default function FinancePage() {
           </div>
         )}
 
-        {tab === "invoices" && (
+        {activeApp === "payment" && (
+          <div className="space-y-4">
+            <form
+              onSubmit={handleCreateV2Payment}
+              className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-5 sm:grid-cols-6 sm:items-end"
+            >
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-600">Student *</label>
+                <select
+                  required
+                  value={newPaymentForm.studentId}
+                  onChange={(e) => {
+                    const sid = e.target.value;
+                    const stu = students.find((s) => s.id === sid);
+                    const firstEnr = stu?.enrollments?.[0]?.id ?? "";
+                    setNewPaymentForm((p) => ({ ...p, studentId: sid, enrollmentId: firstEnr }));
+                  }}
+                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                >
+                  <option value="">-- Select Student --</option>
+                  {students.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} ({s.uniqueCode || s.studentCode || s.id})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-600">Enrollment *</label>
+                <select
+                  required
+                  value={newPaymentForm.enrollmentId}
+                  onChange={(e) => setNewPaymentForm((p) => ({ ...p, enrollmentId: e.target.value }))}
+                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                >
+                  <option value="">-- Enrollment --</option>
+                  {(students.find((s) => s.id === newPaymentForm.studentId)?.enrollments || []).map((enr) => (
+                    <option key={enr.id} value={enr.id}>
+                      {enr.level?.levelName || enr.level?.levelCode || "Level"} · {enr.batch?.batchCode || enr.id.slice(0, 8)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-600">Amount (MMK) *</label>
+                <input
+                  type="number"
+                  required
+                  min={0}
+                  step="0.01"
+                  value={newPaymentForm.amount}
+                  onChange={(e) => setNewPaymentForm((p) => ({ ...p, amount: e.target.value }))}
+                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-600">Payment Date *</label>
+                <input
+                  type="date"
+                  required
+                  value={newPaymentForm.paymentDate}
+                  onChange={(e) => setNewPaymentForm((p) => ({ ...p, paymentDate: e.target.value }))}
+                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-600">Status</label>
+                <select
+                  value={newPaymentForm.status}
+                  onChange={(e) =>
+                    setNewPaymentForm((p) => ({ ...p, status: e.target.value as PaymentStatusValue }))
+                  }
+                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                >
+                  <option value="PENDING">PENDING</option>
+                  <option value="PAID">PAID</option>
+                  <option value="OVERDUE">OVERDUE</option>
+                </select>
+              </div>
+              <button
+                type="submit"
+                disabled={busy}
+                className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
+              >
+                + Record Payment
+              </button>
+            </form>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {(["", "PENDING", "PAID", "OVERDUE"] as const).map((st) => (
+                <button
+                  key={st || "ALL"}
+                  type="button"
+                  onClick={() => setPaymentStatusFilter(st)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    paymentStatusFilter === st
+                      ? "bg-zinc-900 text-white"
+                      : "border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
+                  }`}
+                >
+                  {st || "ALL"}
+                </button>
+              ))}
+            </div>
+
+            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase text-zinc-500">
+                  <tr>
+                    <th className="px-4 py-3">Date</th>
+                    <th className="px-4 py-3">Student</th>
+                    <th className="px-4 py-3">Enrollment</th>
+                    <th className="px-4 py-3">Amount</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Verify / Update</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-100">
+                  {v2Payments.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-4 py-8 text-center text-xs text-zinc-500">
+                        No payment records found.
+                      </td>
+                    </tr>
+                  ) : (
+                    v2Payments.map((p) => (
+                      <tr key={p.id} className="hover:bg-zinc-50">
+                        <td className="px-4 py-3 font-mono text-xs">{p.paymentDate}</td>
+                        <td className="px-4 py-3 font-medium text-zinc-900">
+                          {p.student?.user?.name || p.student?.studentCode || p.studentId}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-zinc-600">
+                          {p.enrollment?.level?.levelName || p.enrollment?.level?.levelCode || "—"}
+                          {p.enrollment?.batch?.batchCode ? ` · ${p.enrollment.batch.batchCode}` : ""}
+                        </td>
+                        <td className="px-4 py-3 font-mono text-xs">
+                          {Number(p.amount).toLocaleString()} MMK
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                              p.status === "PAID"
+                                ? "bg-emerald-100 text-emerald-700"
+                                : p.status === "OVERDUE"
+                                  ? "bg-red-100 text-red-700"
+                                  : "bg-amber-100 text-amber-700"
+                            }`}
+                          >
+                            {p.status}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right space-x-1.5">
+                          {p.status !== "PAID" && (
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => void handleUpdatePaymentStatus(p.id, "PAID")}
+                              className="rounded border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
+                            >
+                              Mark Paid
+                            </button>
+                          )}
+                          {p.status !== "OVERDUE" && p.status !== "PAID" && (
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => void handleUpdatePaymentStatus(p.id, "OVERDUE")}
+                              className="rounded border border-red-300 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50"
+                            >
+                              Overdue
+                            </button>
+                          )}
+                          {p.status !== "PENDING" && (
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => void handleUpdatePaymentStatus(p.id, "PENDING")}
+                              className="rounded border border-zinc-300 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50"
+                            >
+                              Pending
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {activeApp !== "payment" && tab === "invoices" && (
           <div className="space-y-4">
             <form
               onSubmit={handleCreateInvoice}

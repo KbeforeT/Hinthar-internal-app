@@ -1,7 +1,8 @@
+import { BACKEND_API_URL } from "@/lib/backend-fetch";
 import { NextRequest, NextResponse } from "next/server";
 import { createSessionCookie } from "@/lib/auth";
 
-const BACKEND_URL = process.env.BACKEND_API_URL || "http://127.0.0.1:8000/api/v1";
+const BACKEND_URL = BACKEND_API_URL;
 
 export async function POST(req: NextRequest) {
   try {
@@ -9,7 +10,7 @@ export async function POST(req: NextRequest) {
     const res = await fetch(`${BACKEND_URL}/auth/google`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ idToken: body?.idToken, appType: "internal" }),
+      body: JSON.stringify({ idToken: body?.idToken }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -29,8 +30,9 @@ export async function POST(req: NextRequest) {
     const userId = String(user.id ?? "");
     const userEmail = String(user.email ?? "");
     const userRole = String(user.role || "").trim().toUpperCase();
-    if (!userRole || !data?.accessToken) {
-      return NextResponse.json({ message: "Missing staff role on account." }, { status: 403 });
+    const ALLOWED_INTERNAL_ROLES = new Set(["SUPER_ADMIN", "STUDENT_SERVICE", "ACADEMIC", "FINANCE", "TEACHER"]);
+    if (!userRole || !data?.accessToken || !ALLOWED_INTERNAL_ROLES.has(userRole)) {
+      return NextResponse.json({ message: "Only staff accounts (Super Admin, Student Service, Academic, Finance) can sign in to the internal app." }, { status: 403 });
     }
     await createSessionCookie(
       { userId, email: userEmail, role: userRole },

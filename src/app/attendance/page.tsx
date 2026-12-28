@@ -1,268 +1,104 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
 import { WeeklyAbsenceAlertPanel } from "@/features/reports/WeeklyAbsenceAlertPanel";
-import { CoverCard, type CoverPresetId } from "@/components/CoverCard";
-import { cachedFetchJson } from "@/lib/client-cache";
+import { schoolDate } from "@/lib/date-utils";
 
-type AcademicYearOpt = {
+type StudentOpt = { id: string; name?: string; studentCode?: string; uniqueCode?: string };
+type ScheduleOpt = {
   id: string;
-  label: string;
-  batchSeries?: string | null;
-  isCurrent?: boolean;
-  startDate?: string;
-  endDate?: string;
-};
-
-type CohortCard = {
-  id: string;
-  classCode: string;
-  title: string;
-  room?: string | null;
-  studentCount: number;
-  subjectCount: number;
-  level?: { id: string; title: string } | null;
-  academicYear?: AcademicYearOpt | null;
-};
-
-type MonthOpt = { value: string; label: string };
-
-type AttendanceStatus = "PRESENT" | "LEAVE" | "ABSENT";
-
-type MonthSession = {
-  scheduleId: string;
-  courseId: string | null;
-  date: string;
+  dayOfWeek: string;
   startTime: string;
   endTime: string;
-  subject: string;
-  majorsKey: string;
-  combined: boolean;
-  entered: boolean;
-  cancelled: boolean;
-  wasEntered?: boolean;
-  skip?: boolean;
-  roster: Array<{ studentId: number; name: string; className: string; status: AttendanceStatus }>;
+  batch?: { batchCode?: string; level?: { levelName?: string } } | null;
+  subject?: { subjectName?: string } | null;
+  classRoom?: { classCode?: string } | null;
+};
+type StudentAttRow = {
+  id: string;
+  attendanceDate: string;
+  status: "PRESENT" | "ABSENT" | "LATE" | "EXCUSED";
+  student?: { id: string; user?: { name?: string } } | null;
+  schedule?: ScheduleOpt | null;
 };
 
-type MonthDay = {
-  date: string;
-  weekday: string;
-  sessions: MonthSession[];
+const STATUS_BADGE: Record<string, string> = {
+  PRESENT: "bg-emerald-100 text-emerald-700",
+  ABSENT: "bg-red-100 text-red-700",
+  LATE: "bg-amber-100 text-amber-700",
+  EXCUSED: "bg-zinc-200 text-zinc-700",
 };
 
-type LiveRow = {
-  studentId: number;
-  name: string;
-  total: number;
-  present: number;
-  leave?: number;
-  absent: number;
-  presentPct: number | null;
-};
-
-const PRESETS: CoverPresetId[] = [
-  "sky-plaid",
-  "cobalt-pixels",
-  "ochre-triangles",
-  "slate-circles",
-  "amber-hex",
-  "cool-facets",
-];
-
-const MONTH_NAMES = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
-
-function pctClass(pct: number | null) {
-  if (pct === null) return { text: "text-[#86868B]", bar: "bg-zinc-300" };
-  if (pct >= 0.9) return { text: "text-[#248A3D]", bar: "bg-[#34C759]" };
-  if (pct >= 0.75) return { text: "text-[#B26A00]", bar: "bg-[#FF9500]" };
-  return { text: "text-[#D70015]", bar: "bg-[#FF3B30]" };
+function scheduleLabel(s?: ScheduleOpt | null): string {
+  if (!s) return "—";
+  return `${s.dayOfWeek} ${s.startTime}-${s.endTime} · ${s.subject?.subjectName || "Subject"} (${s.batch?.batchCode || s.classRoom?.classCode || ""})`;
 }
 
 export default function AttendancePage() {
-  // Screen 1 -> Screen 2 -> Screen 3 drilldown
-  const [years, setYears] = useState<AcademicYearOpt[]>([]);
-  const [selectedBatch, setSelectedBatch] = useState<AcademicYearOpt | null>(null);
-  const [selectedYearId, setSelectedYearId] = useState("");
-  const [cohorts, setCohorts] = useState<CohortCard[]>([]);
-  const [loadingCohorts, setLoadingCohorts] = useState(true);
+  const [students, setStudents] = useState<StudentOpt[]>([]);
+  const [schedules, setSchedules] = useState<ScheduleOpt[]>([]);
+  const [rows, setRows] = useState<StudentAttRow[]>([]);
+  const [dateFilter, setDateFilter] = useState(() => schoolDate());
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [banner, setBanner] = useState("");
 
-  const [selectedCohort, setSelectedCohort] = useState<CohortCard | null>(null);
-  const [cohortTab, setCohortTab] = useState<"month" | "live">("month");
+  const [form, setForm] = useState(() => ({
+    studentId: "",
+    scheduleId: "",
+    attendanceDate: schoolDate(),
+    status: "PRESENT" as "PRESENT" | "ABSENT" | "LATE" | "EXCUSED",
+  }));
 
-  // Client-safe month options (populated inside useEffect to avoid Next.js 16 prerender new Date() error)
-  const [monthOptions, setMonthOptions] = useState<MonthOpt[]>([]);
-  const [monthValue, setMonthValue] = useState("");
-  const [monthLoading, setMonthLoading] = useState(false);
-  const [monthDays, setMonthDays] = useState<MonthDay[]>([]);
-  const [monthOpen, setMonthOpen] = useState<Record<string, boolean>>({});
-  const [monthConfirmOpen, setMonthConfirmOpen] = useState(false);
-  const [monthSaving, setMonthSaving] = useState(false);
-  const [monthBanner, setMonthBanner] = useState<{ ok: boolean; text: string } | null>(null);
-
-  // Current Attendance (% Rate) for the selected cohort
-  const [liveMonth, setLiveMonth] = useState("ALL");
-  const [liveLoading, setLiveLoading] = useState(false);
-  const [liveData, setLiveData] = useState<{
-    rows: LiveRow[];
-    totalStudents: number;
-    avgPresentPct: number | null;
-  } | null>(null);
+  const loadAll = useCallback(async () => {
+    try {
+      const qs = dateFilter ? `?date=${encodeURIComponent(dateFilter)}` : "";
+      const [stRes, scRes, attRes] = await Promise.all([
+        fetch("/api/students", { cache: "no-store" }),
+        fetch("/api/backend/scheduling/schedules", { cache: "no-store" }),
+        fetch(`/api/backend/scheduling/attendance/student${qs}`, { cache: "no-store" }),
+      ]);
+      const [stData, scData, attData] = await Promise.all([
+        stRes.json().catch(() => []),
+        scRes.json().catch(() => []),
+        attRes.json().catch(() => []),
+      ]);
+      setStudents(Array.isArray(stData) ? stData : []);
+      setSchedules(Array.isArray(scData) ? scData : []);
+      setRows(Array.isArray(attData) ? attData : []);
+    } catch {
+      setError("Failed to load student attendance.");
+    }
+  }, [dateFilter]);
 
   useEffect(() => {
-    const raf = requestAnimationFrame(() => {
-      const now = new Date();
-      const opts: MonthOpt[] = [];
-      const d = new Date(now.getFullYear(), now.getMonth(), 1);
-      for (let i = 0; i < 12; i++) {
-        const y = d.getFullYear();
-        const m = d.getMonth() + 1;
-        opts.push({
-          value: `${y}-${String(m).padStart(2, "0")}`,
-          label: `${MONTH_NAMES[m - 1]} ${y}`,
-        });
-        d.setMonth(d.getMonth() - 1);
-      }
-      setMonthOptions(opts);
-      const currentYm = opts[0]?.value ?? "";
-      setMonthValue(currentYm);
-      setLiveMonth(currentYm || "ALL");
-    });
+    const raf = requestAnimationFrame(() => void loadAll());
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [loadAll]);
 
-  useEffect(() => {
-    let active = true;
-    const qs = selectedYearId ? `?academicYearId=${encodeURIComponent(selectedYearId)}` : "";
-    void cachedFetchJson<{ years?: AcademicYearOpt[]; cohorts?: CohortCard[] }>(
-      `/api/academics/cohorts${qs}`,
-      { ttlMs: 120_000 }
-    )
-      .then(({ data: d }) => {
-        if (!active) return;
-        setYears(Array.isArray(d?.years) ? d.years : []);
-        setCohorts(Array.isArray(d?.cohorts) ? d.cohorts : []);
-        setLoadingCohorts(false);
-      })
-      .catch(() => {
-        if (active) setLoadingCohorts(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [selectedYearId]);
-
-  const loadMonthSessions = useCallback(async (cid: string, mv: string) => {
-    if (!cid || !mv) return;
-    setMonthLoading(true);
-    setMonthBanner(null);
-    setMonthOpen({});
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    setBanner("");
     try {
-      const res = await fetch(
-        `/api/academics/attendance-workflow/month?classId=${encodeURIComponent(cid)}&month=${encodeURIComponent(mv)}`,
-        { cache: "no-store" }
-      );
-      const data = await res.json().catch(() => ({}));
-      const rawDays: MonthDay[] = Array.isArray(data?.days) ? data.days : [];
-      rawDays.forEach((day) => {
-        day.sessions.forEach((s) => {
-          s.wasEntered = s.entered;
-          s.skip = s.cancelled;
-        });
-      });
-      setMonthDays(rawDays);
-    } finally {
-      setMonthLoading(false);
-    }
-  }, []);
-
-  const loadLiveAttendance = useCallback(async (cid: string, mv: string) => {
-    if (!cid) return;
-    setLiveLoading(true);
-    try {
-      const res = await fetch(
-        `/api/academics/attendance-workflow/live?classId=${encodeURIComponent(cid)}&month=${encodeURIComponent(mv)}`,
-        { cache: "no-store" }
-      );
-      const data = await res.json().catch(() => ({}));
-      setLiveData({
-        rows: Array.isArray(data?.rows) ? data.rows : [],
-        totalStudents: data?.totalStudents ?? 0,
-        avgPresentPct: data?.avgPresentPct ?? null,
-      });
-    } finally {
-      setLiveLoading(false);
-    }
-  }, []);
-
-  function openCohort(cohort: CohortCard) {
-    setSelectedCohort(cohort);
-    setCohortTab("month");
-    setMonthBanner(null);
-    if (monthValue) void loadMonthSessions(cohort.id, monthValue);
-  }
-
-  const monthStats = useMemo(() => {
-    let sessions = 0;
-    let absences = 0;
-    let cancelled = 0;
-    for (const day of monthDays) {
-      for (const s of day.sessions) {
-        if (s.skip) {
-          cancelled++;
-        } else {
-          sessions++;
-          for (const r of s.roster) {
-            if (r.status === "ABSENT") absences++;
-          }
-        }
-      }
-    }
-    return { sessions, absences, cancelled };
-  }, [monthDays]);
-
-  async function handleMonthSave() {
-    if (!selectedCohort) return;
-    setMonthSaving(true);
-    try {
-      const payload: Array<{
-        scheduleId: string;
-        date: string;
-        action: "save" | "cancel";
-        entries: Array<{ studentId: number; status: AttendanceStatus }>;
-      }> = [];
-      for (const day of monthDays) {
-        for (const s of day.sessions) {
-          payload.push({
-            scheduleId: s.scheduleId,
-            date: s.date,
-            action: s.skip ? "cancel" : "save",
-            entries: s.skip ? [] : s.roster.map((r) => ({ studentId: r.studentId, status: r.status })),
-          });
-        }
-      }
-      const res = await fetch("/api/academics/attendance-workflow/month/save", {
+      const res = await fetch("/api/backend/scheduling/attendance/student", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ classId: selectedCohort.id, month: monthValue, sessions: payload }),
+        body: JSON.stringify(form),
       });
-      const data = await res.json().catch(() => ({}));
-      setMonthConfirmOpen(false);
+      const data = await res.json().catch(() => null);
       if (!res.ok) {
-        setMonthBanner({ ok: false, text: data?.message || "Save failed." });
-        return;
+        const msg = Array.isArray(data?.message) ? data.message.join(", ") : data?.message;
+        setError(msg || "Could not mark student attendance.");
+      } else {
+        setBanner("Student attendance saved.");
+        setDateFilter(form.attendanceDate);
+        await loadAll();
       }
-      await loadMonthSessions(selectedCohort.id, monthValue);
-      setMonthBanner({
-        ok: true,
-        text: `Saved ${data.saved ?? 0} sessions, ${data.absences ?? 0} absences${data.cancelled ? `, ${data.cancelled} cancelled` : ""}.`,
-      });
     } finally {
-      setMonthSaving(false);
+      setBusy(false);
     }
   }
 
@@ -270,559 +106,145 @@ export default function AttendancePage() {
     <AdminShell title="Student Attendance">
       <div className="mx-auto max-w-4xl space-y-5">
         <WeeklyAbsenceAlertPanel />
-        {/* Screen 1: Batch List */}
-        {!selectedBatch && !selectedCohort && (
-          <div className="space-y-4">
+
+        <div className="space-y-4 rounded-2xl border border-black/[0.07] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)]">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-semibold text-[#1D1D1F]">Select Batch</h2>
+              <h2 className="text-base font-semibold text-[#1D1D1F]">Student Attendance</h2>
+              <p className="text-xs text-[#86868B]">
+                Mark and review student attendance per scheduled class session.
+              </p>
             </div>
-
-            {loadingCohorts && years.length === 0 ? (
-              <p className="py-8 text-center font-mono text-xs text-[#86868B]">Loading batches…</p>
-            ) : years.length === 0 ? (
-              <div className="rounded-2xl border border-black/[0.07] bg-white p-6 text-center text-sm text-[#86868B]">
-                No batches found.
-              </div>
-            ) : (
-              <div className="overflow-hidden rounded-2xl border border-black/[0.07] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)] divide-y divide-black/[0.06]">
-                {years.map((y) => (
-                  <button
-                    key={y.id}
-                    type="button"
-                    onClick={() => {
-                      setLoadingCohorts(true);
-                      setSelectedBatch(y);
-                      setSelectedYearId(y.id);
-                    }}
-                    className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition hover:bg-black/[0.025]"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[15px] font-semibold text-[#1D1D1F]">{y.label}</span>
-                        {y.batchSeries && (
-                          <span className="rounded-full bg-[#2E4777]/10 px-2.5 py-0.5 text-xs font-medium text-[#2E4777]">
-                            {y.batchSeries}
-                          </span>
-                        )}
-                        {y.isCurrent && (
-                          <span className="rounded-full bg-[#34C759]/15 px-2.5 py-0.5 text-xs font-medium text-[#248A3D]">
-                            Current
-                          </span>
-                        )}
-                      </div>
-                      {y.startDate && y.endDate && (
-                        <p className="mt-0.5 text-xs text-[#86868B]">
-                          {y.startDate} &rarr; {y.endDate}
-                        </p>
-                      )}
-                    </div>
-                    <span className="text-lg text-[#86868B]">&rsaquo;</span>
-                  </button>
-                ))}
-              </div>
-            )}
+            <input
+              type="date"
+              value={dateFilter}
+              onChange={(e) => setDateFilter(e.target.value)}
+              className="rounded-xl border border-black/[0.1] bg-white px-3 py-1.5 text-xs text-[#1D1D1F]"
+            />
           </div>
-        )}
 
-        {/* Screen 2: Cohort CoverCard Boxes */}
-        {selectedBatch && !selectedCohort && (
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                aria-label="Back to batches"
-                onClick={() => {
-                  setSelectedBatch(null);
-                  setSelectedYearId("");
-                }}
-                className="flex h-8 w-8 items-center justify-center rounded-xl border border-black/[0.08] bg-white text-sm text-[#1D1D1F] shadow-2xs hover:bg-black/[0.04]"
+          {error && (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
+              {error}
+            </div>
+          )}
+          {banner && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-700">
+              {banner}
+            </div>
+          )}
+
+          <form onSubmit={handleSave} className="grid gap-3 sm:grid-cols-5 sm:items-end">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#6E6E73]">Student *</label>
+              <select
+                required
+                value={form.studentId}
+                onChange={(e) => setForm((p) => ({ ...p, studentId: e.target.value }))}
+                className="w-full rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-xs"
               >
-                &larr;
-              </button>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-base font-semibold text-[#1D1D1F]">{selectedBatch.label}</h2>
-                  {selectedBatch.batchSeries && (
-                    <span className="rounded-full bg-[#2E4777]/10 px-2.5 py-0.5 text-xs font-medium text-[#2E4777]">
-                      {selectedBatch.batchSeries}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {loadingCohorts ? (
-              <p className="py-8 text-center font-mono text-xs text-[#86868B]">Loading classes…</p>
-            ) : cohorts.length === 0 ? (
-              <div className="rounded-2xl border border-black/[0.07] bg-white p-6 text-center text-sm text-[#86868B]">
-                No classes found.
-              </div>
-            ) : (
-              <div className="mx-auto grid max-w-3xl grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                {cohorts.map((c, idx) => (
-                  <CoverCard
-                    key={c.id}
-                    cardKey={`attendance:cohort:${c.id}`}
-                    title={c.title}
-                    subtitle={
-                      c.academicYear
-                        ? `${c.level?.title ?? c.classCode} · ${c.academicYear.batchSeries || c.academicYear.label}`
-                        : c.level?.title ?? c.classCode
-                    }
-                    footerText={`${c.studentCount} students · ${c.subjectCount} subjects`}
-                    defaultPreset={PRESETS[idx % PRESETS.length]}
-                    onClick={() => openCohort(c)}
-                  />
+                <option value="">-- Student --</option>
+                {students.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name || s.studentCode || s.id}
+                  </option>
                 ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Screen 3: Monthly Attendance Workflow for selected Class */}
-        {selectedCohort && (
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  aria-label="Back to classes"
-                  onClick={() => {
-                    setSelectedCohort(null);
-                    setMonthDays([]);
-                    setLiveData(null);
-                  }}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-black/[0.08] bg-white text-sm text-[#1D1D1F] shadow-2xs hover:bg-black/[0.04]"
+              </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-xs font-medium text-[#6E6E73]">Schedule *</label>
+              <select
+                required
+                value={form.scheduleId}
+                onChange={(e) => setForm((p) => ({ ...p, scheduleId: e.target.value }))}
+                className="w-full rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-xs"
+              >
+                <option value="">-- Schedule --</option>
+                {schedules.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {scheduleLabel(s)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#6E6E73]">Date &amp; Status</label>
+              <div className="flex gap-1">
+                <input
+                  type="date"
+                  required
+                  value={form.attendanceDate}
+                  onChange={(e) => setForm((p) => ({ ...p, attendanceDate: e.target.value }))}
+                  className="w-1/2 rounded-xl border border-black/[0.1] px-2 py-2 text-xs"
+                />
+                <select
+                  value={form.status}
+                  onChange={(e) =>
+                    setForm((p) => ({
+                      ...p,
+                      status: e.target.value as "PRESENT" | "ABSENT" | "LATE" | "EXCUSED",
+                    }))
+                  }
+                  className="w-1/2 rounded-xl border border-black/[0.1] bg-white px-2 py-2 text-xs"
                 >
-                  &larr;
-                </button>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-base font-semibold text-[#1D1D1F]">Class {selectedCohort.title}</h2>
-                    {selectedCohort.level && (
-                      <span className="rounded-full bg-black/[0.05] px-2.5 py-0.5 text-xs font-medium text-[#1D1D1F]">
-                        {selectedCohort.level.title}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1.5 rounded-xl bg-black/[0.05] p-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCohortTab("month");
-                    if (monthValue) void loadMonthSessions(selectedCohort.id, monthValue);
-                  }}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                    cohortTab === "month"
-                      ? "bg-white text-[#1D1D1F] shadow-2xs"
-                      : "text-[#86868B] hover:text-[#1D1D1F]"
-                  }`}
-                >
-                  Month Entry
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCohortTab("live");
-                    void loadLiveAttendance(selectedCohort.id, liveMonth);
-                  }}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                    cohortTab === "live"
-                      ? "bg-white text-[#1D1D1F] shadow-2xs"
-                      : "text-[#86868B] hover:text-[#1D1D1F]"
-                  }`}
-                >
-                  Current Attendance
-                </button>
+                  <option value="PRESENT">PRESENT</option>
+                  <option value="ABSENT">ABSENT</option>
+                  <option value="LATE">LATE</option>
+                  <option value="EXCUSED">EXCUSED</option>
+                </select>
               </div>
             </div>
+            <button
+              type="submit"
+              disabled={busy}
+              className="rounded-xl bg-[#2E4777] px-4 py-2 text-xs font-semibold text-white hover:bg-[#243960] disabled:opacity-50"
+            >
+              {busy ? "Saving..." : "Mark Attendance"}
+            </button>
+          </form>
 
-            {cohortTab === "month" && (
-              <div className="rounded-2xl border border-black/[0.07] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)] space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#86868B] mb-1">
-                      Target Month
-                    </label>
-                    <select
-                      value={monthValue}
-                      onChange={(e) => {
-                        setMonthValue(e.target.value);
-                        void loadMonthSessions(selectedCohort.id, e.target.value);
-                      }}
-                      className="rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#1D1D1F]"
-                    >
-                      {monthOptions.map((m) => (
-                        <option key={m.value} value={m.value}>
-                          {m.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="rounded-xl bg-[#F5F5F7] px-4 py-2.5 text-xs font-semibold text-[#1D1D1F] tabular-nums">
-                    {monthLoading
-                      ? "Loading…"
-                      : `${monthStats.sessions} sessions · ${monthStats.absences} absences · ${monthStats.cancelled} cancelled`}
-                  </div>
-                </div>
-
-                {!monthLoading && monthDays.length === 0 && (
-                  <p className="py-6 text-center text-xs text-[#86868B]">
-                    No sessions found for Class {selectedCohort.title} in this month.
-                  </p>
-                )}
-
-                <div className="space-y-3">
-                  {monthDays.map((day, dIdx) => {
-                    const allSkipped = day.sessions.every((s) => s.skip);
-                    return (
-                      <div key={day.date} className="overflow-hidden rounded-2xl border border-black/[0.08]">
-                        <div className="flex items-center justify-between bg-[#F5F5F7] px-4 py-2.5 text-xs font-semibold text-[#1D1D1F]">
-                          <span>
-                            {day.weekday.slice(0, 3)}, {day.date.slice(8)}/{day.date.slice(5, 7)}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setMonthDays((prev) =>
-                                prev.map((dy, i) =>
-                                  i !== dIdx
-                                    ? dy
-                                    : { ...dy, sessions: dy.sessions.map((ss) => ({ ...ss, skip: !allSkipped })) }
-                                )
-                              );
-                            }}
-                            className="text-xs font-semibold text-[#2E4777] hover:underline"
-                          >
-                            {allSkipped ? "Restore day" : "No class today"}
-                          </button>
-                        </div>
-
-                        <div className="divide-y divide-black/[0.06]">
-                          {day.sessions.map((s, sIdx) => {
-                            const key = `${s.date}|${s.scheduleId}`;
-                            const isOpen = Boolean(monthOpen[key]);
-                            const ab = s.roster.filter((r) => r.status === "ABSENT").length;
-                            const lv = s.roster.filter((r) => r.status === "LEAVE").length;
-                            return (
-                              <div key={key} className={s.skip ? "opacity-55" : ""}>
-                                <div
-                                  onClick={() => setMonthOpen((p) => ({ ...p, [key]: !isOpen }))}
-                                  className="flex cursor-pointer items-center justify-between gap-2 px-4 py-3 hover:bg-black/[0.02]"
-                                >
-                                  <div>
-                                    <div
-                                      className={`text-sm font-semibold ${
-                                        s.skip ? "line-through text-[#86868B]" : "text-[#1D1D1F]"
-                                      }`}
-                                    >
-                                      {s.startTime} — {s.subject} {s.combined ? "(Combined)" : ""}
-                                    </div>
-                                    <div className="text-[11px] text-[#86868B]">
-                                      {s.combined ? `${s.majorsKey} · ` : ""}
-                                      {s.roster.length} students
-                                    </div>
-                                  </div>
-                                  <div className="flex items-center gap-1.5">
-                                    {s.skip ? (
-                                      <span className="rounded-full bg-zinc-200 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-600">
-                                        Cancelled
-                                      </span>
-                                    ) : (
-                                      <>
-                                        {s.wasEntered && (
-                                          <span className="rounded-full bg-[#2E4777]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#2E4777]">
-                                            Entered
-                                          </span>
-                                        )}
-                                        {lv > 0 && (
-                                          <span className="rounded-full bg-[#FF9500]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#B25000]">
-                                            {lv} on leave
-                                          </span>
-                                        )}
-                                        <span
-                                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                                            ab > 0
-                                              ? "bg-[#FF3B30]/15 text-[#D70015]"
-                                              : lv > 0
-                                                ? "bg-[#FF9500]/15 text-[#B25000]"
-                                                : "bg-[#34C759]/20 text-[#248A3D]"
-                                          }`}
-                                        >
-                                          {ab > 0 ? `${ab} absent` : lv > 0 ? "No absent" : "All present"}
-                                        </span>
-                                      </>
-                                    )}
-                                  </div>
-                                </div>
-
-                                {isOpen && (
-                                  <div className="bg-[#F5F5F7]/50 px-4 pb-3 pt-1.5 space-y-1.5">
-                                    {!s.skip &&
-                                      (s.roster.length === 0 ? (
-                                        <p className="text-xs text-[#86868B]">
-                                          No active students take this subject.
-                                        </p>
-                                      ) : (
-                                        s.roster.map((r, rIdx) => (
-                                          <div
-                                            key={r.studentId}
-                                            className="flex items-center justify-between py-1"
-                                          >
-                                            <div>
-                                              <span className="text-xs font-medium text-[#1D1D1F]">
-                                                {r.name}
-                                              </span>
-                                              {r.className && (
-                                                <span className="ml-2 text-[11px] text-[#86868B]">
-                                                  {r.className}
-                                                </span>
-                                              )}
-                                            </div>
-                                            <div
-                                              onClick={(ev) => ev.stopPropagation()}
-                                              className="inline-flex rounded-full border border-black/[0.08] bg-white p-0.5 shadow-2xs"
-                                            >
-                                              {(
-                                                [
-                                                  {
-                                                    value: "PRESENT" as const,
-                                                    label: "Present",
-                                                    activeCls: "bg-[#34C759]/20 text-[#248A3D]",
-                                                  },
-                                                  {
-                                                    value: "LEAVE" as const,
-                                                    label: "On Leave",
-                                                    activeCls: "bg-[#FF9500]/20 text-[#B25000]",
-                                                  },
-                                                  {
-                                                    value: "ABSENT" as const,
-                                                    label: "Absent",
-                                                    activeCls: "bg-[#FF3B30]/15 text-[#D70015]",
-                                                  },
-                                                ]
-                                              ).map((opt) => {
-                                                const active = r.status === opt.value;
-                                                return (
-                                                  <button
-                                                    key={opt.value}
-                                                    type="button"
-                                                    onClick={() => {
-                                                      setMonthDays((prev) =>
-                                                        prev.map((dy, i) =>
-                                                          i !== dIdx
-                                                            ? dy
-                                                            : {
-                                                                ...dy,
-                                                                sessions: dy.sessions.map(
-                                                                  (ss, j) =>
-                                                                    j !== sIdx
-                                                                      ? ss
-                                                                      : {
-                                                                          ...ss,
-                                                                          roster: ss.roster.map(
-                                                                            (rr, k) =>
-                                                                              k !== rIdx
-                                                                                ? rr
-                                                                                : {
-                                                                                    ...rr,
-                                                                                    status:
-                                                                                      opt.value,
-                                                                                  }
-                                                                          ),
-                                                                        }
-                                                                ),
-                                                              }
-                                                        )
-                                                      );
-                                                    }}
-                                                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition ${
-                                                      active
-                                                        ? opt.activeCls
-                                                        : "text-[#86868B] hover:text-[#1D1D1F]"
-                                                    }`}
-                                                  >
-                                                    {opt.label}
-                                                  </button>
-                                                );
-                                              })}
-                                            </div>
-                                          </div>
-                                        ))
-                                      ))}
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setMonthDays((prev) =>
-                                          prev.map((dy, i) =>
-                                            i !== dIdx
-                                              ? dy
-                                              : {
-                                                  ...dy,
-                                                  sessions: dy.sessions.map((ss, j) =>
-                                                    j !== sIdx ? ss : { ...ss, skip: !ss.skip }
-                                                  ),
-                                                }
-                                          )
-                                        );
-                                      }}
-                                      className="pt-1 text-xs font-semibold text-[#2E4777] hover:underline"
-                                    >
-                                      {s.skip ? "Restore this session" : "Cancel this session"}
-                                    </button>
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {monthBanner && (
-                  <div
-                    className={`rounded-xl px-3.5 py-2.5 text-xs font-medium ${
-                      monthBanner.ok
-                        ? "bg-[#34C759]/15 text-[#248A3D]"
-                        : "bg-[#FF3B30]/15 text-[#D70015]"
-                    }`}
-                  >
-                    {monthBanner.text}
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  disabled={monthLoading || monthDays.length === 0}
-                  onClick={() => setMonthConfirmOpen(true)}
-                  className="w-full rounded-xl bg-[#2E4777] py-3 text-sm font-semibold text-white hover:bg-[#243960] disabled:opacity-50"
-                >
-                  Save Whole Month
-                </button>
-              </div>
-            )}
-
-            {cohortTab === "live" && (
-              <div className="rounded-2xl border border-black/[0.07] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)] space-y-4">
-                <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#86868B] mb-1">
-                    Month
-                  </label>
-                  <select
-                    value={liveMonth}
-                    onChange={(e) => {
-                      setLiveMonth(e.target.value);
-                      void loadLiveAttendance(selectedCohort.id, e.target.value);
-                    }}
-                    className="rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#1D1D1F]"
-                  >
-                    <option value="ALL">Overall (All Time)</option>
-                    {monthOptions.map((m) => (
-                      <option key={m.value} value={m.value}>
-                        {m.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {liveLoading ? (
-                  <p className="py-4 text-center text-xs text-[#86868B]">Loading…</p>
-                ) : !liveData || liveData.rows.length === 0 ? (
-                  <p className="py-4 text-center text-xs text-[#86868B]">
-                    No active students in this class.
-                  </p>
+          <div className="overflow-hidden rounded-xl border border-black/[0.06]">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-black/[0.06] bg-[#F5F5F7] text-[11px] font-semibold uppercase text-[#6E6E73]">
+                <tr>
+                  <th className="px-4 py-2.5">Date</th>
+                  <th className="px-4 py-2.5">Student</th>
+                  <th className="px-4 py-2.5">Schedule</th>
+                  <th className="px-4 py-2.5">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-black/[0.05]">
+                {rows.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-6 text-center text-[#86868B]">
+                      No attendance records for {dateFilter || "selected date"}.
+                    </td>
+                  </tr>
                 ) : (
-                  <>
-                    <div className="rounded-2xl bg-gradient-to-br from-[#2E4777] to-[#5856D6] p-5 text-center text-white shadow-sm">
-                      <div className="text-3xl font-bold tabular-nums">
-                        {liveData.avgPresentPct === null
-                          ? "—"
-                          : `${(liveData.avgPresentPct * 100).toFixed(1)}%`}
-                      </div>
-                      <div className="mt-1 text-xs opacity-90">
-                        {selectedCohort.title} — Class Average
-                      </div>
-                      <div className="mt-1 text-xs opacity-80">
-                        {liveData.totalStudents} active students
-                      </div>
-                    </div>
-
-                    <div className="divide-y divide-black/[0.06]">
-                      {liveData.rows.map((r) => {
-                        const cls = pctClass(r.presentPct);
-                        return (
-                          <div key={r.studentId} className="py-3">
-                            <div className="mb-1.5 flex items-baseline justify-between">
-                              <span className="text-sm font-semibold text-[#1D1D1F]">{r.name}</span>
-                              <span className={`text-sm font-bold ${cls.text}`}>
-                                {r.presentPct === null
-                                  ? "No data"
-                                  : `${(r.presentPct * 100).toFixed(1)}%`}
-                              </span>
-                            </div>
-                            <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-200">
-                              <div
-                                className={`h-full rounded-full ${cls.bar}`}
-                                style={{
-                                  width: `${r.presentPct === null ? 0 : r.presentPct * 100}%`,
-                                }}
-                              />
-                            </div>
-                            <div className="mt-1 text-[11px] text-[#86868B]">
-                              Total {r.total} · Present {r.present} · On Leave {r.leave ?? 0} · Absent {r.absent}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </>
+                  rows.map((r) => (
+                    <tr key={r.id}>
+                      <td className="px-4 py-2.5 font-mono">{r.attendanceDate}</td>
+                      <td className="px-4 py-2.5 font-medium text-[#1D1D1F]">
+                        {r.student?.user?.name || "—"}
+                      </td>
+                      <td className="px-4 py-2.5 text-[#6E6E73]">{scheduleLabel(r.schedule)}</td>
+                      <td className="px-4 py-2.5">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                            STATUS_BADGE[r.status] || "bg-zinc-100 text-zinc-700"
+                          }`}
+                        >
+                          {r.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))
                 )}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* MONTH CONFIRM MODAL */}
-      {monthConfirmOpen && selectedCohort && (
-        <div
-          onClick={() => setMonthConfirmOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-xs"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl border border-black/[0.08] bg-white p-5 shadow-2xl space-y-3"
-          >
-            <h3 className="text-base font-semibold text-[#1D1D1F]">Save this month?</h3>
-            <p className="text-xs text-[#86868B]">
-              Class {selectedCohort.title} — {monthValue}: {monthStats.sessions} sessions,{" "}
-              {monthStats.absences} absences
-              {monthStats.cancelled ? `, ${monthStats.cancelled} cancelled` : ""}. Save?
-            </p>
-            <button
-              type="button"
-              disabled={monthSaving}
-              onClick={() => void handleMonthSave()}
-              className="w-full rounded-xl bg-[#2E4777] py-3 text-sm font-semibold text-white hover:bg-[#243960] disabled:opacity-50"
-            >
-              {monthSaving ? "Saving…" : "Yes, Save"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setMonthConfirmOpen(false)}
-              className="w-full py-2 text-xs font-medium text-[#86868B] hover:text-[#1D1D1F]"
-            >
-              Go Back
-            </button>
+              </tbody>
+            </table>
           </div>
         </div>
-      )}
+      </div>
     </AdminShell>
   );
 }

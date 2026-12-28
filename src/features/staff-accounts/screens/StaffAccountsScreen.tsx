@@ -137,63 +137,27 @@ export function StaffAccountsScreen() {
     <AdminShell title="Admin & Staff Accounts">
       <div className="space-y-6">
         <div className="rounded-2xl border border-black/[0.08] bg-white p-5 shadow-2xs">
-          <div className="mb-4">
+          <div className="mb-2 flex items-center gap-2">
             <h2 className="text-base font-semibold text-[#1D1D1F]">
-              Invite Operational Staff by Email
+              Staff Account Invite
             </h2>
+            <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-zinc-600">
+              Planned
+            </span>
           </div>
+          <p className="text-xs text-[#6E6E73]">
+            Email invites are planned for a future release. Use password reset below for existing staff accounts.
+          </p>
 
           {formMsg && (
             <div
-              className={`mb-4 rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
+              className={`mt-3 rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
                 formMsg.kind === "ok" ? STATUS_BADGE_CLASSES.active : STATUS_BADGE_CLASSES.inactive
               }`}
             >
               <p>{formMsg.text}</p>
-              {formMsg.invitePath && (
-                <p className="mt-1 font-mono text-[11px] break-all">
-                  Invite link: <span className="underline">{formMsg.invitePath}</span>
-                </p>
-              )}
             </div>
           )}
-
-          <form onSubmit={handleInvite} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <input
-              type="text"
-              required
-              placeholder="Full Name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="rounded-xl border border-zinc-300 px-3 py-2 text-sm"
-            />
-            <input
-              type="email"
-              required
-              placeholder="staff@hinthar.edu.mm"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="rounded-xl border border-zinc-300 px-3 py-2 text-sm"
-            />
-            <select
-              value={role}
-              onChange={(e) => setRole(e.target.value as AssignableStaffRole)}
-              className="rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white"
-            >
-              {ASSIGNABLE_STAFF_ROLES.map((r) => (
-                <option key={r.value} value={r.value}>
-                  {r.label}
-                </option>
-              ))}
-            </select>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-xl bg-[#2E4777] px-4 py-2 text-sm font-semibold text-white hover:bg-[#243960] disabled:opacity-50 transition"
-            >
-              {submitting ? "Sending..." : "+ Send Email Invite"}
-            </button>
-          </form>
         </div>
 
         {resetTarget && (
@@ -295,15 +259,6 @@ export function StaffAccountsScreen() {
                               openUp ? "bottom-full mb-1.5" : "top-full mt-1"
                             }`}
                           >
-                            {acc.isInvited && (
-                              <button
-                                type="button"
-                                onClick={() => void handleResendInvite(acc)}
-                                className="block w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-[#2E4777] bg-[#2E4777]/10 hover:bg-[#2E4777]/15 transition whitespace-nowrap"
-                              >
-                                Resend / Get Invite Link
-                              </button>
-                            )}
                             <button
                               type="button"
                               onClick={() => {

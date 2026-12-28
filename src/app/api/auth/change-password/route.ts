@@ -1,7 +1,8 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { BACKEND_API_URL } from "@/lib/backend-fetch";
+import { NextRequest, NextResponse } from "next/server";
 import { getAccessToken, getSession } from "@/lib/auth";
 
-const BACKEND_URL = process.env.BACKEND_API_URL || "http://127.0.0.1:8000/api/v1";
+const BACKEND_URL = BACKEND_API_URL;
 
 export async function POST(req: NextRequest) {
   const session = await getSession();
@@ -18,9 +19,9 @@ export async function POST(req: NextRequest) {
   const currentPassword = String(body.currentPassword || "");
   const newPassword = String(body.newPassword || "");
 
-  if (!currentPassword || newPassword.length < 6) {
+  if (!currentPassword || newPassword.length < 8) {
     return NextResponse.json(
-      { error: "New password must be at least 6 characters." },
+      { error: "New password must be at least 8 characters." },
       { status: 400 }
     );
   }

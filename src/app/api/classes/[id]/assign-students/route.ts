@@ -1,5 +1,6 @@
-﻿import { NextRequest, NextResponse } from "next/server";
-const BACKEND_URL = process.env.BACKEND_API_URL || "http://127.0.0.1:8000/api/v1";
+import { BACKEND_API_URL } from "@/lib/backend-fetch";
+import { NextRequest, NextResponse } from "next/server";
+const BACKEND_URL = BACKEND_API_URL;
 export async function POST(req: NextRequest, context: { params: Promise<{ id: string }> }) {
 
 const { id } = await context.params;

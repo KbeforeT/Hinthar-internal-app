@@ -1,11 +1,8 @@
+import { BACKEND_API_URL } from "@/lib/backend-fetch";
 import { NextRequest, NextResponse } from "next/server";
 import { createSessionCookie } from "@/lib/auth";
 
-const BACKEND_URL = (
-  process.env.BACKEND_V2_URL ||
-  process.env.BACKEND_API_URL?.replace(/\/api\/v1\/?$/, "") ||
-  "http://127.0.0.1:3001"
-).replace(/\/$/, "");
+const BACKEND_URL = BACKEND_API_URL;
 
 export async function POST(req: NextRequest) {
   const { email, password } = await req.json();
@@ -38,7 +35,7 @@ export async function POST(req: NextRequest) {
     "SUPER_ADMIN",
     "STUDENT_SERVICE",
     "ACADEMIC",
-    "FINANCE",
+    "FINANCE", "TEACHER",
   ]);
   if (!userRole || !ALLOWED_INTERNAL_ROLES.has(userRole)) {
     return NextResponse.json(

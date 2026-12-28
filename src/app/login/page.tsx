@@ -25,7 +25,7 @@ export default function AdminLoginPage() {
       const res = await fetch("/api/auth/google", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken: credential, appType: "internal" }),
+        body: JSON.stringify({ idToken: credential }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.ok) {

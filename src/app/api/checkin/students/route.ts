@@ -1,7 +1,8 @@
+import { BACKEND_API_URL } from "@/lib/backend-fetch";
 import { NextRequest, NextResponse } from "next/server";
 import { getAccessToken } from "@/lib/auth";
 
-const BACKEND_URL = process.env.BACKEND_API_URL || "http://127.0.0.1:8000/api/v1";
+const BACKEND_URL = BACKEND_API_URL;
 
 function toText(v: unknown): string {
   if (typeof v === "string") return v.trim();
@@ -148,7 +149,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ students: filtered, count: filtered.length }, { status: 200 });
   } catch {
     return NextResponse.json(
-      { message: "Cannot reach student service backend on port 8000" },
+      { message: "Cannot reach student service backend on port 3001" },
       { status: 502 }
     );
   }

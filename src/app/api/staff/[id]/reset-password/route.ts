@@ -1,7 +1,8 @@
+import { BACKEND_API_URL } from "@/lib/backend-fetch";
 import { NextRequest, NextResponse } from "next/server";
 import { getAccessToken } from "@/lib/auth";
 
-const BACKEND_URL = process.env.BACKEND_API_URL || "http://127.0.0.1:8000/api/v1";
+const BACKEND_URL = BACKEND_API_URL;
 
 export async function POST(
   req: NextRequest,
@@ -12,7 +13,7 @@ export async function POST(
 
   const { id } = await context.params;
   const body = await req.json().catch(() => ({}));
-  const res = await fetch(`${BACKEND_URL}/auth/staff/${encodeURIComponent(id)}/reset-password`, {
+  const res = await fetch(`${BACKEND_URL}/users/staff/${encodeURIComponent(id)}/reset-password`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,

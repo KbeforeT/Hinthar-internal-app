@@ -58,15 +58,25 @@ export function QrPreviewModal({
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-2 border-t border-zinc-200/60 pt-3">
-          <button
-            type="button"
-            disabled={qrModal.loading}
-            onClick={() => onRegenerate(qrModal.student)}
-            className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 disabled:opacity-50"
-          >
-            Regenerate QR
-          </button>
+        <div className="flex items-center justify-between gap-2 border-t border-zinc-200/60 pt-3 print:hidden">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={qrModal.loading}
+              onClick={() => onRegenerate(qrModal.student)}
+              className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 disabled:opacity-50"
+            >
+              Regenerate QR
+            </button>
+            <button
+              type="button"
+              disabled={qrModal.loading || !qrModal.qrImageUrl}
+              onClick={() => window.print()}
+              className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 disabled:opacity-50"
+            >
+              Print
+            </button>
+          </div>
           <button type="button" onClick={onClose} className={primaryBtnClass}>
             Done
           </button>

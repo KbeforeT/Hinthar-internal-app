@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { getAccessToken } from "@/lib/auth";
+import { BACKEND_API_URL } from "@/lib/backend-fetch";
 
-export const BACKEND_URL =
-  process.env.BACKEND_API_URL || "http://127.0.0.1:8000/api/v1";
+export const BACKEND_URL = BACKEND_API_URL;
 
 export async function getBackendHeaders(hasBody = false): Promise<Record<string, string>> {
   const token = await getAccessToken();
@@ -30,7 +30,7 @@ export async function proxyCheckinBackend(path: string, init: RequestInit = {}) 
     return NextResponse.json(data, { status: res.status });
   } catch {
     return NextResponse.json(
-      { error: "Cannot reach Hinthar Core Backend on port 8000." },
+      { error: "Cannot reach Hinthar Core Backend on port 3001." },
       { status: 502 }
     );
   }

@@ -1,7 +1,8 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { BACKEND_API_URL } from "@/lib/backend-fetch";
+import { NextRequest, NextResponse } from "next/server";
 import { getAccessToken } from "@/lib/auth";
 
-const BACKEND_URL = process.env.BACKEND_API_URL || "http://127.0.0.1:8000/api/v1";
+const BACKEND_URL = BACKEND_API_URL;
 
 function buildHeaders(accessToken: string | null): Record<string, string> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -22,7 +23,7 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
     const data = await res.json().catch(() => ({}));
     return NextResponse.json(data, { status: res.status });
   } catch {
-    return NextResponse.json({ message: "Cannot reach backend on port 8000" }, { status: 502 });
+    return NextResponse.json({ message: "Cannot reach backend on port 3001" }, { status: 502 });
   }
 }
 
@@ -37,6 +38,6 @@ export async function DELETE(_req: NextRequest, context: { params: Promise<{ id:
     const data = await res.json().catch(() => ({}));
     return NextResponse.json(data, { status: res.status });
   } catch {
-    return NextResponse.json({ message: "Cannot reach backend on port 8000" }, { status: 502 });
+    return NextResponse.json({ message: "Cannot reach backend on port 3001" }, { status: 502 });
   }
 } 

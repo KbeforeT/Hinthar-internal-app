@@ -3,30 +3,18 @@ import Link from "next/link";
 import { getAccessToken } from "@/lib/auth";
 import { BACKEND_API_URL } from "@/lib/backend-fetch";
 
-interface BackendAuditRow {
+interface BackendActionLogRow {
   id: string;
   createdAt: string;
   action: string;
-  actorEmail?: string | null;
-  actorRole?: string | null;
-  entity: string;
-  entityId?: string | null;
-  campusId?: string | null;
-  ip?: string | null;
-  payloadJson?: string | null;
-}
-
-function summarizePayload(raw?: string | null): string {
-  if (!raw) return "-";
-  try {
-    const obj = JSON.parse(raw) as Record<string, unknown>;
-    return Object.entries(obj)
-      .slice(0, 4)
-      .map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : String(v)}`)
-      .join(" · ");
-  } catch {
-    return raw.slice(0, 80);
-  }
+  targetEntity: string;
+  targetId?: string | null;
+  user?: {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+  } | null;
 }
 
 export default async function AuditLogPage({
@@ -44,10 +32,10 @@ export default async function AuditLogPage({
 
   const token = await getAccessToken();
 
-  let logs: BackendAuditRow[] = [];
+  let logs: BackendActionLogRow[] = [];
   if (token) {
     try {
-      const res = await fetch(`${BACKEND_API_URL}/audit-logs?limit=500`, {
+      const res = await fetch(`${BACKEND_API_URL}/users/action-logs`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: "no-store",
       });
@@ -64,15 +52,16 @@ export default async function AuditLogPage({
     logs = logs.filter(
       (l) =>
         l.action.toLowerCase().includes(q) ||
-        (l.actorEmail || "").toLowerCase().includes(q) ||
-        l.entity.toLowerCase().includes(q),
+        (l.user?.email || "").toLowerCase().includes(q) ||
+        (l.user?.name || "").toLowerCase().includes(q) ||
+        l.targetEntity.toLowerCase().includes(q),
     );
   }
   if (actionFilter) {
     logs = logs.filter((l) => l.action.toUpperCase().includes(actionFilter));
   }
   if (entityFilter) {
-    logs = logs.filter((l) => l.entity.toLowerCase().includes(entityFilter));
+    logs = logs.filter((l) => l.targetEntity.toLowerCase().includes(entityFilter));
   }
   if (dateFilter) {
     logs = logs.filter((l) => l.createdAt.slice(0, 10) === dateFilter);
@@ -124,15 +113,13 @@ export default async function AuditLogPage({
                 <th className="px-4 py-3">Action</th>
                 <th className="px-4 py-3">Actor</th>
                 <th className="px-4 py-3">Target</th>
-                <th className="px-4 py-3">Details</th>
-                <th className="px-4 py-3">IP</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-black/[0.05]">
               {pagedLogs.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-[#6E6E73]">
-                    No audit events found.
+                  <td colSpan={4} className="px-4 py-8 text-center text-[#6E6E73]">
+                    No action logs found.
                   </td>
                 </tr>
               ) : (
@@ -146,32 +133,15 @@ export default async function AuditLogPage({
                     </td>
                     <td className="px-4 py-3">
                       <div className="font-medium text-[#1D1D1F]">
-                        {log.actorEmail ?? "System"}
+                        {log.user?.email ?? log.user?.name ?? "System"}
                       </div>
-                      {log.actorRole && (
-                        <div className="text-[11px] text-[#6E6E73]">{log.actorRole}</div>
+                      {log.user?.role && (
+                        <div className="text-[11px] text-[#6E6E73]">{log.user.role}</div>
                       )}
                     </td>
                     <td className="px-4 py-3 font-mono text-[11px] text-[#6E6E73]">
-                      {log.entity === "ImportBatch" && log.entityId ? (
-                        <Link
-                          href={`/data-imports?batchId=${encodeURIComponent(log.entityId)}`}
-                          className="text-[#2E4777] hover:underline"
-                        >
-                          ImportBatch:{log.entityId.slice(0, 8)}
-                        </Link>
-                      ) : (
-                        <>
-                          {log.entity}
-                          {log.entityId ? `:${log.entityId.slice(0, 8)}` : ""}
-                        </>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-[#6E6E73] max-w-xs truncate">
-                      {summarizePayload(log.payloadJson)}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-[11px] text-[#6E6E73]">
-                      {log.ip ?? "—"}
+                      {log.targetEntity}
+                      {log.targetId ? `:${log.targetId.slice(0, 8)}` : ""}
                     </td>
                   </tr>
                 ))

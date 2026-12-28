@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     });
   } catch {
     return NextResponse.json(
-      { error: "Cannot reach Hinthar Core Backend on port 8000." },
+      { error: "Cannot reach Hinthar Core Backend on port 3001." },
       { status: 502 }
     );
   }

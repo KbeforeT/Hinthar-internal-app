@@ -95,20 +95,23 @@ export const getLiveRecentActivity = cache(async (): Promise<LiveActivityItem[]>
   const token = await getAccessToken();
   if (!token) return [];
   try {
-    const res = await fetch(`${BACKEND_API_URL}/audit-logs?limit=8`, {
+    const res = await fetch(`${BACKEND_API_URL}/users/action-logs`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
     });
     if (!res.ok) return [];
     const data = await res.json().catch(() => []);
     if (!Array.isArray(data)) return [];
-    return data.slice(0, 8).map((row: Record<string, unknown>) => ({
-      id: String(row.id ?? ""),
-      action: String(row.action ?? ""),
-      entity: String(row.entity ?? ""),
-      actorEmail: typeof row.actorEmail === "string" ? row.actorEmail : null,
-      createdAt: String(row.createdAt ?? ""),
-    }));
+    return data.slice(0, 8).map((row: Record<string, unknown>) => {
+      const user = (row.user || {}) as Record<string, unknown>;
+      return {
+        id: String(row.id ?? ""),
+        action: String(row.action ?? ""),
+        entity: String(row.targetEntity ?? row.entity ?? ""),
+        actorEmail: typeof user.email === "string" ? user.email : null,
+        createdAt: String(row.createdAt ?? ""),
+      };
+    });
   } catch {
     return [];
   }

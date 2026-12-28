@@ -7,9 +7,7 @@ import {
 } from "@/lib/auth";
 
 export const BACKEND_API_URL = (
-  process.env.BACKEND_V2_URL ||
-  process.env.BACKEND_API_URL?.replace(/\/api\/v1\/?$/, "") ||
-  "http://127.0.0.1:3001"
+  process.env.BACKEND_API_URL || "http://127.0.0.1:3001"
 ).replace(/\/$/, "");
 
 export interface ProxyOptions {

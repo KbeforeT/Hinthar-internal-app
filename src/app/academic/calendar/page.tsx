@@ -623,12 +623,9 @@ export default function AcademicCalendarPage() {
             {detailEvent.sourceImportBatch && (
               <div>
                 <span className="font-semibold text-[#6E6E73]">Source: </span>
-                <Link
-                  href={`/data-imports?batchId=${encodeURIComponent(detailEvent.sourceImportBatch.id)}`}
-                  className="text-[#2E4777] hover:underline"
-                >
-                  {detailEvent.sourceImportBatch.fileName || detailEvent.sourceImportBatch.id} (Row {detailEvent.sourceRow ?? "?"})
-                </Link>
+                <span className="text-[#6E6E73]">
+                  {detailEvent.sourceImportBatch.fileName || detailEvent.sourceImportBatch.id} (Row {detailEvent.sourceRow ?? "?"}) · Data Imports (Planned)
+                </span>
               </div>
             )}
           </div>

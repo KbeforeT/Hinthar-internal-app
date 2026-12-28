@@ -1,16 +1,11 @@
 export type StaffRoleCode =
   | "SUPER_ADMIN"
-  | "ADMIN"
   | "STUDENT_SERVICE"
-  | "STUDENT_SERVICE_ADMIN"
   | "ACADEMIC"
-  | "ACADEMIC_ADMIN"
   | "FINANCE"
-  | "FINANCE_ADMIN"
-  | "RECEPTION"
-  | "GATE_KIOSK"
   | "TEACHER"
-  | "STAFF";
+  | "STUDENT"
+  | "PARENT";
 
 export type CoreNavIcon =
   | "hub"
@@ -55,10 +50,19 @@ export interface NavMenuItem {
   allowedRoles: readonly StaffRoleCode[];
 }
 
-const FULL_ADMIN_ROLES: readonly StaffRoleCode[] = ["SUPER_ADMIN", "ADMIN"];
-const SS_ROLES: readonly StaffRoleCode[] = ["STUDENT_SERVICE", "STUDENT_SERVICE_ADMIN"];
-const AC_ROLES: readonly StaffRoleCode[] = ["ACADEMIC", "ACADEMIC_ADMIN"];
-const FN_ROLES: readonly StaffRoleCode[] = ["FINANCE", "FINANCE_ADMIN"];
+const FULL_ADMIN_ROLES: readonly StaffRoleCode[] = ["SUPER_ADMIN"];
+const SS_ROLES: readonly StaffRoleCode[] = ["STUDENT_SERVICE"];
+const AC_ROLES: readonly StaffRoleCode[] = ["ACADEMIC"];
+const FN_ROLES: readonly StaffRoleCode[] = ["FINANCE"];
+
+export const PLANNED_FEATURES = [
+  { label: "Guide Attendance", status: "Planned" },
+  { label: "Frozen Students", status: "Planned" },
+  { label: "Notices & Events", status: "Planned" },
+  { label: "Data Imports", status: "Planned" },
+  { label: "Invoices", status: "Planned" },
+  { label: "Expenses", status: "Planned" },
+] as const;
 
 export const CORE_MENU_REGISTRY: readonly NavMenuItem[] = [
   {
@@ -66,7 +70,7 @@ export const CORE_MENU_REGISTRY: readonly NavMenuItem[] = [
     label: "Admin Hub",
     icon: "hub",
     appGroup: "overview",
-    allowedRoles: [...FULL_ADMIN_ROLES, ...SS_ROLES, ...AC_ROLES, ...FN_ROLES, "STAFF"],
+    allowedRoles: [...FULL_ADMIN_ROLES, ...SS_ROLES, ...AC_ROLES, ...FN_ROLES, "TEACHER"],
   },
   // ---- 1. Student Service App (v1 workflow, v2 roles) ----
   {
@@ -111,6 +115,13 @@ export const CORE_MENU_REGISTRY: readonly NavMenuItem[] = [
     appGroup: "student-service",
     allowedRoles: [...FULL_ADMIN_ROLES, ...SS_ROLES],
   },
+  {
+    href: "/student-service/admissions",
+    label: "Admissions & Enrollment",
+    icon: "directory",
+    appGroup: "student-service",
+    allowedRoles: [...FULL_ADMIN_ROLES, ...SS_ROLES],
+  },
   // ---- 2. Academic App (v2 table names) ----
   {
     href: "/academic/calendar",
@@ -151,6 +162,20 @@ export const CORE_MENU_REGISTRY: readonly NavMenuItem[] = [
     href: "/academic/grading",
     label: "Exam Timetable & Marks",
     icon: "attendance",
+    appGroup: "academic",
+    allowedRoles: [...FULL_ADMIN_ROLES, ...AC_ROLES, "TEACHER"],
+  },
+  {
+    href: "/teacher-students",
+    label: "My Students",
+    icon: "directory",
+    appGroup: "academic",
+    allowedRoles: [...FULL_ADMIN_ROLES, ...AC_ROLES, "TEACHER"],
+  },
+  {
+    href: "/academic/admissions",
+    label: "Admissions & Quizzes",
+    icon: "directory",
     appGroup: "academic",
     allowedRoles: [...FULL_ADMIN_ROLES, ...AC_ROLES],
   },
@@ -212,17 +237,10 @@ export function getGroupedVisibleModulesForRole(rawRole?: string | null): Array<
 
 export function canAccessFinanceSubmenu(rawRole?: string | null): boolean {
   const r = (rawRole || "").trim().toUpperCase();
-  return r === "SUPER_ADMIN" || r === "ADMIN" || r === "FINANCE" || r === "FINANCE_ADMIN";
+  return r === "SUPER_ADMIN" || r === "FINANCE";
 }
 
 export function canAccessGateCheckIn(rawRole?: string | null): boolean {
   const r = (rawRole || "").trim().toUpperCase();
-  return (
-    r === "SUPER_ADMIN" ||
-    r === "ADMIN" ||
-    r === "STUDENT_SERVICE" ||
-    r === "STUDENT_SERVICE_ADMIN" ||
-    r === "GATE_KIOSK" ||
-    r === "RECEPTION"
-  );
+  return r === "SUPER_ADMIN" || r === "STUDENT_SERVICE";
 }
