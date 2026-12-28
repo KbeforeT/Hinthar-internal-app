@@ -330,9 +330,32 @@ async function proxy(req: NextRequest, segments: string[]) {
     }
 
     if (joined === "teachers/overview" && res.ok && Array.isArray(data)) {
+      const schedules = await fetchV2Array("/scheduling/schedules", headers);
       return NextResponse.json({
         teachers: data.map((t: Record<string, unknown>) => {
           const user = (t.user as Record<string, unknown>) || {};
+          const tId = String(t.id);
+          const mySchedules = schedules.filter((s) => String(s.teacherId) === tId);
+          const cohorts = [
+            ...new Set(
+              mySchedules
+                .map((s) => {
+                  const batch = (s.batch || {}) as Record<string, unknown>;
+                  return String(batch.batchCode ?? "");
+                })
+                .filter(Boolean),
+            ),
+          ];
+          const subjects = [
+            ...new Set(
+              mySchedules
+                .map((s) => {
+                  const subj = (s.subject || {}) as Record<string, unknown>;
+                  return String(subj.subjectName ?? subj.subjectCode ?? "");
+                })
+                .filter(Boolean),
+            ),
+          ];
           return {
             id: t.id,
             teacherCode: t.teacherCode,
@@ -340,6 +363,9 @@ async function proxy(req: NextRequest, segments: string[]) {
             name: user.name || t.teacherCode,
             email: user.email || "",
             phone: user.phoneNumber || "",
+            cohorts,
+            subjects,
+            weeklySlotCount: mySchedules.length,
             classes: [],
             sessions: [],
           };
