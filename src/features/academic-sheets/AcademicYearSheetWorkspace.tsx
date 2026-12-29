@@ -115,7 +115,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
     };
   }, [academicYearId]);
 
-  const isClosed = Boolean(sheet?.academicYear.isClosed);
+  const isClosed = Boolean(sheet?.academicYear?.isClosed);
   const canEditOpenSheet = !isClosed && isAcademicAdmin;
   const canManageInactiveOrImport = !isClosed && isAdminOrSuper;
 

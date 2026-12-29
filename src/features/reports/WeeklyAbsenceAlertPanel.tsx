@@ -58,11 +58,15 @@ export function WeeklyAbsenceAlertPanel() {
     );
   }
   if (!data) return null;
+  const alerts = Array.isArray(data.alerts) ? data.alerts : [];
+  const count = data.count ?? alerts.length;
+  const windowFrom = data.window?.from ?? "";
+  const windowTo = data.window?.to ?? "";
 
   return (
     <section
       className={`mb-5 rounded-2xl border p-4 shadow-sm ${
-        data.count > 0
+        count > 0
           ? "border-red-200 bg-red-50/40"
           : "border-emerald-200 bg-emerald-50/30"
       }`}
@@ -70,15 +74,16 @@ export function WeeklyAbsenceAlertPanel() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold text-zinc-900">
-            3-Day Unexcused Absence Alert ({data.count})
+            3-Day Unexcused Absence Alert ({count})
           </h3>
           <p className="text-xs text-zinc-600">
-            Shwe Padauk rule: report to Manager &amp; contact parent directly when a student has 3+ unexcused absent days ({data.window.from} to {data.window.to}).
+            Shwe Padauk rule: report to Manager &amp; contact parent directly when a student has 3+ unexcused absent days
+            {windowFrom && windowTo ? ` (${windowFrom} to ${windowTo})` : ""}.
           </p>
         </div>
       </div>
 
-      {data.count > 0 && (
+      {count > 0 && (
         <div className="mt-3 overflow-x-auto rounded-xl border border-red-200/70 bg-white">
           <table className="min-w-full divide-y divide-zinc-200 text-left text-xs">
             <thead className="bg-red-50/60 text-zinc-700">
@@ -91,7 +96,7 @@ export function WeeklyAbsenceAlertPanel() {
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">
-              {data.alerts.map((a) => (
+              {alerts.map((a) => (
                 <tr key={a.studentId}>
                   <td className="px-3 py-2 font-medium text-zinc-900">
                     {a.name}{" "}

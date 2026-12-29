@@ -233,6 +233,157 @@ async function handleStudentAttendanceWorkflow(
   return null;
 }
 
+async function handleYearSheet(batchId: string, headers: Record<string, string>) {
+  const [batches, classRooms, subjects, schedules, students] = await Promise.all([
+    fetchV2Array("/resources/batches", headers),
+    fetchV2Array("/resources/classrooms", headers),
+    fetchV2Array("/resources/subjects", headers),
+    fetchV2Array(`/scheduling/schedules?batchId=${encodeURIComponent(batchId)}`, headers),
+    fetchV2Array("/users/students", headers),
+  ]);
+
+  const batch = batches.find((b) => String(b.id) === batchId);
+  if (!batch) {
+    return NextResponse.json({ message: "Academic year / batch not found" }, { status: 404 });
+  }
+
+  const batchLevelId = String(batch.levelId || "");
+  const batchCode = String(batch.batchCode ?? batch.id);
+  const batchLevel = (batch.level || {}) as Record<string, unknown>;
+  const levelTitle = batchLevel.levelName
+    ? String(batchLevel.levelName)
+    : batchLevel.levelCode
+      ? String(batchLevel.levelCode)
+      : null;
+
+  const relevantSubjects = subjects.filter((s) => !batchLevelId || String(s.levelId) === batchLevelId);
+  const subjectsCatalog = relevantSubjects.map((s) => ({
+    id: String(s.id),
+    courseCode: String(s.subjectCode ?? ""),
+    title: String(s.subjectName ?? s.subjectCode ?? ""),
+    levelTitle,
+  }));
+
+  const scheduleSubjectsMap = new Map<string, { courseId: string; courseCode: string; title: string }>();
+  const scheduleClassIds = new Set<string>();
+  for (const sch of schedules) {
+    if (sch.classId) scheduleClassIds.add(String(sch.classId));
+    const subj = (sch.subject || {}) as Record<string, unknown>;
+    const subjId = String(sch.subjectId || subj.id || "");
+    if (subjId && !scheduleSubjectsMap.has(subjId)) {
+      scheduleSubjectsMap.set(subjId, {
+        courseId: subjId,
+        courseCode: String(subj.subjectCode ?? ""),
+        title: String(subj.subjectName ?? subj.subjectCode ?? ""),
+      });
+    }
+  }
+  const batchSubjects = [...scheduleSubjectsMap.values()];
+
+  const relevantRooms = classRooms.filter(
+    (c) => String(c.levelId) === batchLevelId || scheduleClassIds.has(String(c.id)),
+  );
+  const primaryRoom = relevantRooms[0] ?? null;
+
+  const rows: Array<Record<string, unknown>> = [];
+  let rowIndex = 0;
+  for (const st of students) {
+    const enrs = Array.isArray(st.enrollments) ? (st.enrollments as Array<Record<string, unknown>>) : [];
+    const enr = enrs.find((e) => String(e.batchId) === batchId);
+    if (!enr) continue;
+
+    rowIndex += 1;
+    const u = (st.user || {}) as Record<string, unknown>;
+    const parent = (st.parent || {}) as Record<string, unknown>;
+    const parentUser = (parent.user || {}) as Record<string, unknown>;
+    const rawStatus = String(enr.status || "ACTIVE").toUpperCase();
+    const status = rawStatus === "ACTIVE" ? "ACTIVE" : "INACTIVE";
+
+    rows.push({
+      no: rowIndex,
+      classNo: rowIndex,
+      enrollmentId: String(enr.id ?? `${st.id}:${batchId}`),
+      studentId: String(st.id),
+      studentCode: String(st.studentCode ?? ""),
+      studentName: String(u.name ?? st.studentCode ?? ""),
+      classId: primaryRoom ? String(primaryRoom.id) : null,
+      classCode: primaryRoom ? String(primaryRoom.classCode ?? "") : batchCode,
+      classTitle: primaryRoom ? String(primaryRoom.classCode ?? batchCode) : batchCode,
+      classSortOrder: 0,
+      seatNo: null,
+      subjects: batchSubjects,
+      subjectHistory: [],
+      address: String(st.address ?? ""),
+      remark: "",
+      guardianName: String(parentUser.name ?? ""),
+      guardianPhone: String(parentUser.phoneNumber ?? ""),
+      status,
+      statusChangedAt: null,
+      statusReason: null,
+      statusChangedBy: null,
+      inactiveAt: null,
+      leftAt: null,
+    });
+  }
+
+  const activeCount = rows.filter((r) => r.status === "ACTIVE").length;
+  const frozenCount = rows.filter((r) => r.status === "FROZEN").length;
+  const inactiveCount = rows.filter((r) => r.status === "INACTIVE").length;
+
+  const classes = (relevantRooms.length > 0 ? relevantRooms : [{ id: `unassigned:${batchCode}`, classCode: batchCode }]).map(
+    (c, idx) => {
+      const cId = String(c.id);
+      const classRows = rows.filter((r) => (r.classId || `unassigned:${r.classTitle}`) === cId);
+      return {
+        id: cId,
+        classCode: String(c.classCode ?? batchCode),
+        title: String(c.classCode ?? batchCode),
+        deliveryMode: "ONSITE",
+        sortOrder: idx,
+        total: classRows.length,
+        active: classRows.filter((r) => r.status === "ACTIVE").length,
+        frozen: classRows.filter((r) => r.status === "FROZEN").length,
+        inactive: classRows.filter((r) => r.status === "INACTIVE").length,
+      };
+    },
+  );
+
+  const bySubject = batchSubjects.map((s) => ({
+    courseId: s.courseId,
+    courseCode: s.courseCode,
+    title: s.title,
+    activeCount,
+    totalCount: rows.length,
+  }));
+
+  return NextResponse.json({
+    academicYear: {
+      id: String(batch.id),
+      label: batchCode,
+      batchSeries: null,
+      startDate: batch.startDate ? String(batch.startDate) : "",
+      endDate: batch.endDate ? String(batch.endDate) : "",
+      isCurrent: true,
+      isClosed: false,
+      closedAt: null,
+      closedBy: null,
+      closeReason: null,
+      dateWarnings: [],
+    },
+    classes,
+    subjectsCatalog,
+    dashboard: {
+      totalStudents: rows.length,
+      activeStudents: activeCount,
+      frozenStudents: frozenCount,
+      inactiveStudents: inactiveCount,
+      byClass: classes,
+      bySubject,
+    },
+    rows,
+  });
+}
+
 async function proxy(req: NextRequest, segments: string[]) {
   const token = await getAccessToken();
   const headers: Record<string, string> = {};
@@ -251,6 +402,10 @@ async function proxy(req: NextRequest, segments: string[]) {
     return NextResponse.json({ items: [], total: 0, page: 1, limit: 20 });
   }
 
+  if (segments[0] === "years" && segments.length === 3 && segments[2] === "sheet" && req.method === "GET") {
+    return handleYearSheet(segments[1], headers);
+  }
+
   const workflowResp = await handleStudentAttendanceWorkflow(req, joined, headers, body);
   if (workflowResp) return workflowResp;
 
@@ -261,41 +416,54 @@ async function proxy(req: NextRequest, segments: string[]) {
   if (joined === "teachers/overview") {
     targetPath = "/resources/teachers";
   } else if (isYearsRoute) {
-    targetPath = "/resources/batches";
+    targetPath =
+      segments.length === 2 && (req.method === "PATCH" || req.method === "DELETE")
+        ? `/resources/batches/${encodeURIComponent(segments[1])}`
+        : "/resources/batches";
   } else if (joined.startsWith("calendar")) {
     targetPath = "/resources/calendars";
   }
 
   try {
-    // Translate v1 POST /academics/years payload -> v2 POST /resources/batches payload
-    if (isYearsRoute && req.method === "POST" && body) {
+    // Translate v1 POST/PATCH /academics/years payload -> v2 /resources/batches payload
+    if (isYearsRoute && (req.method === "POST" || req.method === "PATCH") && body) {
       const parsed = JSON.parse(body) as Record<string, unknown>;
       if (!parsed.batchCode) {
-        let levelId = typeof parsed.levelId === "string" ? parsed.levelId : "";
-        if (!levelId) {
-          const lvRes = await fetch(`${BACKEND_URL}/resources/levels`, {
-            method: "GET",
-            headers,
-            cache: "no-store",
-          });
-          const levels = (await lvRes.json().catch(() => [])) as Array<{ id?: string }>;
-          levelId = Array.isArray(levels) && levels[0]?.id ? String(levels[0].id) : "";
-        }
-        if (!levelId) {
-          return NextResponse.json(
-            { message: "Create at least one Level first before saving a Batch/Year." },
-            { status: 400 },
-          );
-        }
         const label = String(parsed.label || "").trim();
         const series = String(parsed.batchSeries || "").trim();
-        const batchCode = series && !label.includes(series) ? `${label}-${series}` : label;
-        body = JSON.stringify({
-          batchCode,
-          levelId,
-          startDate: parsed.startDate,
-          endDate: parsed.endDate,
-        });
+        const batchCode = label ? (series && !label.includes(series) ? `${label}-${series}` : label) : undefined;
+
+        if (req.method === "POST") {
+          let levelId = typeof parsed.levelId === "string" ? parsed.levelId : "";
+          if (!levelId) {
+            const lvRes = await fetch(`${BACKEND_URL}/resources/levels`, {
+              method: "GET",
+              headers,
+              cache: "no-store",
+            });
+            const levels = (await lvRes.json().catch(() => [])) as Array<{ id?: string }>;
+            levelId = Array.isArray(levels) && levels[0]?.id ? String(levels[0].id) : "";
+          }
+          if (!levelId) {
+            return NextResponse.json(
+              { message: "Create at least one Level first before saving a Batch/Year." },
+              { status: 400 },
+            );
+          }
+          body = JSON.stringify({
+            batchCode: batchCode || "",
+            levelId,
+            startDate: parsed.startDate,
+            endDate: parsed.endDate,
+          });
+        } else {
+          body = JSON.stringify({
+            ...(batchCode ? { batchCode } : {}),
+            ...(typeof parsed.levelId === "string" && parsed.levelId ? { levelId: parsed.levelId } : {}),
+            ...(parsed.startDate ? { startDate: parsed.startDate } : {}),
+            ...(parsed.endDate ? { endDate: parsed.endDate } : {}),
+          });
+        }
       }
     }
 
