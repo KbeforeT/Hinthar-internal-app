@@ -1,48 +1,46 @@
-# Pattern Standard — Hinthar SuperApp
+# Pattern Standard — Hinthar SMS (v2 SSOT)
 
 | Field | Value |
 | :--- | :--- |
 | **Status** | Adopted |
-| **Version** | 1.1 |
-| **Date** | 2026-12-14 |
-| **Scope** | Entire Hinthar SuperApp Monorepo (`packages/hinthar-sdk`, `apps/core-backend`, `apps/internal-admin`, `apps/external-mobile`) |
+| **Version** | 2.0 |
+| **Date** | 2026-12-29 |
+| **Scope** | `Hinthar-core-backend` (NestJS 11 + Prisma 6) and `Hinthar-internal-app` (Next.js 16 + React 19 BFF), plus planned `external-mobile` |
 
 ## 1. Core Principles
 
 | ID | Principle | Consequence if ignored |
 | :--- | :--- | :--- |
-| **P1** | One fact, one home. Every domain fact (`Course` = subject) has one canonical table. | Competing tables cause mismatched reports. |
-| **P2** | Time and money use native types on new models (`DateTime`, `Int` minor units / `Decimal`). | Broken interval queries and rounding bugs. |
-| **P3** | History is append-only (`StudentEnrollment`, `StudentSubjectEnrollment`, `AuditLog`). | Historical state becomes unrecoverable. |
-| **P4** | The past is immutable (`ScheduleSession` snapshots, `AcademicYear.isClosed`). | Timetable edits rewrite past attendance. |
+| **P1** | One fact, one home. Every domain fact (`Subject`, `User`, `Enrollment`) has one canonical table. | Competing tables cause mismatched reports. |
+| **P2** | Time and money use native/explicit types (`DateTime` or validated `YYYY-MM-DD` / `HH:mm` strings, `Decimal`). | Broken interval queries and rounding bugs. |
+| **P3** | History is append-only (`Enrollment`, `ActionLog`, `PayrollLine`, `Payment`). | Historical state becomes unrecoverable. |
+| **P4** | The past is immutable (re-enrollment inserts a new `Enrollment`; past `TeacherAttendance` & `Payroll` stay intact). | Timetable/enrollment edits rewrite past records. |
 | **P5** | Integrity lives in PostgreSQL (`@@unique`, `onDelete: Restrict`). | Race conditions and cascading erasure. |
-| **P6** | Multi-step mutations run inside `prisma.$transaction`. | Half-written check-ins or payroll rows. |
-| **P7** | Internal (`aud: "internal"`) ≠ External (`aud: "portal"`). Separate client apps over one API. | Internal admin routes leak to end users. |
-| **P8** | Fail closed (no secret fallbacks, no `"ADMIN"` role fallbacks, deny-by-default `RolesGuard`). | Privilege escalation on missing claims. |
-| **P9** | Small units & BuilderPros feature folders (`constant/`, `core/`, `features/<mini-app>/`, `packages/hinthar-sdk`). | God files block testing and review. |
-| **P10** | Zero hard deletes on historical records (`deletedAt` soft-delete + `isFrozen`). | One delete destroys audit evidence. |
+| **P6** | Multi-step mutations run inside `prisma.$transaction`. | Half-written check-ins, enrollments, or payroll rows. |
+| **P7** | Internal web console (`Hinthar-internal-app`) != External portal (`external-mobile`) over one core API. | Internal admin workflows leak to end users. |
+| **P8** | Fail closed (no JWT secret fallbacks, no `"ADMIN"` role fallbacks, deny-by-default `RolesGuard`). | Privilege escalation on missing claims. |
+| **P9** | Small units & feature folders (`src/features/<feature>/`, SRP NestJS modules). | God files block testing and review. |
+| **P10** | Zero hard deletes on historical records (`onDelete: Restrict` and status/soft-archive flags). | One delete destroys audit evidence. |
 
 ## 2. Normative Rules (Summary)
 
-- **SDK Boundary (`SDK-01`)**: `packages/hinthar-sdk` MUST NOT import `next`, `react`, `react-native`, `expo`, `@nestjs/*`, or `@prisma/client` (enforced by `npm run test:sdk`).
-- **Super Admin Isolation (`SEC-09`)**: Only `SUPER_ADMIN` may create or modify internal accounts. `POST /api/v1/auth/staff` MUST reject `SUPER_ADMIN`, and `POST /api/v1/auth/super-admins` MUST require current `SUPER_ADMIN` password verification.
-- **Service & Component Budgets (`SVC-01`, `FE-01`)**: New services and React components MUST NOT exceed `400` lines; split into `hooks/`, `screens/`, `services/`, and `widgets/`.
-- **Client Transport (`FED-01`, `FEA-02`)**: Internal web calls MUST go through Next.js `/api/*` BFF routes via `apiFetch`; global `window.fetch` MUST NOT be monkey-patched.
+- **Super Admin Isolation**: Only `SUPER_ADMIN` may create internal staff accounts (`POST /users/staff`), reset staff passwords (`POST /users/staff/:id/reset-password`), manage `Campus` records, or read `ActionLog`.
+- **Combined-Class Teacher Payroll Rule**: Simultaneous multi-class teaching sessions for the same teacher/date/time count once (`PayrollService.deduplicateCombinedSessions`).
+- **Fail-Closed Auth & Roles**: `JwtAuthGuard` verifies `JWT_SECRET` (no fallback) plus `User.isActive` and `User.tokenVersion`; `RolesGuard` rejects routes missing `@Roles(...)` and permits only declared `UserRole` values (with `SUPER_ADMIN` bypass).
+- **Client Transport**: Internal web calls in `Hinthar-internal-app` MUST go through Next.js `/api/*` BFF proxy routes (`backendFetch` / `apiFetch`); client components MUST NOT call `BACKEND_API_URL` directly.
 
-## 3. Active Legacy Exceptions Register
+## 3. Active Legacy / Transition Exceptions Register
 
 | ID | Current Debt | Location | Remediation Target |
 | :--- | :--- | :--- | :--- |
-| **EX-01** | Legacy calendar dates/times stored as `String` | `Student`, `AcademicYear`, `Term`, `CheckIn`, `ScheduleSession`, `ClassSchedule` | Before date-range exam/cohort expansion |
-| **EX-04** | Large legacy academic service (~3,000 lines) | `apps/core-backend/src/academics/academics.service.ts` | Split into feature services when next modified |
-| **EX-06** | Unbounded `findMany` on legacy list endpoints | Student & attendance list services | Add `skip`/`take` pagination before headcount scales |
-| **FX-01** | Large legacy workspace component (~97 KB) | `apps/internal-admin/src/components/TeacherCohortWorkspace.tsx` | Split into `src/features/teacher-attendance/` when next touched |
-| **FX-05** | SSE stream auth ticket refactor pending | `apps/internal-admin/src/components/AuthProvider.tsx` | With realtime ticket refactor |
-| **FX-06** | `localStorage` batch staging stores | `ScheduleStoreProvider.tsx`, `AttendanceStoreProvider.tsx` | With optimistic server-mutation refactor |
+| **EX-01** | Calendar dates/times stored as `String` (`YYYY-MM-DD`, `HH:mm`) | `Schedule`, `CheckIn`, `StudentAttendance`, `TeacherAttendance`, `ExamTimetable`, `Payroll`, `Payment` | Enforce `Asia/Yangon` formatting & regex DTO validation everywhere |
+| **EX-02** | Legacy role names (`ADMIN`, `GATE_KIOSK`, `RECEPTION`) still referenced in some frontend helpers/routes | `Hinthar-internal-app/src/components/AuthProvider.tsx`, `src/lib/sdk/constants/roles.ts` | Align remaining UI helpers strictly with the 7 `UserRole` values in `prisma/schema.prisma` |
+| **EX-03** | Legacy `/api/courses` BFF route and `PLANNED_FEATURES` placeholder pages exist in `src/app/` | `Hinthar-internal-app/src/app/` | Remove obsolete `/courses` proxy or wire planned modules when implemented |
 
 ## 4. Changelog
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
 | `1.0` | 2026-12-12 | Initial backend & frontend pattern standards |
-| `1.1` | 2026-12-14 | Unified into root monorepo `context/`, resolved `EX-08` (`onDelete: Restrict`), `EX-09`/`FX-09` (no secret fallback), `EX-10`/`FX-08` (no `"admin"` role fallback), `FX-03` (`apiFetch`), retired `Subject`/`ClassSubject`, and added `SDK-01` + `SEC-09` |
+| `1.1` | 2026-12-14 | Monorepo standards, `SDK-01`, `SEC-09`, `apiFetch` |
+| `2.0` | 2026-12-29 | Updated scope/tables/exceptions for standalone v2 SSOT two-repo architecture (`Hinthar-core-backend` + `Hinthar-internal-app`) |
