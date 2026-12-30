@@ -8,7 +8,6 @@ import { useAuth } from "@/components/AuthProvider";
 import { CoverCard, type CoverPresetId } from "@/components/CoverCard";
 import { useBrowserSyncStore } from "@/components/BrowserSyncStoreProvider";
 import {
-  FALLBACK_LEVELS,
   levelPrefix,
   matchesLevelFilter,
   resolveStudentLevelTitle,
@@ -155,7 +154,7 @@ export default function AcademicSetupPage() {
   });
 
   const [cohortForm, setCohortForm] = useState({
- selectedLevelKey: FALLBACK_LEVELS[0].title,
+ selectedLevelKey: "",
  cohortLetter: "",
  subCohortNumber: "",
  campusId: "",
@@ -191,8 +190,7 @@ export default function AcademicSetupPage() {
     const key = (cohortForm.selectedLevelKey || "").trim();
     const matched = levels.find((l) => l.id === key || l.title === key);
     if (matched) return matched;
-    if (key) return { id: "", title: key };
-    return levels[0] || FALLBACK_LEVELS[0];
+    return levels[0] || { id: "", title: key };
   }, [levels, cohortForm.selectedLevelKey]);
 
   const resultingIdentifier = useMemo(() => {
@@ -292,15 +290,14 @@ export default function AcademicSetupPage() {
  setClasses(classList);
 
  const metaLevels: LevelOption[] = Array.isArray(meta?.levels) ? meta.levels : [];
- if (metaLevels.length > 0) {
  setLevels(metaLevels);
  setCohortForm((prev) => {
- const exists = metaLevels.some((l) => (l.id || l.title) === prev.selectedLevelKey);
- return exists
- ? prev
- : { ...prev, selectedLevelKey: metaLevels[0].id || metaLevels[0].title };
+   if (metaLevels.length === 0) return { ...prev, selectedLevelKey: "" };
+   const exists = metaLevels.some((l) => (l.id || l.title) === prev.selectedLevelKey);
+   return exists
+     ? prev
+     : { ...prev, selectedLevelKey: metaLevels[0].id || metaLevels[0].title };
  });
- }
 
  setParents(Array.isArray(meta?.parents) ? meta.parents : []);
  setSubjects(Array.isArray(meta?.courses) ? meta.courses : []);
@@ -569,6 +566,10 @@ export default function AcademicSetupPage() {
  e.preventDefault();
  setError("");
  setBanner("");
+ if (!activeLevelObj.id) {
+ setError("Please select a configured education level (add one in the Levels tab first).");
+ return;
+ }
  const letter = cohortForm.cohortLetter.trim().toUpperCase();
  if (!/^[A-Z]$/.test(letter)) {
  setError("Class must be a single letter (e.g. K, A, B).");
@@ -1004,7 +1005,7 @@ export default function AcademicSetupPage() {
  setError("");
  setBanner("");
  setEditingId(c.id);
- const levelTitle = c.level?.title || FALLBACK_LEVELS[0].title;
+ const levelTitle = c.level?.title || "";
  const prefix = levelPrefix({ id: c.level?.id || "", title: levelTitle });
  const rawTitle = (c.title || "").trim();
  const withoutPrefix = rawTitle.toUpperCase().startsWith(prefix + " ")
@@ -1012,7 +1013,7 @@ export default function AcademicSetupPage() {
  : rawTitle;
  const match = withoutPrefix.match(/^([A-Za-z])(\d*)$/);
  setCohortForm({
- selectedLevelKey: ["IGCSE","Year 1","Year 2","Year 3","Year 4","Year 5","Year 6","Year 7","Year 8","Year 9"].includes(levelTitle) ? levelTitle : (c.level?.id || levelTitle),
+ selectedLevelKey: c.level?.id || levelTitle,
  cohortLetter: match ? match[1].toUpperCase() : "",
  subCohortNumber: match ? match[2] : "",
  campusId: c.campusId || c.campus?.id || "",

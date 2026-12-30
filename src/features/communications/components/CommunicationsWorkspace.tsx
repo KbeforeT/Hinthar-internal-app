@@ -441,7 +441,7 @@ export function CommunicationsWorkspace() {
                 onChange={(e) => setAAudience(e.target.value as AnnouncementAudience)}
                 className="w-full rounded-none border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               >
-                <option value="ALL_CAMPUS">Whole Campus (Shwe Padauk)</option>
+                <option value="ALL_CAMPUS">All Campuses / Whole School</option>
                 <option value="LEVEL">Specific Level</option>
                 <option value="CLASS">Specific Class</option>
               </select>

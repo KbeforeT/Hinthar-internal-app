@@ -22,8 +22,7 @@ type ClassItem = {
 };
 type Year = { id: string; label: string; batchSeries?: string | null; startDate: string; endDate: string; isCurrent: boolean; isClosed?: boolean; terms: Term[]; classes: ClassItem[] };
 type Course = { id: string; courseCode: string; title: string; level?: { title: string }; term?: { name: string } };
-
-const CAMPUSES = ["Shwe Padauk Campus", "Shwe Hinthar Campus", "Ywama Campus"];
+type CampusOpt = { id: string; name: string };
 
 const PRESETS: CoverPresetId[] = ["cobalt-pixels", "sky-plaid", "amber-hex", "slate-circles", "ochre-triangles", "cool-facets"];
 const TERM_BAR_COLORS = ["bg-[var(--hinthar-navy)]", "bg-[#34C759]", "bg-[#FF9500]", "bg-[#AF52DE]", "bg-[#5856D6]"];
@@ -67,6 +66,7 @@ export default function AcademicYearPage() {
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [levels, setLevels] = useState<LevelOpt[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
+  const [campuses, setCampuses] = useState<CampusOpt[]>([]);
   const [selectedYearId, setSelectedYearId] = useState<string | null>(null);
   const [selectedYearSection, setSelectedYearSection] = useState<"sheet" | "calendar">("sheet");
   const [showCloseYearModal, setShowCloseYearModal] = useState(false);
@@ -78,7 +78,7 @@ export default function AcademicYearPage() {
   const [cohortForm, setCohortForm] = useState({
     title: "",
     levelId: "",
-    room: CAMPUSES[0],
+    room: "",
     deliveryMode: "IN_PERSON" as "IN_PERSON" | "ONLINE",
   });
 
@@ -137,23 +137,26 @@ function extractClassRows(payload: unknown): ClassItem[] {
 
   async function load(activeYearId = selectedYearId) {
     try {
-      const [yRes, clRes, coRes, lvRes] = await Promise.all([
+      const [yRes, clRes, coRes, lvRes, cmRes] = await Promise.all([
         fetch("/api/academics/years"),
         fetch("/api/classes"),
         fetch("/api/courses"),
         fetch("/api/levels"),
+        fetch("/api/campuses"),
       ]);
-      const [y, cl, co, lv] = await Promise.all([
+      const [y, cl, co, lv, cm] = await Promise.all([
         yRes.json().catch(() => []),
         clRes.json().catch(() => []),
         coRes.json().catch(() => []),
         lvRes.json().catch(() => []),
+        cmRes.json().catch(() => []),
       ]);
       const yearList: Year[] = Array.isArray(y) ? y : [];
       setYears(yearList);
       setClasses(extractClassRows(cl));
       setCourses(Array.isArray(co) ? co : []);
       setLevels(Array.isArray(lv) ? lv : []);
+      setCampuses(Array.isArray(cm) ? cm : []);
       if (activeYearId) {
         syncSelectedDrafts(yearList.find((item) => item.id === activeYearId) ?? null);
       }
@@ -166,23 +169,26 @@ function extractClassRows(payload: unknown): ClassItem[] {
     let cancelled = false;
     (async () => {
       try {
-        const [yRes, clRes, coRes, lvRes] = await Promise.all([
+        const [yRes, clRes, coRes, lvRes, cmRes] = await Promise.all([
           fetch("/api/academics/years"),
           fetch("/api/classes"),
           fetch("/api/courses"),
           fetch("/api/levels"),
+          fetch("/api/campuses"),
         ]);
-        const [y, cl, co, lv] = await Promise.all([
+        const [y, cl, co, lv, cm] = await Promise.all([
           yRes.json().catch(() => []),
           clRes.json().catch(() => []),
           coRes.json().catch(() => []),
           lvRes.json().catch(() => []),
+          cmRes.json().catch(() => []),
         ]);
         if (cancelled) return;
         setYears(Array.isArray(y) ? y : []);
         setClasses(extractClassRows(cl));
         setCourses(Array.isArray(co) ? co : []);
         setLevels(Array.isArray(lv) ? lv : []);
+        setCampuses(Array.isArray(cm) ? cm : []);
       } catch (e) {
         if (!cancelled) setErr(e instanceof Error ? e.message : "Failed to load academic data");
       }
@@ -743,7 +749,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
                       });
                       const data = await res.json().catch(() => ({}));
                       if (!res.ok) throw new Error(data.message || data.error || "Failed to create class");
-                      setCohortForm({ title: "", levelId: "", room: CAMPUSES[0], deliveryMode: "IN_PERSON" });
+                      setCohortForm({ title: "", levelId: "", room: campuses[0]?.name || "", deliveryMode: "IN_PERSON" });
                       setShowAddCohort(false);
                     }, "Class created and linked to this academic year.");
                   }}
@@ -781,9 +787,10 @@ function extractClassRows(payload: unknown): ClassItem[] {
                       onChange={(e) => setCohortForm({ ...cohortForm, room: e.target.value })}
                       className="w-full rounded-none border border-black/[0.1] bg-white px-3 py-2 text-xs text-[var(--hinthar-text)] outline-none focus:border-[var(--hinthar-navy)]"
                     >
-                      {CAMPUSES.map((campus) => (
-                        <option key={campus} value={campus}>
-                          {campus}
+                      <option value="">Select campus...</option>
+                      {campuses.map((campus) => (
+                        <option key={campus.id} value={campus.name}>
+                          {campus.name}
                         </option>
                       ))}
                     </select>

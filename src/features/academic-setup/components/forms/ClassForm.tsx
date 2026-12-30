@@ -24,20 +24,6 @@ interface ClassFormProps {
   onSubmit: (e: React.FormEvent) => void;
 }
 
-const BUILTIN_LEVEL_TITLES = [
-  "IAL (A Level)",
-  "IGCSE",
-  "Year 1",
-  "Year 2",
-  "Year 3",
-  "Year 4",
-  "Year 5",
-  "Year 6",
-  "Year 7",
-  "Year 8",
-  "Year 9",
-];
-
 export function ClassForm({
   form,
   levels,
@@ -63,28 +49,23 @@ export function ClassForm({
           EDUCATION LEVEL <span className="text-zinc-400">*</span>
         </label>
         <select
+          required
           value={form.selectedLevelKey || ""}
           onChange={(e) => onChange({ ...form, selectedLevelKey: e.target.value })}
           className={inputClass}
         >
-          <option value="IGCSE">IGCSE</option>
-          <option value="Year 1">Year 1</option>
-          <option value="Year 2">Year 2</option>
-          <option value="Year 3">Year 3</option>
-          <option value="Year 4">Year 4</option>
-          <option value="Year 5">Year 5</option>
-          <option value="Year 6">Year 6</option>
-          <option value="Year 7">Year 7</option>
-          <option value="Year 8">Year 8</option>
-          <option value="Year 9">Year 9</option>
-          {levels
-            .filter((lvl) => !BUILTIN_LEVEL_TITLES.includes(String(lvl.title || "")))
-            .map((lvl) => (
-              <option key={String(lvl.id || lvl.title)} value={String(lvl.id || lvl.title)}>
-                {lvl.title}
-              </option>
-            ))}
+          <option value="">-- Select Education Level --</option>
+          {levels.map((lvl) => (
+            <option key={String(lvl.id || lvl.title)} value={String(lvl.id || lvl.title)}>
+              {lvl.title}
+            </option>
+          ))}
         </select>
+        {levels.length === 0 && (
+          <p className="mt-1 text-[11px] text-[var(--hinthar-red)]">
+            No levels configured yet. Please add a level in the Levels tab first.
+          </p>
+        )}
       </div>
 
       <div>

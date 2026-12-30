@@ -157,14 +157,6 @@ export type PromoteFormState = {
   notes: string;
 };
 
-export const FALLBACK_LEVELS: LevelOption[] = [
-  { id: "", title: "IAL", code: "IAL" },
-  { id: "", title: "IGCSE O Level", code: "IGCSE" },
-  { id: "", title: "Year 7", code: "Y7" },
-  { id: "", title: "Year 8", code: "Y8" },
-  { id: "", title: "Year 9", code: "Y9" },
-];
-
 export function levelPrefix(lvl: LevelOption): string {
   const raw = (lvl.code || lvl.title || "COH").trim().toUpperCase();
   const match = raw.match(/^[A-Z0-9]+/);
