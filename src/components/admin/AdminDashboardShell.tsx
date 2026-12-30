@@ -10,6 +10,7 @@ import {
   FileText,
   LayoutDashboard,
   LogOut,
+  Menu,
   Search,
   Shield,
   Users,
@@ -270,11 +271,65 @@ export function AdminDashboardShell({
           </Suspense>
         </div>
 
-        <main className="flex-1 p-3 sm:p-6">
+        <main className="flex-1 p-3 sm:p-6 pb-24 min-[850px]:pb-6">
           <div className="mx-auto max-w-7xl">{children}</div>
         </main>
       </div>
       </div>
+
+      <nav
+        aria-label="Mobile bottom navigation"
+        className="print:hidden min-[850px]:hidden fixed inset-x-0 bottom-0 z-20 border-t border-[var(--hinthar-border)] bg-white shadow-[0_-4px_16px_rgba(20,40,90,0.08)]"
+      >
+        <div
+          className="grid"
+          style={{ gridTemplateColumns: `repeat(${Math.min(navItems.length, 4) + 1}, minmax(0, 1fr))` }}
+        >
+          {navItems.slice(0, 4).map((item) => {
+            const Icon = item.icon;
+            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const shortLabel =
+              item.href === "/dashboard"
+                ? "Dashboard"
+                : item.href === "/people/staff"
+                  ? "Staff"
+                  : item.href === "/people/roles"
+                    ? "Roles"
+                    : item.href === "/people/audit-log"
+                      ? "Audit"
+                      : item.label.split(" ")[0];
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className={`flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] leading-tight transition border-t-2 ${
+                  active
+                    ? "border-[var(--hinthar-gold)] bg-[var(--hinthar-navy-light)] font-bold text-[var(--hinthar-navy)]"
+                    : "border-transparent font-normal text-[var(--hinthar-muted)] hover:bg-[var(--hinthar-navy-light)]/50"
+                }`}
+              >
+                <Icon className={`h-5 w-5 shrink-0 ${active ? "text-[var(--hinthar-navy)]" : "text-[var(--hinthar-muted)]"}`} />
+                <span className="truncate max-w-full">{shortLabel}</span>
+              </Link>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+            className={`flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] leading-tight transition border-t-2 ${
+              mobileOpen
+                ? "border-[var(--hinthar-gold)] bg-[var(--hinthar-navy-light)] font-bold text-[var(--hinthar-navy)]"
+                : "border-transparent font-normal text-[var(--hinthar-muted)] hover:bg-[var(--hinthar-navy-light)]/50"
+            }`}
+          >
+            <Menu className={`h-5 w-5 shrink-0 ${mobileOpen ? "text-[var(--hinthar-navy)]" : "text-[var(--hinthar-muted)]"}`} />
+            <span>Menu</span>
+          </button>
+        </div>
+      </nav>
     </div>
   );
 }

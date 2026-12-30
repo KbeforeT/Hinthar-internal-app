@@ -21,7 +21,8 @@ type NavIconName =
   | "scan"
   | "pending"
   | "profile"
-  | "logout";
+  | "logout"
+  | "menu";
 
 function NavIcon({ name, className = "h-4 w-4 shrink-0" }: { name: NavIconName; className?: string }) {
   const props = {
@@ -164,8 +165,24 @@ function NavIcon({ name, className = "h-4 w-4 shrink-0" }: { name: NavIconName; 
           <line x1="21" y1="12" x2="9" y2="12" />
         </svg>
       );
+    case "menu":
+      return (
+        <svg {...props}>
+          <line x1="4" y1="6" x2="20" y2="6" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="18" x2="20" y2="18" />
+        </svg>
+      );
   }
 }
+
+const MOBILE_SHORT_LABELS: Record<AppGroupKey, string> = {
+  overview: "Overview",
+  "student-service": "Students",
+  academic: "Academic",
+  finance: "Finance",
+  governance: "Admin",
+};
 
 export function AdminShell({
   title,
@@ -234,6 +251,77 @@ export function AdminShell({
         ? { href: "/finance", label: "Finance App" }
         : null;
 
+  const isCheckInPath = ["/student-service/check-in", "/check-in", "/terminal", "/pending"].includes(pathname);
+  const navigateWithFlush = (targetHref: string) => {
+    setSidebarOpen(false);
+    if (targetHref !== pathname) {
+      void Promise.all([
+        flushSchedule(),
+        flushAttendance("all"),
+        flushQueue(),
+      ]);
+    }
+  };
+
+  const groupIcons: Record<AppGroupKey, NavIconName> = {
+    overview: "hub",
+    "student-service": "directory",
+    academic: "schedule",
+    finance: "payroll",
+    governance: "shield",
+  };
+
+  const isGroupActiveFor = (groupKey: AppGroupKey, hubHref?: string) =>
+    (hubHref && pathname === hubHref) ||
+    (groupKey === "student-service" && isStudentServiceModule && !isCheckInPath) ||
+    (groupKey === "academic" && isAcademicModule) ||
+    (groupKey === "finance" && isFinanceModule);
+
+  const mobileTabs: Array<{
+    href: string;
+    label: string;
+    icon: NavIconName;
+    active: boolean;
+  }> = [];
+
+  for (const group of groupedModules) {
+    if (!group.hubHref) continue;
+    mobileTabs.push({
+      href: group.hubHref,
+      label: MOBILE_SHORT_LABELS[group.key],
+      icon: groupIcons[group.key],
+      active: isGroupActiveFor(group.key, group.hubHref),
+    });
+  }
+
+  if (mobileTabs.length < 4 && canAccessCheckIn) {
+    mobileTabs.push({
+      href: "/student-service/check-in",
+      label: "Check-In",
+      icon: "qr",
+      active: isCheckInPath,
+    });
+  }
+
+  if (mobileTabs.length < 3) {
+    for (const group of groupedModules) {
+      for (const item of group.items) {
+        if (mobileTabs.length >= 4) break;
+        if (mobileTabs.some((t) => t.href === item.href)) continue;
+        mobileTabs.push({
+          href: item.href,
+          label: item.label.split(" ")[0],
+          icon: item.icon,
+          active: pathname === item.href,
+        });
+      }
+    }
+  }
+
+  const visibleMobileTabs = mobileTabs.slice(0, 4);
+  const anyMobileTabActive = visibleMobileTabs.some((t) => t.active);
+  const menuTabActive = sidebarOpen || !anyMobileTabActive;
+
   return (
     <div className="min-h-screen flex flex-col print:bg-white text-[var(--hinthar-text)]">
       <BrandTopBar
@@ -291,26 +379,6 @@ export function AdminShell({
               </div>
               <nav className="space-y-1.5">
                 {groupedModules.map((group) => {
-                  const groupIcons: Record<AppGroupKey, NavIconName> = {
-                    overview: "hub",
-                    "student-service": "directory",
-                    academic: "schedule",
-                    finance: "payroll",
-                    governance: "shield",
-                  };
-
-                  const isCheckInPath = ["/student-service/check-in", "/check-in", "/terminal", "/pending"].includes(pathname);
-                  const navigateWithFlush = (targetHref: string) => {
-                    setSidebarOpen(false);
-                    if (targetHref !== pathname) {
-                      void Promise.all([
-                        flushSchedule(),
-                        flushAttendance("all"),
-                        flushQueue(),
-                      ]);
-                    }
-                  };
-
                   if (!group.hubHref) {
                     return (
                       <div key={group.key} className="space-y-1 pt-2 first:pt-0">
@@ -339,32 +407,7 @@ export function AdminShell({
                     );
                   }
 
-                  const isGroupActive =
-                    pathname === group.hubHref ||
-                    (group.key === "student-service" &&
-                      !isCheckInPath &&
-                      (pathname.startsWith("/student-service/") ||
-                        [
-                          "/academic-setup",
-                          "/levels",
-                          "/courses",
-                          "/majors",
-                          "/classes",
-                          "/students",
-                          "/attendance",
-                          "/teacher-attendance",
-                          "/guide-attendance",
-                          "/teaching-hours",
-                          "/frozen-students",
-                          "/communications",
-                        ].some((p) => pathname === p || pathname.startsWith(`${p}/`)))) ||
-                    (group.key === "academic" &&
-                      (pathname.startsWith("/academic/") ||
-                        ["/academic-year", "/schedule", "/teacher-timetable", "/teachers", "/grading"].includes(
-                          pathname
-                        ))) ||
-                    (group.key === "finance" &&
-                      (pathname.startsWith("/finance/") || pathname === "/payroll"));
+                  const isGroupActive = isGroupActiveFor(group.key, group.hubHref);
 
                   const appHref = group.hubHref;
                   return (
@@ -473,7 +516,7 @@ export function AdminShell({
             </div>
           </aside>
 
-        <main className="flex-1 min-w-0 p-3 sm:p-6 pb-16 print:p-0 print:pb-0 overflow-y-auto">
+        <main className="flex-1 min-w-0 p-3 sm:p-6 pb-24 min-[850px]:pb-16 print:p-0 print:pb-0 overflow-y-auto">
           <div className="max-w-7xl mx-auto space-y-6">
             {(parentAppBack || !hidePageTitle) && (
               <div className="print:hidden flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hinthar-border)] pb-3.5">
@@ -501,6 +544,52 @@ export function AdminShell({
           </div>
         </main>
       </div>
+
+      <nav
+        aria-label="Mobile bottom navigation"
+        className="print:hidden min-[850px]:hidden fixed inset-x-0 bottom-0 z-20 border-t border-[var(--hinthar-border)] bg-white shadow-[0_-4px_16px_rgba(20,40,90,0.08)]"
+      >
+        <div
+          className="grid"
+          style={{ gridTemplateColumns: `repeat(${visibleMobileTabs.length + 1}, minmax(0, 1fr))` }}
+        >
+          {visibleMobileTabs.map((tab) => (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              onClick={() => navigateWithFlush(tab.href)}
+              className={`flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] leading-tight transition border-t-2 ${
+                tab.active
+                  ? "border-[var(--hinthar-gold)] bg-[var(--hinthar-navy-light)] font-bold text-[var(--hinthar-navy)]"
+                  : "border-transparent font-normal text-[var(--hinthar-muted)] hover:bg-[var(--hinthar-navy-light)]/50"
+              }`}
+            >
+              <NavIcon
+                name={tab.icon}
+                className={`h-5 w-5 shrink-0 ${tab.active ? "text-[var(--hinthar-navy)]" : "text-[var(--hinthar-muted)]"}`}
+              />
+              <span className="truncate max-w-full">{tab.label}</span>
+            </Link>
+          ))}
+          <button
+            type="button"
+            onClick={() => setSidebarOpen((v) => !v)}
+            aria-label={sidebarOpen ? "Close menu" : "Open menu"}
+            aria-expanded={sidebarOpen}
+            className={`flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] leading-tight transition border-t-2 ${
+              menuTabActive
+                ? "border-[var(--hinthar-gold)] bg-[var(--hinthar-navy-light)] font-bold text-[var(--hinthar-navy)]"
+                : "border-transparent font-normal text-[var(--hinthar-muted)] hover:bg-[var(--hinthar-navy-light)]/50"
+            }`}
+          >
+            <NavIcon
+              name="menu"
+              className={`h-5 w-5 shrink-0 ${menuTabActive ? "text-[var(--hinthar-navy)]" : "text-[var(--hinthar-muted)]"}`}
+            />
+            <span>Menu</span>
+          </button>
+        </div>
+      </nav>
     </div>
   );
 }
