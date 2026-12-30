@@ -113,7 +113,7 @@ function TopbarFilters() {
             <Bell className="h-4 w-4 text-[var(--hinthar-muted)]" />
           </button>
           {notifOpen && (
-            <div className="absolute right-0 mt-2 w-64 rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-3 shadow-lg z-50">
+            <div className="absolute right-0 mt-2 w-64 rounded-none border border-black/[0.08] bg-white p-3 shadow-lg z-50">
               <p className="text-xs font-semibold text-[var(--hinthar-text)]">Notifications</p>
               <p className="mt-2 text-xs text-[var(--hinthar-muted)]">
                 No new alerts. Actionable items appear in the Needs Attention queue.

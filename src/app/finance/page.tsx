@@ -428,7 +428,7 @@ export default function FinancePage() {
 
             <Link
               href="/payroll"
-              className="group flex flex-col justify-between rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-zinc-900 hover:shadow-md min-h-[128px]"
+              className="group flex flex-col justify-between rounded-none border border-zinc-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-zinc-900 hover:shadow-md min-h-[128px]"
             >
               <div>
                 <p className="text-sm font-bold text-zinc-900">Payroll</p>
@@ -503,31 +503,31 @@ export default function FinancePage() {
         )}
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
+          <div className="rounded-none border border-zinc-200 bg-white p-4">
             <p className="text-[11px] font-semibold uppercase text-emerald-600">Collected ({month})</p>
             <p className="mt-1 text-xl font-bold text-emerald-700">
               {(summary?.totalCollectedMmk ?? 0).toLocaleString()} MMK
             </p>
           </div>
-          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
+          <div className="rounded-none border border-zinc-200 bg-white p-4">
             <p className="text-[11px] font-semibold uppercase text-amber-600">Outstanding</p>
             <p className="mt-1 text-xl font-bold text-amber-700">
               {(summary?.outstandingMmk ?? 0).toLocaleString()} MMK
             </p>
           </div>
-          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
+          <div className="rounded-none border border-zinc-200 bg-white p-4">
             <p className="text-[11px] font-semibold uppercase text-red-600">Expenses</p>
             <p className="mt-1 text-xl font-bold text-red-700">
               {(summary?.totalExpensesMmk ?? 0).toLocaleString()} MMK
             </p>
           </div>
-          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
+          <div className="rounded-none border border-zinc-200 bg-white p-4">
             <p className="text-[11px] font-semibold uppercase text-zinc-500">Locked Payroll</p>
             <p className="mt-1 text-xl font-bold text-zinc-900">
               {(summary?.lockedPayrollMmk ?? 0).toLocaleString()} MMK
             </p>
           </div>
-          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
+          <div className="rounded-none border border-zinc-200 bg-white p-4">
             <p className="text-[11px] font-semibold uppercase text-zinc-500">Net Balance</p>
             <p className="mt-1 text-xl font-bold text-zinc-900">
               {(summary?.netMmk ?? 0).toLocaleString()} MMK
@@ -558,7 +558,7 @@ export default function FinancePage() {
           <div className="space-y-4">
             <form
               onSubmit={handleCreateV2Payment}
-              className="grid gap-3 rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 sm:grid-cols-6 sm:items-end"
+              className="grid gap-3 rounded-none border border-zinc-200 bg-white p-5 sm:grid-cols-6 sm:items-end"
             >
               <div>
                 <label className="mb-1 block text-xs font-medium text-zinc-600">Student *</label>
@@ -659,7 +659,7 @@ export default function FinancePage() {
               ))}
             </div>
 
-            <div className="overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)]">
+            <div className="overflow-hidden rounded-none border border-zinc-200 bg-white">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase text-zinc-500">
                   <tr>
@@ -750,7 +750,7 @@ export default function FinancePage() {
           <div className="space-y-4">
             <form
               onSubmit={handleCreateInvoice}
-              className="grid gap-3 rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 sm:grid-cols-5 sm:items-end"
+              className="grid gap-3 rounded-none border border-zinc-200 bg-white p-5 sm:grid-cols-5 sm:items-end"
             >
               <div>
                 <label className="mb-1 block text-xs font-medium text-zinc-600">Student *</label>
@@ -806,7 +806,7 @@ export default function FinancePage() {
               </button>
             </form>
 
-            <div className="overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)]">
+            <div className="overflow-hidden rounded-none border border-zinc-200 bg-white">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase text-zinc-500">
                   <tr>
@@ -883,7 +883,7 @@ export default function FinancePage() {
           <div className="space-y-4">
             <form
               onSubmit={handleCreateExpense}
-              className="grid gap-3 rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 sm:grid-cols-5 sm:items-end"
+              className="grid gap-3 rounded-none border border-zinc-200 bg-white p-5 sm:grid-cols-5 sm:items-end"
             >
               <div>
                 <label className="mb-1 block text-xs font-medium text-zinc-600">Title *</label>
@@ -937,7 +937,7 @@ export default function FinancePage() {
               </button>
             </form>
 
-            <div className="overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)]">
+            <div className="overflow-hidden rounded-none border border-zinc-200 bg-white">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase text-zinc-500">
                   <tr>
@@ -978,7 +978,7 @@ export default function FinancePage() {
           <div className="space-y-4">
             <form
               onSubmit={handleCreateFee}
-              className="grid gap-3 rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 sm:grid-cols-4 sm:items-end"
+              className="grid gap-3 rounded-none border border-zinc-200 bg-white p-5 sm:grid-cols-4 sm:items-end"
             >
               <div>
                 <label className="mb-1 block text-xs font-medium text-zinc-600">Fee Title *</label>
@@ -1022,7 +1022,7 @@ export default function FinancePage() {
               </button>
             </form>
 
-            <div className="overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)]">
+            <div className="overflow-hidden rounded-none border border-zinc-200 bg-white">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase text-zinc-500">
                   <tr>
@@ -1059,7 +1059,7 @@ export default function FinancePage() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
             <form
               onSubmit={handleRecordPayment}
-              className="w-full max-w-md rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 shadow-2xl space-y-4"
+              className="w-full max-w-md rounded-none border border-zinc-200 bg-white p-6 shadow-2xl space-y-4"
             >
               <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
                 <div>

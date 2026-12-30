@@ -10,7 +10,7 @@ export interface ModulePanelData {
 
 export function ModulePanelCard({ data }: { data: ModulePanelData }) {
   return (
-    <div className="flex flex-col justify-between rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm space-y-4">
+    <div className="flex flex-col justify-between rounded-none border border-black/[0.06] bg-white p-5 shadow-sm space-y-4">
       <div>
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-[var(--hinthar-text)]">{data.title}</h3>

@@ -280,11 +280,11 @@ export default function AttendancePage() {
             {loadingCohorts && years.length === 0 ? (
               <p className="py-8 text-center font-mono text-xs text-[var(--hinthar-muted)]">Loading batches…</p>
             ) : years.length === 0 ? (
-              <div className="rounded-none border border-black/[0.07] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 text-center text-sm text-[var(--hinthar-muted)]">
+              <div className="rounded-none border border-black/[0.07] bg-white p-6 text-center text-sm text-[var(--hinthar-muted)]">
                 No batches found.
               </div>
             ) : (
-              <div className="overflow-hidden rounded-none border border-black/[0.07] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)] divide-y divide-black/[0.06]">
+              <div className="overflow-hidden rounded-none border border-black/[0.07] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)] divide-y divide-black/[0.06]">
                 {years.map((y) => (
                   <button
                     key={y.id}
@@ -354,7 +354,7 @@ export default function AttendancePage() {
             {loadingCohorts ? (
               <p className="py-8 text-center font-mono text-xs text-[var(--hinthar-muted)]">Loading classes…</p>
             ) : cohorts.length === 0 ? (
-              <div className="rounded-none border border-black/[0.07] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 text-center text-sm text-[var(--hinthar-muted)]">
+              <div className="rounded-none border border-black/[0.07] bg-white p-6 text-center text-sm text-[var(--hinthar-muted)]">
                 No classes found.
               </div>
             ) : (
@@ -441,7 +441,7 @@ export default function AttendancePage() {
             </div>
 
             {cohortTab === "month" && (
-              <div className="rounded-none border border-black/[0.07] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)] space-y-4">
+              <div className="rounded-none border border-black/[0.07] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--hinthar-muted)] mb-1">
@@ -585,7 +585,7 @@ export default function AttendancePage() {
                                             </div>
                                             <div
                                               onClick={(ev) => ev.stopPropagation()}
-                                              className="inline-flex rounded-full border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-0.5 shadow-2xs"
+                                              className="inline-flex rounded-full border border-black/[0.08] bg-white p-0.5 shadow-2xs"
                                             >
                                               {(
                                                 [
@@ -709,7 +709,7 @@ export default function AttendancePage() {
             )}
 
             {cohortTab === "live" && (
-              <div className="rounded-none border border-black/[0.07] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)] space-y-4">
+              <div className="rounded-none border border-black/[0.07] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)] space-y-4">
                 <div>
                   <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--hinthar-muted)] mb-1">
                     Month
@@ -797,7 +797,7 @@ export default function AttendancePage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-2xl space-y-3"
+            className="w-full max-w-md rounded-none border border-black/[0.08] bg-white p-5 shadow-2xl space-y-3"
           >
             <h3 className="text-base font-semibold text-[var(--hinthar-text)]">Save this month?</h3>
             <p className="text-xs text-[var(--hinthar-muted)]">

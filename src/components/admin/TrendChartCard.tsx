@@ -29,7 +29,7 @@ export interface TrendChartData {
 
 export function TrendChartCard({ data }: { data: TrendChartData }) {
   return (
-    <div className="min-w-0 rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4 shadow-sm space-y-3">
+    <div className="min-w-0 rounded-none border border-black/[0.06] bg-white p-4 shadow-sm space-y-3">
       <div>
         <h3 className="text-sm font-semibold text-[var(--hinthar-text)]">{data.title}</h3>
         <p className="text-[11px] text-[var(--hinthar-muted)]">{data.subtitle}</p>

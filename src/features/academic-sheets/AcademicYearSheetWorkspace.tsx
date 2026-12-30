@@ -302,7 +302,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
       </div>
 
       {/* Action Toolbar: Search, Status Filter, Import, Export, Close Year */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-3.5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-none border border-zinc-200 bg-white p-3.5 shadow-xs">
         <div className="flex flex-wrap items-center gap-2">
           <input
             type="text"
@@ -424,7 +424,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
       {/* Active Worksheet Content */}
       {activeTab === "DASHBOARD" ? (
         <div className="grid gap-4 lg:grid-cols-2">
-          <div className="overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-xs">
+          <div className="overflow-hidden rounded-none border border-zinc-200 bg-white shadow-xs">
             <div className="bg-[#1B365D] px-4 py-2.5 text-xs font-bold text-white">
               Counts by Class — {sheet.academicYear.label}
             </div>
@@ -473,7 +473,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
             </table>
           </div>
 
-          <div className="overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-xs">
+          <div className="overflow-hidden rounded-none border border-zinc-200 bg-white shadow-xs">
             <div className="bg-[#1B365D] px-4 py-2.5 text-xs font-bold text-white">
               Enrollment Counts by Subject
             </div>
@@ -513,7 +513,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
           </div>
         </div>
       ) : activeTab === "SUBJECTS_LOOKUP" ? (
-        <div className="overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-xs">
+        <div className="overflow-hidden rounded-none border border-zinc-200 bg-white shadow-xs">
           <table className="min-w-full divide-y divide-zinc-200 text-left text-xs">
             <thead className="bg-[#1B365D] text-white">
               <tr>
@@ -538,7 +538,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
           </table>
         </div>
       ) : activeTab === "CLASS_LOOKUP" ? (
-        <div className="overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-xs">
+        <div className="overflow-hidden rounded-none border border-zinc-200 bg-white shadow-xs">
           <table className="min-w-full divide-y divide-zinc-200 text-left text-xs">
             <thead className="bg-[#1B365D] text-white">
               <tr>
@@ -576,7 +576,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
         </div>
       ) : (
         /* Master "Students" Tab OR Per-Class Tab (L1, L2A, L2B, L3, L4, L Online) */
-        <div className="overflow-x-auto rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-xs">
+        <div className="overflow-x-auto rounded-none border border-zinc-200 bg-white shadow-xs">
           <table className="min-w-full divide-y divide-zinc-200 text-left text-xs">
             <thead className="bg-[#1B365D] text-white">
               <tr>
@@ -773,7 +773,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
           <form
             onSubmit={handleSaveRowEdit}
-            className="w-full max-w-md space-y-4 rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 shadow-2xl"
+            className="w-full max-w-md space-y-4 rounded-none border border-zinc-200 bg-white p-6 shadow-2xl"
           >
             <div className="flex items-start justify-between border-b border-zinc-200 pb-3">
               <div>

@@ -117,7 +117,7 @@ export function StudentNoticePanel({
   };
 
   return (
-    <section className="rounded-none border border-slate-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm">
+    <section className="rounded-none border border-slate-200 bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold text-slate-900">

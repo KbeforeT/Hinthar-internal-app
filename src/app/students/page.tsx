@@ -169,7 +169,7 @@ export default function StudentsPage() {
           </div>
         </div>
 
-        <div className="inline-flex rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-1 shadow-2xs">
+        <div className="inline-flex rounded-none border border-black/[0.08] bg-white p-1 shadow-2xs">
           {(
             [
               { key: "ACTIVE", label: "Active", count: activeCount },

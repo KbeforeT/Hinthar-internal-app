@@ -219,7 +219,7 @@ export function StudentYearlyReportPanel({
   const payments = record?.finance?.payments ?? [];
 
   return (
-    <section className="rounded-none border border-zinc-200/80 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm">
+    <section className="rounded-none border border-zinc-200/80 bg-white p-5 shadow-sm">
       <div className="border-b border-zinc-100 pb-3">
         <h3 className="text-sm font-semibold text-zinc-900">
           Yearly Academic Record

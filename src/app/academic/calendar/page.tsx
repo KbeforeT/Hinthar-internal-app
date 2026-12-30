@@ -393,7 +393,7 @@ export default function AcademicCalendarPage() {
         {canWrite && !isYearClosed && (
           <form
             onSubmit={(e) => void handleQuickAdd(e)}
-            className="flex flex-wrap items-center gap-2 rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-3 shadow-2xs"
+            className="flex flex-wrap items-center gap-2 rounded-none border border-black/[0.08] bg-white p-3 shadow-2xs"
           >
             <input
               type="date"
@@ -435,7 +435,7 @@ export default function AcademicCalendarPage() {
         )}
 
         {viewMode === "month" ? (
-          <div className="rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4 shadow-2xs space-y-3">
+          <div className="rounded-none border border-black/[0.08] bg-white p-4 shadow-2xs space-y-3">
             <div className="flex items-center justify-between">
               <button
                 type="button"
@@ -506,7 +506,7 @@ export default function AcademicCalendarPage() {
             </div>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-2xs">
+          <div className="overflow-hidden rounded-none border border-black/[0.08] bg-white shadow-2xs">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-black/[0.06] bg-[var(--hinthar-navy-light)] text-[11px] font-semibold text-[var(--hinthar-muted)]">
                 <tr>

@@ -304,7 +304,7 @@ export default function DataImportsPage() {
           </div>
         )}
 
-        <div className="overflow-hidden rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-2xs">
+        <div className="overflow-hidden rounded-none border border-black/[0.08] bg-white shadow-2xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-black/[0.06] bg-[var(--hinthar-navy-light)] text-[11px] font-semibold text-[var(--hinthar-muted)]">

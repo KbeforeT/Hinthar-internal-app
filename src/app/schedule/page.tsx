@@ -941,7 +941,7 @@ export default function SchedulePage() {
             {scheduleView === "current" && (
               <>
             {/* 7-DAY DYNAMIC TIMETABLE GRID */}
-            <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] text-zinc-900 shadow-sm overflow-hidden">
+            <div className="rounded-none border border-zinc-200 bg-white text-zinc-900 shadow-sm overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 bg-zinc-50/70 px-4 py-3">
                 <div>
                   <div className="text-xs font-bold tracking-wide text-zinc-900 uppercase">
@@ -1049,7 +1049,7 @@ export default function SchedulePage() {
 
             {scheduleView === "coming" && (
               <div className="space-y-4">
-                <div className="rounded-none border border-amber-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-sm overflow-hidden">
+                <div className="rounded-none border border-amber-200 bg-white shadow-sm overflow-hidden">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 bg-amber-50/70 px-4 py-3">
                     <div>
                       <div className="text-xs font-bold tracking-wide text-amber-900 uppercase">
@@ -1117,7 +1117,7 @@ export default function SchedulePage() {
                 </div>
 
                 {/* COMING SCHEDULE 7-DAY PREVIEW */}
-                <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] text-zinc-900 shadow-sm overflow-hidden">
+                <div className="rounded-none border border-zinc-200 bg-white text-zinc-900 shadow-sm overflow-hidden">
                   <div className="border-b border-zinc-200 bg-zinc-50/70 px-4 py-3">
                     <div className="text-xs font-bold tracking-wide text-zinc-900 uppercase">
                       Coming Schedule Preview &middot; {activeCohort ? activeCohort.title : "All"}
@@ -1177,7 +1177,7 @@ export default function SchedulePage() {
             )}
 
             {scheduleView === "history" && (
-              <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] text-zinc-900 shadow-sm overflow-hidden">
+              <div className="rounded-none border border-zinc-200 bg-white text-zinc-900 shadow-sm overflow-hidden">
                 <div className="border-b border-zinc-200 bg-zinc-50/70 px-4 py-3">
                   <div className="text-xs font-bold tracking-wide text-zinc-900 uppercase">
                     Archived Schedule History &middot; {filteredArchived.length} Versions
@@ -1241,7 +1241,7 @@ export default function SchedulePage() {
           <div
             role="dialog"
             aria-modal="true"
-            className="w-full max-w-lg max-h-[90vh] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] text-zinc-900 rounded-none shadow-2xl border border-zinc-200 flex flex-col justify-between overflow-y-auto"
+            className="w-full max-w-lg max-h-[90vh] bg-white text-zinc-900 rounded-none shadow-2xl border border-zinc-200 flex flex-col justify-between overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <form onSubmit={handleSaveForm} className="flex flex-col justify-between">
@@ -1603,7 +1603,7 @@ export default function SchedulePage() {
                       <span aria-hidden="true" className="text-[10px]">&#9662;</span>
                     </button>
                     {footerMenu === "delete" && (
-                      <div className="absolute bottom-full left-0 mb-2 w-48 rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-1 shadow-lg z-20">
+                      <div className="absolute bottom-full left-0 mb-2 w-48 rounded-none border border-black/[0.08] bg-white p-1 shadow-lg z-20">
                         <button
                           type="button"
                           onClick={() => {
@@ -1673,7 +1673,7 @@ export default function SchedulePage() {
                         <span aria-hidden="true" className="text-[10px]">&#9662;</span>
                       </button>
                       {footerMenu === "save" && (
-                        <div className="absolute bottom-full right-0 mb-2 w-52 rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-1 shadow-lg z-20">
+                        <div className="absolute bottom-full right-0 mb-2 w-52 rounded-none border border-black/[0.08] bg-white p-1 shadow-lg z-20">
                           <button
                             type="submit"
                             disabled={saving}

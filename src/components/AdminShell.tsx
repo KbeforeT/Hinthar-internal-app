@@ -284,7 +284,7 @@ export function AdminShell({
 
       <div className="flex flex-1 min-h-0">
         {sidebarOpen && (
-          <aside className="print:hidden fixed inset-y-0 top-[63px] left-0 z-40 w-64 shrink-0 bg-white text-[var(--hinthar-text)] p-4 flex flex-col justify-between border-r-2 border-[var(--hinthar-gold)]/60 shadow-[4px_0_18px_rgba(20,40,90,0.06)] overflow-y-auto md:sticky md:top-[63px] md:h-[calc(100dvh-63px)]">
+          <aside className="print:hidden fixed inset-y-0 top-[62px] left-0 z-40 w-64 shrink-0 bg-white text-[var(--hinthar-text)] p-4 flex flex-col justify-between border-r border-[var(--hinthar-border)] shadow-[4px_0_24px_rgba(20,40,90,0.05)] overflow-y-auto md:sticky md:top-[62px] md:h-[calc(100dvh-62px)]">
             <div className="space-y-5">
               <nav className="space-y-1.5">
                 {groupedModules.map((group) => {
@@ -485,7 +485,7 @@ export function AdminShell({
         <main className="flex-1 min-w-0 p-4 sm:p-7 pb-16 print:p-0 print:pb-0 overflow-y-auto">
           <div className="max-w-7xl mx-auto space-y-6">
             {(parentAppBack || !hidePageTitle) && (
-              <div className="print:hidden flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--hinthar-gold)]/70 pb-3.5">
+              <div className="print:hidden flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hinthar-border)] pb-3.5">
                 <div className="flex items-center gap-3 min-w-0">
                   {parentAppBack && (
                     <Link

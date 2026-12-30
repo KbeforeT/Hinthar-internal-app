@@ -337,7 +337,7 @@ export default function TeachersPage() {
             <div
               role="dialog"
               aria-modal="true"
-              className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 text-zinc-900 shadow-2xl space-y-4"
+              className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-none border border-zinc-200 bg-white p-6 text-zinc-900 shadow-2xl space-y-4"
             >
               <div className="flex items-center justify-between border-b border-zinc-200/60 pb-3">
                 <div>

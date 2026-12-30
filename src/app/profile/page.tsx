@@ -97,7 +97,7 @@ export default function AdminProfilePage() {
 
         <Suspense
           fallback={
-            <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 text-sm text-zinc-500">
+            <div className="rounded-none border border-zinc-200 bg-white p-5 text-sm text-zinc-500">
               Loading profile...
             </div>
           }

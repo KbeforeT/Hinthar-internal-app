@@ -16,7 +16,7 @@ export interface PeopleAccessPanelData {
 
 export function PeopleAccessPanel({ data }: { data: PeopleAccessPanelData }) {
   return (
-    <div className="rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm space-y-4">
+    <div className="rounded-none border border-black/[0.06] bg-white p-5 shadow-sm space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold text-[var(--hinthar-text)]">People &amp; Access</h3>

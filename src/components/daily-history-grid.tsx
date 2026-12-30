@@ -56,7 +56,7 @@ export default function DailyHistoryGrid({ historyList }: { historyList: DailyHi
   };
 
   return (
-    <div className="flex min-h-[540px] rounded-none border border-gray-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] overflow-hidden">
+    <div className="flex min-h-[540px] rounded-none border border-gray-200 bg-white overflow-hidden">
       {/* LEFT SIDEBAR: Vertical Divider Spine + Date List */}
       <div
         className={`border-r border-gray-200 bg-gray-50/50 transition-all duration-200 flex flex-col ${
@@ -208,7 +208,7 @@ export default function DailyHistoryGrid({ historyList }: { historyList: DailyHi
               </span>
             </div>
 
-            <div className="overflow-hidden rounded-none border border-gray-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)]">
+            <div className="overflow-hidden rounded-none border border-gray-200 bg-white">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-gray-200 bg-gray-50 font-mono text-xs text-gray-500">
                   <tr>

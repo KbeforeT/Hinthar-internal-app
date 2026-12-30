@@ -191,7 +191,7 @@ export default function PayrollPage() {
         </Link>
       </div>
 
-      <section className="mb-5 space-y-4 rounded-none border border-zinc-200/80 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm">
+      <section className="mb-5 space-y-4 rounded-none border border-zinc-200/80 bg-white p-5 shadow-sm">
         <div>
           <h3 className="text-sm font-semibold text-zinc-900">Teacher Rates &amp; Payroll</h3>
           <p className="text-xs text-zinc-500">

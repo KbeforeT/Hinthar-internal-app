@@ -180,7 +180,7 @@ function StatusBadge({ status }: { status: TeachingHoursStatus }) {
 
 function SummaryCard({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-none border border-zinc-200/80 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] px-4 py-3 shadow-sm">
+    <div className="rounded-none border border-zinc-200/80 bg-white px-4 py-3 shadow-sm">
       <div className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">{label}</div>
       <div className="mt-1 text-xl font-semibold text-zinc-900">{value}</div>
       {hint && <div className="mt-0.5 text-[11px] text-zinc-500">{hint}</div>}
@@ -190,7 +190,7 @@ function SummaryCard({ label, value, hint }: { label: string; value: string; hin
 
 function ClassTableCard({ table }: { table: ClassTable }) {
   return (
-    <div className="overflow-hidden rounded-none border border-zinc-200/80 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-sm">
+    <div className="overflow-hidden rounded-none border border-zinc-200/80 bg-white shadow-sm">
       <div className="flex flex-col gap-1 border-b border-zinc-100 bg-zinc-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h4 className="text-sm font-semibold text-zinc-900">{table.title}</h4>
@@ -448,7 +448,7 @@ export function TeachingHoursReportWorkspace() {
 
   return (
     <div className="space-y-5">
-      <section className="rounded-none border border-zinc-200/80 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm">
+      <section className="rounded-none border border-zinc-200/80 bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-3 border-b border-zinc-100 pb-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>

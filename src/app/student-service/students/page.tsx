@@ -649,7 +649,7 @@ export default function StudentInformationPage() {
             )}
 
             {studentStep === "levels" ? (
-              <div className="w-full overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)]">
+              <div className="w-full overflow-hidden rounded-none border border-zinc-200 bg-white">
                 <div className="flex items-center justify-between border-b border-zinc-200 bg-zinc-50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
                   <span>Education Levels / Year Filter</span>
                   <span>Students</span>
@@ -698,7 +698,7 @@ export default function StudentInformationPage() {
                 </div>
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] text-[var(--hinthar-text)] shadow-2xs">
+              <div className="overflow-x-auto rounded-none border border-black/[0.08] bg-white text-[var(--hinthar-text)] shadow-2xs">
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-black/[0.06] bg-[var(--hinthar-navy-light)] text-[11px] font-semibold text-[var(--hinthar-muted)]">
                     <tr>

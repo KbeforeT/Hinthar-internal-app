@@ -316,27 +316,27 @@ export default function GuideAttendancePage() {
         )}
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
+          <div className="rounded-none border border-zinc-200 bg-white p-4">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Total Logs</p>
             <p className="mt-1 text-2xl font-bold text-zinc-900">{summary.total}</p>
           </div>
-          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
+          <div className="rounded-none border border-zinc-200 bg-white p-4">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">Present</p>
             <p className="mt-1 text-2xl font-bold text-emerald-700">{summary.presentCount}</p>
           </div>
-          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
+          <div className="rounded-none border border-zinc-200 bg-white p-4">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-600">On Leave</p>
             <p className="mt-1 text-2xl font-bold text-amber-700">{summary.leaveCount}</p>
           </div>
-          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
+          <div className="rounded-none border border-zinc-200 bg-white p-4">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-red-600">Absent</p>
             <p className="mt-1 text-2xl font-bold text-red-700">{summary.absentCount}</p>
           </div>
-          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
+          <div className="rounded-none border border-zinc-200 bg-white p-4">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Prof. Hours</p>
             <p className="mt-1 text-2xl font-bold text-zinc-900">{summary.exactHoursLabel}</p>
           </div>
-          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
+          <div className="rounded-none border border-zinc-200 bg-white p-4">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Est. Pay</p>
             <p className="mt-1 text-xl font-bold text-zinc-900">
               {estimatedPayMmk > 0 ? `${estimatedPayMmk.toLocaleString()} MMK` : "-"}
@@ -346,7 +346,7 @@ export default function GuideAttendancePage() {
 
         <form
           onSubmit={handleLogAttendance}
-          className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-xs space-y-4"
+          className="rounded-none border border-zinc-200 bg-white p-5 shadow-xs space-y-4"
         >
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-zinc-900">Log Guide Shift</h2>
@@ -473,7 +473,7 @@ export default function GuideAttendancePage() {
           </div>
         </form>
 
-        <div className="overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-xs">
+        <div className="overflow-hidden rounded-none border border-zinc-200 bg-white shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">

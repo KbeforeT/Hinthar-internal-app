@@ -37,7 +37,7 @@ export function WidgetSkeleton({ className = "h-28" }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`animate-pulse rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4 shadow-2xs ${className}`}
+      className={`animate-pulse rounded-none border border-black/[0.06] bg-white p-4 shadow-2xs ${className}`}
     >
       <div className="h-3 w-24 rounded bg-zinc-200" />
       <div className="mt-3 h-7 w-16 rounded bg-zinc-200" />

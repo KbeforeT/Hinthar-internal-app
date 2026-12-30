@@ -99,7 +99,7 @@ export function StaffManagementClient({
       )}
 
       {canInvite && (
-        <section className="rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm">
+        <section className="rounded-none border border-black/[0.06] bg-white p-5 shadow-sm">
           <h2 className="text-sm font-semibold text-[var(--hinthar-text)]">Invite Staff Member</h2>
           <form onSubmit={handleInvite} className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <input
@@ -154,7 +154,7 @@ export function StaffManagementClient({
         </section>
       )}
 
-      <section className="overflow-hidden rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-sm">
+      <section className="overflow-hidden rounded-none border border-black/[0.06] bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-black/[0.06] bg-[var(--hinthar-navy-light)] text-[11px] font-semibold uppercase tracking-wider text-[var(--hinthar-muted)]">

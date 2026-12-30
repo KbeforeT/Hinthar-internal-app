@@ -391,7 +391,7 @@ export function CommunicationsWorkspace() {
           {/* Create Draft Form */}
           <form
             onSubmit={handleCreateAnnouncement}
-            className="space-y-4 rounded-none border border-slate-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm lg:col-span-5"
+            className="space-y-4 rounded-none border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5"
           >
             <h2 className="text-base font-semibold text-slate-900">New Announcement / Event</h2>
 
@@ -529,7 +529,7 @@ export function CommunicationsWorkspace() {
           {/* List */}
           <div className="space-y-3 lg:col-span-7">
             {loading ? (
-              <div className="rounded-none border border-slate-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 text-sm text-slate-500">
+              <div className="rounded-none border border-slate-200 bg-white p-6 text-sm text-slate-500">
                 Loading announcements...
               </div>
             ) : announcements.length === 0 ? (
@@ -540,7 +540,7 @@ export function CommunicationsWorkspace() {
               announcements.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-none border border-slate-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4 shadow-sm"
+                  className="rounded-none border border-slate-200 bg-white p-4 shadow-sm"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
@@ -605,7 +605,7 @@ export function CommunicationsWorkspace() {
           {/* Send Student Notice Form */}
           <form
             onSubmit={handleCreateNotice}
-            className="space-y-4 rounded-none border border-slate-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm lg:col-span-5"
+            className="space-y-4 rounded-none border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5"
           >
             <div>
               <h2 className="text-base font-semibold text-slate-900">Send Student Notice</h2>
@@ -650,7 +650,7 @@ export function CommunicationsWorkspace() {
                 <p className="mt-1 text-[11px] text-emerald-700">Selected ✓</p>
               )}
               {nStudentMenuOpen && (
-                <div className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-none border border-slate-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] py-1 shadow-lg">
+                <div className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-none border border-slate-200 bg-white py-1 shadow-lg">
                   {filteredStudents.length === 0 ? (
                     <div className="px-3 py-2 text-xs text-slate-500">
                       No matching student found.
@@ -765,7 +765,7 @@ export function CommunicationsWorkspace() {
             </div>
 
             {loading ? (
-              <div className="rounded-none border border-slate-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 text-sm text-slate-500">
+              <div className="rounded-none border border-slate-200 bg-white p-6 text-sm text-slate-500">
                 Loading notices...
               </div>
             ) : filteredNotices.length === 0 ? (
@@ -776,7 +776,7 @@ export function CommunicationsWorkspace() {
               filteredNotices.map((n) => (
                 <div
                   key={n.id}
-                  className="rounded-none border border-slate-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4 shadow-sm"
+                  className="rounded-none border border-slate-200 bg-white p-4 shadow-sm"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>

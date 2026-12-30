@@ -14,7 +14,7 @@ export function BrandTopBar({
   href?: string;
 }) {
   return (
-    <header className="print:hidden sticky top-0 z-50 w-full bg-[linear-gradient(180deg,#FFFFFF_0%,var(--hinthar-pearl)_100%)] text-[var(--hinthar-navy)] border-b-[3px] border-[var(--hinthar-gold)] shadow-[0_4px_14px_rgba(20,40,90,0.10)]">
+    <header className="print:hidden sticky top-0 z-50 w-full bg-[linear-gradient(180deg,#FFFFFF_0%,var(--hinthar-pearl)_100%)] text-[var(--hinthar-navy)] border-b-2 border-[var(--hinthar-gold)] shadow-[0_6px_22px_rgba(20,40,90,0.08)]">
       <div className="mx-auto flex min-h-[60px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 py-2">
         <div className="flex items-center gap-3.5 min-w-0">
           {leftSlot}

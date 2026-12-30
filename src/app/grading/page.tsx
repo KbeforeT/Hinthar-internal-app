@@ -282,7 +282,7 @@ export default function GradingPage() {
 
         <form
           onSubmit={handleCreateTimetable}
-          className="grid gap-3 rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 sm:grid-cols-3 lg:grid-cols-6 sm:items-end"
+          className="grid gap-3 rounded-none border border-zinc-200 bg-white p-5 sm:grid-cols-3 lg:grid-cols-6 sm:items-end"
         >
           <div>
             <label className="mb-1 block text-xs font-medium text-zinc-600">Level *</label>
@@ -372,7 +372,7 @@ export default function GradingPage() {
           </button>
         </form>
 
-        <div className="overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)]">
+        <div className="overflow-hidden rounded-none border border-zinc-200 bg-white">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase text-zinc-500">
               <tr>
@@ -434,7 +434,7 @@ export default function GradingPage() {
         </div>
 
         {selectedTimetable && (
-          <div className="space-y-4 rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5">
+          <div className="space-y-4 rounded-none border border-zinc-200 bg-white p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 pb-3">
               <div>
                 <h2 className="text-sm font-bold text-zinc-900">

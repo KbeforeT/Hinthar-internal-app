@@ -247,62 +247,93 @@ export default function AcademicSetupPage() {
   }
 
   async function loadAll() {
- // `/api/students` already returns the classes, majors, courses, levels, and
- // parents needed by this page in `meta`, so one request is enough.
- const [studentsRes, yearsRes] = await Promise.all([
- fetch("/api/students", { cache: "no-store" }),
- fetch("/api/academics/years", { cache: "no-store" }),
- ]);
- const studentsData = await studentsRes.json().catch(() => ({}));
- const yearsData = yearsRes.ok ? await yearsRes.json().catch(() => []) : [];
- if (Array.isArray(yearsData)) {
- setAcademicYears(yearsData.map((y: { id: string; label: string }) => ({ id: y.id, label: y.label })));
- }
+    const [studentsRes, yearsRes, levelsRes, classesRes, majorsRes, coursesRes, campusesRes, parentsRes] =
+      await Promise.all([
+        fetch("/api/students", { cache: "no-store" }),
+        fetch("/api/academics/years", { cache: "no-store" }),
+        fetch("/api/levels", { cache: "no-store" }),
+        fetch("/api/classes", { cache: "no-store" }),
+        fetch("/api/majors", { cache: "no-store" }),
+        fetch("/api/courses", { cache: "no-store" }),
+        fetch("/api/campuses", { cache: "no-store" }),
+        fetch("/api/parents", { cache: "no-store" }),
+      ]);
+    const [studentsData, yearsData, levelsData, classesData, majorsData, coursesData, campusesData, parentsData] =
+      await Promise.all([
+        studentsRes.json().catch(() => ({})),
+        yearsRes.ok ? yearsRes.json().catch(() => []) : [],
+        levelsRes.ok ? levelsRes.json().catch(() => []) : [],
+        classesRes.ok ? classesRes.json().catch(() => []) : [],
+        majorsRes.ok ? majorsRes.json().catch(() => []) : [],
+        coursesRes.ok ? coursesRes.json().catch(() => []) : [],
+        campusesRes.ok ? campusesRes.json().catch(() => []) : [],
+        parentsRes.ok ? parentsRes.json().catch(() => []) : [],
+      ]);
 
- const studentList: StudentItem[] = Array.isArray(studentsData)
- ? studentsData
- : Array.isArray(studentsData?.students)
- ? studentsData.students
- : Array.isArray(studentsData?.results)
- ? studentsData.results
- : [];
+    if (Array.isArray(yearsData)) {
+      setAcademicYears(yearsData.map((y: { id: string; label: string }) => ({ id: y.id, label: y.label })));
+    }
 
- setStudents(studentList);
+    const studentList: StudentItem[] = Array.isArray(studentsData)
+      ? studentsData
+      : Array.isArray(studentsData?.students)
+        ? studentsData.students
+        : Array.isArray(studentsData?.results)
+          ? studentsData.results
+          : [];
+    setStudents(studentList);
 
- const meta = !Array.isArray(studentsData) && studentsData && typeof studentsData === "object"
- ? (studentsData as {
- meta?: {
- levels?: LevelOption[];
- courses?: SubjectItem[];
- classes?: ClassItem[];
- majors?: MajorItem[];
- parents?: ParentItem[];
- campuses?: CampusItem[];
- guides?: GuideItem[];
- };
- }).meta
- : undefined;
+    const meta =
+      !Array.isArray(studentsData) && studentsData && typeof studentsData === "object"
+        ? (studentsData as {
+            meta?: {
+              levels?: LevelOption[];
+              courses?: SubjectItem[];
+              classes?: ClassItem[];
+              majors?: MajorItem[];
+              parents?: ParentItem[];
+              campuses?: CampusItem[];
+              guides?: GuideItem[];
+            };
+          }).meta
+        : undefined;
 
- const majorList: MajorItem[] = Array.isArray(meta?.majors) ? meta.majors : [];
- setMajors(majorList);
+    const majorList: MajorItem[] = Array.isArray(majorsData)
+      ? majorsData
+      : Array.isArray(meta?.majors)
+        ? meta.majors
+        : [];
+    setMajors(majorList);
 
- const classList: ClassItem[] = Array.isArray(meta?.classes) ? meta.classes : [];
- setClasses(classList);
+    const classList: ClassItem[] = Array.isArray(classesData)
+      ? classesData
+      : Array.isArray(meta?.classes)
+        ? meta.classes
+        : [];
+    setClasses(classList);
 
- const metaLevels: LevelOption[] = Array.isArray(meta?.levels) ? meta.levels : [];
- setLevels(metaLevels);
- setCohortForm((prev) => {
-   if (metaLevels.length === 0) return { ...prev, selectedLevelKey: "" };
-   const exists = metaLevels.some((l) => (l.id || l.title) === prev.selectedLevelKey);
-   return exists
-     ? prev
-     : { ...prev, selectedLevelKey: metaLevels[0].id || metaLevels[0].title };
- });
+    const metaLevels: LevelOption[] = Array.isArray(levelsData)
+      ? levelsData
+      : Array.isArray(meta?.levels)
+        ? meta.levels
+        : [];
+    setLevels(metaLevels);
+    setCohortForm((prev) => {
+      if (metaLevels.length === 0) return { ...prev, selectedLevelKey: "" };
+      const exists = metaLevels.some((l) => (l.id || l.title) === prev.selectedLevelKey);
+      return exists ? prev : { ...prev, selectedLevelKey: metaLevels[0].id || metaLevels[0].title };
+    });
 
- setParents(Array.isArray(meta?.parents) ? meta.parents : []);
- setSubjects(Array.isArray(meta?.courses) ? meta.courses : []);
- setCampuses(Array.isArray(meta?.campuses) ? meta.campuses : []);
- setGuides(Array.isArray(meta?.guides) ? meta.guides : []);
+    setParents(
+      Array.isArray(parentsData) ? parentsData : Array.isArray(meta?.parents) ? meta.parents : [],
+    );
+    setSubjects(
+      Array.isArray(coursesData) ? coursesData : Array.isArray(meta?.courses) ? meta.courses : [],
+    );
+    setCampuses(
+      Array.isArray(campusesData) ? campusesData : Array.isArray(meta?.campuses) ? meta.campuses : [],
+    );
+    setGuides(Array.isArray(meta?.guides) ? meta.guides : []);
   }
 
   useEffect(() => {
@@ -1710,7 +1741,7 @@ export default function AcademicSetupPage() {
       </div>
     )}
 
-    <div className="w-full overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)]">
+    <div className="w-full overflow-hidden rounded-none border border-zinc-200 bg-white">
       <div className="flex items-center justify-between border-b border-zinc-200 bg-zinc-50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
         <span>Education Levels / Year Filter</span>
         <span>{activeTab === "students" ? "Students" : "Guardians"}</span>
@@ -1864,7 +1895,7 @@ export default function AcademicSetupPage() {
  <div
  role="dialog"
  aria-modal="true"
- className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 text-zinc-900 shadow-2xl space-y-4"
+ className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-none border border-zinc-200 bg-white p-6 text-zinc-900 shadow-2xl space-y-4"
  >
  <div className="flex items-center justify-between border-b border-zinc-200/60 pb-3">
  <div>

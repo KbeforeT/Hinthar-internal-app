@@ -87,7 +87,7 @@ export function RolesManagementClient({ roles }: { roles: RoleListItem[] }) {
         </div>
       )}
 
-      <section className="rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm space-y-4">
+      <section className="rounded-none border border-black/[0.06] bg-white p-5 shadow-sm space-y-4">
         <h2 className="text-sm font-semibold text-[var(--hinthar-text)]">Create Custom Role</h2>
         <form onSubmit={handleCreate} className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -140,7 +140,7 @@ export function RolesManagementClient({ roles }: { roles: RoleListItem[] }) {
         {roles.map((role) => (
           <section
             key={role.id}
-            className="rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm space-y-3"
+            className="rounded-none border border-black/[0.06] bg-white p-5 shadow-sm space-y-3"
           >
             <div className="flex items-start justify-between gap-2">
               <div>

@@ -22,7 +22,7 @@ const SEVERITY_BADGE: Record<AttentionItem["severity"], string> = {
 
 export function AttentionListCard({ data }: { data: AttentionGroupData }) {
   return (
-    <div className="rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4 shadow-sm space-y-3">
+    <div className="rounded-none border border-black/[0.06] bg-white p-4 shadow-sm space-y-3">
       <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--hinthar-muted)]">
         {data.title}
       </h3>

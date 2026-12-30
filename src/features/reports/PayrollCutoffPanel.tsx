@@ -82,7 +82,7 @@ export function PayrollCutoffPanel() {
   }
 
   return (
-    <section className="mb-5 rounded-none border border-zinc-200/80 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm">
+    <section className="mb-5 rounded-none border border-zinc-200/80 bg-white p-5 shadow-sm">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-100 pb-3">
         <div>
           <h3 className="text-sm font-semibold text-zinc-900">

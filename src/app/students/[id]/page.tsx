@@ -707,7 +707,7 @@ export default function StudentProfilePage() {
           <>
             {/* Top Row: Student Info + QR Display */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-              <div className="lg:col-span-2 rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 space-y-4">
+              <div className="lg:col-span-2 rounded-none border border-zinc-200 bg-white p-5 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-2 border-b border-zinc-100 pb-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -837,7 +837,7 @@ export default function StudentProfilePage() {
               </div>
 
               {/* Clean QR Display Card (Download QR Card exports the full framed ID card) */}
-              <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 flex flex-col items-center justify-center gap-3 text-center">
+              <div className="rounded-none border border-zinc-200 bg-white p-5 flex flex-col items-center justify-center gap-3 text-center">
                 <div className="h-44 w-44 rounded-none border border-zinc-200 bg-white p-2 flex items-center justify-center">
                   {qrDataUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -872,7 +872,7 @@ export default function StudentProfilePage() {
             </div>
 
             {/* 7-Day Timetable (assigned subjects only) */}
-            <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] overflow-hidden">
+            <div className="rounded-none border border-zinc-200 bg-white overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 bg-zinc-50/70 px-4 py-3">
                 <div>
                   <div className="text-xs font-bold tracking-wide text-zinc-900 uppercase">
@@ -963,7 +963,7 @@ export default function StudentProfilePage() {
             </div>
 
             {/* Attendance per Subject by Month & All Months */}
-            <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 space-y-5">
+            <div className="rounded-none border border-zinc-200 bg-white p-5 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="text-sm font-semibold text-zinc-900">

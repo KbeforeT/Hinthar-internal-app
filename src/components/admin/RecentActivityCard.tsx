@@ -15,7 +15,7 @@ function formatTimeAgo(raw: string): string {
 
 export function RecentActivityCard({ items }: { items: LiveActivityItem[] }) {
   return (
-    <div className="rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm space-y-3">
+    <div className="rounded-none border border-black/[0.06] bg-white p-5 shadow-sm space-y-3">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-[var(--hinthar-text)]">Recent Activity</h3>
         <Link

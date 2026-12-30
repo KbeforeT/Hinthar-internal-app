@@ -139,7 +139,7 @@ export function AcademicYearArchivePanel({
   }
 
   return (
-    <section className="mt-6 rounded-none border border-zinc-200/80 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm">
+    <section className="mt-6 rounded-none border border-zinc-200/80 bg-white p-5 shadow-sm">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-100 pb-3">
         <div>
           <div className="flex items-center gap-2">

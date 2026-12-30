@@ -136,7 +136,7 @@ export function StaffAccountsScreen() {
   return (
     <AdminShell title="Admin & Staff Accounts">
       <div className="space-y-6">
-        <div className="rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-2xs">
+        <div className="rounded-none border border-black/[0.08] bg-white p-5 shadow-2xs">
           <div className="mb-2 flex items-center gap-2">
             <h2 className="text-base font-semibold text-[var(--hinthar-text)]">
               Staff Account Invite
@@ -197,7 +197,7 @@ export function StaffAccountsScreen() {
           </form>
         )}
 
-        <div className="rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] overflow-hidden shadow-2xs">
+        <div className="rounded-none border border-black/[0.08] bg-white overflow-hidden shadow-2xs">
           <div className="px-5 py-3.5 border-b border-black/[0.06] flex items-center justify-between">
             <h3 className="text-sm font-semibold">Internal Admin & Operational Staff</h3>
             <span className="text-xs text-[var(--hinthar-muted)]">{staff.length} accounts</span>
@@ -255,7 +255,7 @@ export function StaffAccountsScreen() {
                         </button>
                         {openMenuId === acc.id && (
                           <div
-                            className={`absolute right-4 w-48 rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-1.5 shadow-xl z-30 flex flex-col gap-1 text-left ${
+                            className={`absolute right-4 w-48 rounded-none border border-zinc-200 bg-white p-1.5 shadow-xl z-30 flex flex-col gap-1 text-left ${
                               openUp ? "bottom-full mb-1.5" : "top-full mt-1"
                             }`}
                           >

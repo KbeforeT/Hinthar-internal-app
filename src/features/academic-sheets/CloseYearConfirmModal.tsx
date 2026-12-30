@@ -90,7 +90,7 @@ export function CloseYearConfirmModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
       <form
         onSubmit={handleConfirmClose}
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 shadow-2xl space-y-4"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-none border border-zinc-200 bg-white p-6 shadow-2xl space-y-4"
       >
         <div className="flex items-start justify-between border-b border-zinc-200 pb-3">
           <div>

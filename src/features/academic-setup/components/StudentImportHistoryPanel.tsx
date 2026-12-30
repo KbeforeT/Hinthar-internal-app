@@ -48,7 +48,7 @@ export function StudentImportHistoryPanel({ studentId }: { studentId: number }) 
   }, [studentId]);
 
   return (
-    <section className="rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-2xs space-y-3">
+    <section className="rounded-none border border-black/[0.08] bg-white p-5 shadow-2xs space-y-3">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-[var(--hinthar-text)]">Import &amp; Change History</h3>
         <span className="text-[11px] text-[var(--hinthar-muted)]">{items.length} record(s)</span>

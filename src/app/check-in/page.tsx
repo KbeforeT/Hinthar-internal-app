@@ -307,7 +307,7 @@ export default function CheckInDashboardPage() {
             {banner}
           </div>
         )}
-        <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
+        <div className="rounded-none border border-zinc-200 bg-white p-4">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
             <div>
               <h2 className="text-xl font-bold">Campus Check-In & Scan Ledger</h2>

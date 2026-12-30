@@ -191,7 +191,7 @@ export default function TeacherTimetablePage() {
             </div>
 
             {loading && teacherSummaries.length === 0 ? (
-              <div className="rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-8 text-center text-sm text-[var(--hinthar-muted)] shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+              <div className="rounded-none border border-black/[0.06] bg-white p-8 text-center text-sm text-[var(--hinthar-muted)] shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
                 Loading teachers and schedules...
               </div>
             ) : (
@@ -208,7 +208,7 @@ export default function TeacherTimetablePage() {
                   />
                 ))}
                 {filteredTeachers.length === 0 && (
-                  <div className="col-span-full rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-8 text-center text-sm text-[var(--hinthar-muted)] shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                  <div className="col-span-full rounded-none border border-black/[0.06] bg-white p-8 text-center text-sm text-[var(--hinthar-muted)] shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
                     No teachers matched your search.
                   </div>
                 )}
@@ -251,11 +251,11 @@ export default function TeacherTimetablePage() {
             </div>
 
             {mergedSchedules.length === 0 ? (
-              <div className="rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-8 text-center text-sm text-[var(--hinthar-muted)] shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+              <div className="rounded-none border border-black/[0.06] bg-white p-8 text-center text-sm text-[var(--hinthar-muted)] shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
                 No weekly schedule assigned for this teacher yet.
               </div>
             ) : (
-              <div className="overflow-hidden rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+              <div className="overflow-hidden rounded-none border border-black/[0.06] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[760px] border-collapse text-left">
                     <thead>

@@ -63,7 +63,7 @@ export default function TeacherStudentsPage() {
   return (
     <AdminShell title="My Students">
       <div className="mx-auto max-w-5xl space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-3 rounded-none border border-black/[0.07] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)]">
+        <div className="flex flex-wrap items-end justify-between gap-3 rounded-none border border-black/[0.07] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)]">
           <div>
             <h1 className="text-lg font-bold tracking-tight text-[var(--hinthar-text)]">My Students</h1>
             <p className="text-xs text-[var(--hinthar-muted)]">
@@ -114,7 +114,7 @@ export default function TeacherStudentsPage() {
           </div>
         )}
 
-        <div className="overflow-hidden rounded-none border border-black/[0.07] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)]">
+        <div className="overflow-hidden rounded-none border border-black/[0.07] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)]">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-black/[0.06] bg-[var(--hinthar-navy-light)] text-[11px] font-semibold uppercase text-[var(--hinthar-muted)]">
               <tr>

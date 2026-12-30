@@ -267,7 +267,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
             </div>
 
             {showSubjects ? (
-              <section className="rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+              <section className="rounded-none border border-black/[0.06] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
                 <h2 className="text-base font-semibold tracking-tight text-[var(--hinthar-text)]">School Subjects Catalog</h2>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {courses.map((c) => (
@@ -479,7 +479,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
             ) : (
               <>
             {/* Academic Year Date Editor */}
-            <section className="rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+            <section className="rounded-none border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
               <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--hinthar-muted)]">
                 Academic Year Dates {selectedYear.isClosed ? "(Read-Only)" : ""}
               </div>
@@ -547,7 +547,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
             </section>
 
             {/* Visual Timeline + Term Editor */}
-            <section className="rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+            <section className="rounded-none border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-[var(--hinthar-text)]">Term Timeline</h3>
                 <span className="text-xs text-[var(--hinthar-muted)]">
@@ -689,7 +689,7 @@ function extractClassRows(payload: unknown): ClassItem[] {
             </section>
 
             {/* Cohorts in this Academic Year */}
-            <section className="rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-3">
+            <section className="rounded-none border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h3 className="text-sm font-semibold text-[var(--hinthar-text)]">Classes ({selectedYear.classes.length})</h3>
                 <div className="flex flex-wrap items-center gap-2">

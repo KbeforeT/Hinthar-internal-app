@@ -20,7 +20,7 @@ export function QrPreviewModal({
 }: QrPreviewModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-sm rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 text-zinc-900 shadow-2xl space-y-4">
+      <div className="w-full max-w-sm rounded-none border border-zinc-200 bg-white p-6 text-zinc-900 shadow-2xl space-y-4">
         <div className="flex items-center justify-between border-b border-zinc-200/60 pb-3">
           <div>
             <h3 className="text-base font-bold">{qrModal.student.name}</h3>

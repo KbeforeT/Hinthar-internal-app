@@ -20,7 +20,7 @@ export function KpiCard({ data }: { data: KpiMetric }) {
   return (
     <Link
       href={data.href}
-      className="group flex flex-col justify-between rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--hinthar-navy)]/40 hover:shadow-md"
+      className="group flex flex-col justify-between rounded-none border border-black/[0.06] bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--hinthar-navy)]/40 hover:shadow-md"
     >
       <div className="flex items-start justify-between gap-2">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--hinthar-muted)]">
