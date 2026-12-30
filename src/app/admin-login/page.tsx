@@ -42,7 +42,7 @@ function AdminLoginForm() {
     <div className="hinthar-card w-full max-w-sm p-6 space-y-5">
       <div>
         <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--hinthar-gold-hover)]">
-          Hinthar International School
+          Hinthar Education
         </p>
         <h1 className="mt-1 text-xl font-bold tracking-tight text-[var(--hinthar-navy)]">
           Founder &amp; Admin Sign In

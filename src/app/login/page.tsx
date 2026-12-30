@@ -131,7 +131,7 @@ export default function AdminLoginPage() {
               className="h-24 w-24 object-contain drop-shadow-[0_4px_10px_rgba(20,40,90,0.14)] select-none"
             />
             <h1 className="mt-3 text-center text-lg font-bold tracking-wide text-[var(--hinthar-navy)] select-none">
-              Hinthar International School
+              Hinthar Education
             </h1>
             <div className="mt-2 h-[2px] w-16 bg-[var(--hinthar-gold)]" />
           </div>

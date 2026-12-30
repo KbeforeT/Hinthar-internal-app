@@ -172,7 +172,7 @@ export function AdminDashboardShell({
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation"
-            className="min-[850px]:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-[var(--hinthar-gold)] bg-transparent text-xl font-bold text-white"
+            className="min-[850px]:hidden hinthar-btn-secondary inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-xl"
           >
             ☰
           </button>
@@ -181,7 +181,7 @@ export function AdminDashboardShell({
 
       {mobileOpen && (
         <div
-          className="fixed inset-0 top-[67px] z-30 bg-[var(--hinthar-navy)]/50 min-[850px]:hidden"
+          className="fixed inset-0 top-[62px] z-30 bg-[var(--hinthar-navy)]/50 min-[850px]:hidden"
           onClick={() => setMobileOpen(false)}
           aria-hidden="true"
         />
@@ -191,7 +191,7 @@ export function AdminDashboardShell({
       <aside
         className={`${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
-        } fixed inset-y-0 top-[67px] left-0 z-40 flex w-64 shrink-0 flex-col justify-between border-r border-[var(--hinthar-border)] bg-white p-4 transition-transform duration-200 min-[850px]:translate-x-0 min-[850px]:sticky min-[850px]:top-[67px] min-[850px]:h-[calc(100dvh-67px)]`}
+        } fixed inset-y-0 top-[62px] left-0 z-40 flex w-64 shrink-0 flex-col justify-between border-r border-[var(--hinthar-border)] bg-white p-4 transition-transform duration-200 min-[850px]:translate-x-0 min-[850px]:sticky min-[850px]:top-[62px] min-[850px]:h-[calc(100dvh-62px)]`}
       >
         <div className="space-y-6">
           <div className="flex items-center justify-between px-1">

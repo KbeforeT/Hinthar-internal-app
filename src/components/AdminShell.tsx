@@ -245,7 +245,7 @@ export function AdminShell({
             title={sidebarOpen ? "Close menu" : "Open menu"}
             aria-label={sidebarOpen ? "Close menu" : "Open menu"}
             aria-expanded={sidebarOpen}
-            className="min-[850px]:hidden inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center border border-[var(--hinthar-gold)] bg-transparent text-xl font-bold text-white hover:bg-[var(--hinthar-navy-hover)] transition"
+            className="min-[850px]:hidden hinthar-btn-secondary inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center text-xl transition"
           >
             ☰
           </button>
@@ -256,7 +256,7 @@ export function AdminShell({
               <span className="border border-[var(--hinthar-gold)] bg-[var(--hinthar-gold-light)] px-2.5 py-1 text-[11px] font-bold text-[var(--hinthar-navy)]">
                 {role || "STAFF"}
               </span>
-              <span className="text-white font-normal truncate max-w-[200px]">{user.email}</span>
+              <span className="text-[var(--hinthar-navy)] font-normal truncate max-w-[200px]">{user.email}</span>
             </div>
           ) : null
         }
@@ -264,7 +264,7 @@ export function AdminShell({
 
       {sidebarOpen && (
         <div
-          className="print:hidden fixed inset-0 top-[67px] z-30 bg-[var(--hinthar-navy)]/50 min-[850px]:hidden"
+          className="print:hidden fixed inset-0 top-[62px] z-30 bg-[var(--hinthar-navy)]/50 min-[850px]:hidden"
           onClick={() => setSidebarOpen(false)}
           aria-hidden="true"
         />
@@ -272,9 +272,9 @@ export function AdminShell({
 
       <div className="flex flex-1 min-h-0">
           <aside
-            className={`print:hidden fixed inset-y-0 top-[67px] left-0 z-40 w-[260px] shrink-0 bg-white text-[var(--hinthar-text)] p-4 flex flex-col justify-between border-r border-[var(--hinthar-border)] shadow-[4px_0_24px_rgba(20,40,90,0.08)] overflow-y-auto transition-transform duration-200 ${
+            className={`print:hidden fixed inset-y-0 top-[62px] left-0 z-40 w-[260px] shrink-0 bg-white text-[var(--hinthar-text)] p-4 flex flex-col justify-between border-r border-[var(--hinthar-border)] shadow-[4px_0_24px_rgba(20,40,90,0.08)] overflow-y-auto transition-transform duration-200 ${
               sidebarOpen ? "translate-x-0" : "-translate-x-full"
-            } min-[850px]:translate-x-0 min-[850px]:sticky min-[850px]:top-[67px] min-[850px]:h-[calc(100dvh-67px)]`}
+            } min-[850px]:translate-x-0 min-[850px]:sticky min-[850px]:top-[62px] min-[850px]:h-[calc(100dvh-62px)]`}
           >
             <div className="space-y-5">
               <div className="flex items-center justify-between border-b border-[var(--hinthar-border)] pb-3 min-[850px]:hidden">

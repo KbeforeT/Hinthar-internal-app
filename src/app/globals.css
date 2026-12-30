@@ -147,7 +147,6 @@ main {
     z-index: 1;
     background-color: var(--hinthar-surface);
     border: 1px solid var(--hinthar-border);
-    border-top: 4px solid var(--hinthar-gold);
     border-radius: 0px;
     box-shadow: var(--hinthar-shadow);
   }
