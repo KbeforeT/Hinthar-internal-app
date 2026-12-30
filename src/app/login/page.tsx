@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Script from "next/script";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BrandTopBar } from "@/components/BrandTopBar";
 import { useAuth, type OtpChallenge } from "@/components/AuthProvider";
 
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
@@ -116,10 +115,8 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] flex flex-col">
-      <BrandTopBar href="/login" />
-      <main className="flex-1 flex items-center justify-center px-4 py-8">
-        <form
+    <main className="min-h-[100dvh] flex items-center justify-center px-4 py-8">
+      <form
           onSubmit={handleSubmit}
           className="hinthar-card w-full max-w-[380px] px-7 py-8 sm:px-8 sm:py-9"
         >
@@ -255,8 +252,7 @@ export default function AdminLoginPage() {
               />
             </div>
           )}
-        </form>
-      </main>
-    </div>
+      </form>
+    </main>
   );
 }
