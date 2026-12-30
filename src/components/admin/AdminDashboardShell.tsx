@@ -167,22 +167,11 @@ export function AdminDashboardShell({
 
   return (
     <div className="min-h-screen flex flex-col text-[var(--hinthar-text)]">
-      <BrandTopBar
-        leftSlot={
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            aria-label="Open navigation"
-            className="min-[850px]:hidden hinthar-btn-secondary inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-xl"
-          >
-            ☰
-          </button>
-        }
-      />
+      <BrandTopBar />
 
       {mobileOpen && (
         <div
-          className="fixed inset-0 top-[62px] z-30 bg-[var(--hinthar-navy)]/50 min-[850px]:hidden"
+          className="fixed inset-x-0 top-[62px] bottom-[58px] z-30 bg-[var(--hinthar-navy)]/50 min-[850px]:hidden"
           onClick={() => setMobileOpen(false)}
           aria-hidden="true"
         />
@@ -192,7 +181,7 @@ export function AdminDashboardShell({
       <aside
         className={`${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
-        } fixed inset-y-0 top-[62px] left-0 z-40 flex w-64 shrink-0 flex-col justify-between border-r border-[var(--hinthar-border)] bg-white p-4 transition-transform duration-200 min-[850px]:translate-x-0 min-[850px]:sticky min-[850px]:top-[62px] min-[850px]:h-[calc(100dvh-62px)]`}
+        } fixed top-[62px] bottom-[58px] left-0 z-40 flex w-64 shrink-0 flex-col justify-between border-r border-[var(--hinthar-border)] bg-white p-4 transition-transform duration-200 min-[850px]:bottom-0 min-[850px]:translate-x-0 min-[850px]:sticky min-[850px]:top-[62px] min-[850px]:h-[calc(100dvh-62px)]`}
       >
         <div className="space-y-6">
           <div className="flex items-center justify-between px-1">
@@ -214,8 +203,8 @@ export function AdminDashboardShell({
             </button>
           </div>
 
-          <nav className="space-y-1">
-            {navItems.map((item) => {
+          <nav className={navItems.length > 4 ? "space-y-1" : "hidden min-[850px]:block space-y-1"}>
+            {navItems.map((item, idx) => {
               const Icon = item.icon;
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
@@ -223,7 +212,7 @@ export function AdminDashboardShell({
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`flex min-h-[44px] items-center gap-2.5 rounded-none px-3 py-2 text-[13.5px] transition ${
+                  className={`${idx < 4 ? "hidden min-[850px]:flex" : "flex"} min-h-[44px] items-center gap-2.5 rounded-none px-3 py-2 text-[13.5px] transition ${
                     active
                       ? "bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] font-semibold text-white shadow-xs"
                       : "font-medium text-[var(--hinthar-text)]/85 hover:bg-[var(--hinthar-navy-light)]"
@@ -236,7 +225,7 @@ export function AdminDashboardShell({
             })}
           </nav>
 
-          <div className="border-t border-[var(--hinthar-border)] pt-4">
+          <div className={navItems.length > 4 ? "border-t border-[var(--hinthar-border)] pt-4" : "min-[850px]:border-t min-[850px]:border-[var(--hinthar-border)] min-[850px]:pt-4"}>
             <Link
               href="/student-service"
               onClick={() => setMobileOpen(false)}
@@ -279,10 +268,10 @@ export function AdminDashboardShell({
 
       <nav
         aria-label="Mobile bottom navigation"
-        className="print:hidden min-[850px]:hidden fixed inset-x-0 bottom-0 z-20 border-t border-[var(--hinthar-border)] bg-white shadow-[0_-4px_16px_rgba(20,40,90,0.08)]"
+        className="print:hidden min-[850px]:hidden fixed inset-x-0 bottom-0 z-40 h-[58px] border-t border-[var(--hinthar-border)] bg-white shadow-[0_-4px_16px_rgba(20,40,90,0.08)]"
       >
         <div
-          className="grid"
+          className="grid h-full"
           style={{ gridTemplateColumns: `repeat(${Math.min(navItems.length, 4) + 1}, minmax(0, 1fr))` }}
         >
           {navItems.slice(0, 4).map((item) => {

@@ -319,24 +319,18 @@ export function AdminShell({
   }
 
   const visibleMobileTabs = mobileTabs.slice(0, 4);
+  const mobileTabHrefs = new Set(visibleMobileTabs.map((t) => t.href));
+  const hasExtraNavOnMobile = groupedModules.some((group) =>
+    group.hubHref
+      ? !mobileTabHrefs.has(group.hubHref)
+      : group.items.some((item) => !mobileTabHrefs.has(item.href))
+  );
   const anyMobileTabActive = visibleMobileTabs.some((t) => t.active);
   const menuTabActive = sidebarOpen || !anyMobileTabActive;
 
   return (
     <div className="min-h-screen flex flex-col print:bg-white text-[var(--hinthar-text)]">
       <BrandTopBar
-        leftSlot={
-          <button
-            type="button"
-            onClick={() => setSidebarOpen((v) => !v)}
-            title={sidebarOpen ? "Close menu" : "Open menu"}
-            aria-label={sidebarOpen ? "Close menu" : "Open menu"}
-            aria-expanded={sidebarOpen}
-            className="min-[850px]:hidden hinthar-btn-secondary inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center text-xl transition"
-          >
-            ☰
-          </button>
-        }
         rightSlot={
           user?.email ? (
             <div className="hidden min-[850px]:flex items-center gap-2.5 text-xs">
@@ -351,7 +345,7 @@ export function AdminShell({
 
       {sidebarOpen && (
         <div
-          className="print:hidden fixed inset-0 top-[62px] z-30 bg-[var(--hinthar-navy)]/50 min-[850px]:hidden"
+          className="print:hidden fixed inset-x-0 top-[62px] bottom-[58px] z-30 bg-[var(--hinthar-navy)]/50 min-[850px]:hidden"
           onClick={() => setSidebarOpen(false)}
           aria-hidden="true"
         />
@@ -359,14 +353,14 @@ export function AdminShell({
 
       <div className="flex flex-1 min-h-0">
           <aside
-            className={`print:hidden fixed inset-y-0 top-[62px] left-0 z-40 w-[260px] shrink-0 bg-white text-[var(--hinthar-text)] p-4 flex flex-col justify-between border-r border-[var(--hinthar-border)] shadow-[4px_0_24px_rgba(20,40,90,0.08)] overflow-y-auto transition-transform duration-200 ${
+            className={`print:hidden fixed top-[62px] bottom-[58px] left-0 z-40 w-[260px] shrink-0 bg-white text-[var(--hinthar-text)] p-4 flex flex-col justify-between border-r border-[var(--hinthar-border)] shadow-[4px_0_24px_rgba(20,40,90,0.08)] overflow-y-auto transition-transform duration-200 ${
               sidebarOpen ? "translate-x-0" : "-translate-x-full"
-            } min-[850px]:translate-x-0 min-[850px]:sticky min-[850px]:top-[62px] min-[850px]:h-[calc(100dvh-62px)]`}
+            } min-[850px]:bottom-0 min-[850px]:translate-x-0 min-[850px]:sticky min-[850px]:top-[62px] min-[850px]:h-[calc(100dvh-62px)]`}
           >
             <div className="space-y-5">
               <div className="flex items-center justify-between border-b border-[var(--hinthar-border)] pb-3 min-[850px]:hidden">
                 <span className="text-xs font-bold uppercase tracking-wider text-[var(--hinthar-navy)]">
-                  Navigation
+                  More Menu
                 </span>
                 <button
                   type="button"
@@ -377,22 +371,27 @@ export function AdminShell({
                   Close ✕
                 </button>
               </div>
-              <nav className="space-y-1.5">
+              <nav className={hasExtraNavOnMobile ? "space-y-1.5" : "hidden min-[850px]:block space-y-1.5"}>
                 {groupedModules.map((group) => {
                   if (!group.hubHref) {
+                    const hasMobileItem = group.items.some((item) => !mobileTabHrefs.has(item.href));
                     return (
-                      <div key={group.key} className="space-y-1 pt-2 first:pt-0">
+                      <div
+                        key={group.key}
+                        className={`${hasMobileItem ? "block" : "hidden min-[850px]:block"} space-y-1 pt-2 first:pt-0`}
+                      >
                         <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--hinthar-muted)] px-2.5 pb-0.5">
                           {group.label}
                         </p>
                         {group.items.map((item) => {
                           const isActive = pathname === item.href;
+                          const inBottomBar = mobileTabHrefs.has(item.href);
                           return (
                             <Link
                               key={item.href}
                               href={item.href}
                               onClick={() => navigateWithFlush(item.href)}
-                              className={`flex items-center gap-2.5 px-3 py-2 rounded-none text-[13px] transition border ${
+                              className={`${inBottomBar ? "hidden min-[850px]:flex" : "flex"} items-center gap-2.5 px-3 py-2 rounded-none text-[13px] transition border ${
                                 isActive
                                   ? "bg-[var(--hinthar-navy)] text-white font-bold border-[var(--hinthar-gold)] shadow-xs"
                                   : "border-transparent text-[var(--hinthar-navy)] hover:bg-[var(--hinthar-navy-light)] font-normal"
@@ -410,12 +409,13 @@ export function AdminShell({
                   const isGroupActive = isGroupActiveFor(group.key, group.hubHref);
 
                   const appHref = group.hubHref;
+                  const inBottomBar = mobileTabHrefs.has(appHref);
                   return (
                     <Link
                       key={group.key}
                       href={appHref}
                       onClick={() => navigateWithFlush(appHref)}
-                      className={`flex items-center gap-2.5 px-3 py-2.5 rounded-none text-[13px] transition border ${
+                      className={`${inBottomBar ? "hidden min-[850px]:flex" : "flex"} items-center gap-2.5 px-3 py-2.5 rounded-none text-[13px] transition border ${
                         isGroupActive
                           ? "bg-[var(--hinthar-navy)] text-white font-bold border-[var(--hinthar-gold)] shadow-xs"
                           : "border-transparent text-[var(--hinthar-navy)] hover:bg-[var(--hinthar-navy-light)] font-normal"
@@ -432,14 +432,14 @@ export function AdminShell({
               </nav>
 
               {canAccessCheckIn && (
-                <div className="space-y-2 pt-4 border-t border-[var(--hinthar-border)]">
+                <div className={`space-y-2 ${hasExtraNavOnMobile ? "pt-4 border-t border-[var(--hinthar-border)]" : "min-[850px]:pt-4 min-[850px]:border-t min-[850px]:border-[var(--hinthar-border)]"}`}>
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--hinthar-muted)] px-1">
                     Pinned · Daily
                   </p>
                   <Link
                     href="/student-service/check-in"
                     onClick={() => setSidebarOpen(false)}
-                    className={`flex min-h-[44px] items-center justify-between px-3 py-2 rounded-none text-[13px] font-bold border transition ${
+                    className={`${mobileTabHrefs.has("/student-service/check-in") ? "hidden min-[850px]:flex" : "flex"} min-h-[44px] items-center justify-between px-3 py-2 rounded-none text-[13px] font-bold border transition ${
                       ["/student-service/check-in", "/check-in"].includes(pathname)
                         ? "bg-[var(--hinthar-navy)] text-white border-[var(--hinthar-gold)]"
                         : "bg-[var(--hinthar-gold-light)] text-[var(--hinthar-navy)] border-[var(--hinthar-gold)] hover:bg-[var(--hinthar-navy-light)]"
@@ -547,10 +547,10 @@ export function AdminShell({
 
       <nav
         aria-label="Mobile bottom navigation"
-        className="print:hidden min-[850px]:hidden fixed inset-x-0 bottom-0 z-20 border-t border-[var(--hinthar-border)] bg-white shadow-[0_-4px_16px_rgba(20,40,90,0.08)]"
+        className="print:hidden min-[850px]:hidden fixed inset-x-0 bottom-0 z-40 h-[58px] border-t border-[var(--hinthar-border)] bg-white shadow-[0_-4px_16px_rgba(20,40,90,0.08)]"
       >
         <div
-          className="grid"
+          className="grid h-full"
           style={{ gridTemplateColumns: `repeat(${visibleMobileTabs.length + 1}, minmax(0, 1fr))` }}
         >
           {visibleMobileTabs.map((tab) => (
