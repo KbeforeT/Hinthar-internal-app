@@ -82,16 +82,26 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Hinthar logo watermark at 25% strength behind page content */
+/* Hinthar logo watermark at 25% strength centered behind page content */
 body::before {
   content: "";
   position: fixed;
-  inset: 64px 0 0 0;
-  background: url("/hinthar-logo.webp") center / min(72%, 540px) no-repeat;
+  inset: 62px 0 0 0;
+  background: url("/hinthar-logo.webp") center center / min(65%, 420px, 60vh) no-repeat;
   opacity: 0.25;
   mix-blend-mode: multiply;
   pointer-events: none;
   z-index: 0;
+}
+
+body:not(:has(header))::before {
+  inset: 0;
+}
+
+@media (min-width: 850px) {
+  body:has(aside)::before {
+    left: 260px;
+  }
 }
 
 main {
