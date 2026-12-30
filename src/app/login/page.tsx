@@ -133,10 +133,7 @@ export default function AdminLoginPage() {
             <h1 className="mt-3 text-center text-lg font-bold tracking-wide text-[var(--hinthar-navy)] select-none">
               Hinthar Education
             </h1>
-            <div className="my-2 h-[2px] w-16 bg-[var(--hinthar-gold)]" />
-            <p className="text-center text-xs font-bold uppercase tracking-widest text-[var(--hinthar-muted)] select-none">
-              Staff Sign In
-            </p>
+            <div className="mt-2 h-[2px] w-16 bg-[var(--hinthar-gold)]" />
           </div>
 
           {error && (
