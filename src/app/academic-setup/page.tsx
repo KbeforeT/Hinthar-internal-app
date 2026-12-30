@@ -336,7 +336,86 @@ export default function AcademicSetupPage() {
     setGuides(Array.isArray(meta?.guides) ? meta.guides : []);
   }
 
+  const syncDirectoryUrl = React.useCallback(
+    (
+      next: {
+        hub: boolean;
+        tab: TabKey;
+        step: "levels" | "table";
+        year: string;
+        level: string;
+      },
+      mode: "push" | "replace" = "push"
+    ) => {
+      if (typeof window === "undefined") return;
+      const params = new URLSearchParams(window.location.search);
+      if (next.hub) {
+        params.delete("tab");
+        params.delete("step");
+        params.delete("year");
+        params.delete("level");
+      } else {
+        params.set("tab", next.tab);
+        if (next.tab === "students" || next.tab === "parents") {
+          params.set("step", next.step);
+          if (next.year && next.year !== "ALL") {
+            params.set("year", next.year);
+          } else {
+            params.delete("year");
+          }
+          if (next.step === "table" && next.level && next.level !== "All") {
+            params.set("level", next.level);
+          } else {
+            params.delete("level");
+          }
+        } else {
+          params.delete("step");
+          params.delete("year");
+          params.delete("level");
+        }
+      }
+      const qs = params.toString();
+      const targetUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+      const currentUrl = `${window.location.pathname}${window.location.search}`;
+      if (targetUrl === currentUrl) return;
+      if (mode === "replace") {
+        window.history.replaceState(null, "", targetUrl);
+      } else {
+        window.history.pushState(null, "", targetUrl);
+      }
+    },
+    []
+  );
+
   useEffect(() => {
+    const validTabs = new Set<TabKey>([
+      "students",
+      "levels",
+      "classes",
+      "majors",
+      "parents",
+      "subjects",
+      "campuses",
+      "guides",
+    ]);
+    const applyUrlState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get("tab") as TabKey | null;
+      if (tabParam && validTabs.has(tabParam)) {
+        setSetupHubView(false);
+        setActiveTab(tabParam);
+        const stepParam = params.get("step") === "table" ? "table" : "levels";
+        setListStep(stepParam);
+        setSelectedYearFilter(params.get("year") || "ALL");
+        setSelectedLevelFilter(params.get("level") || "All");
+      } else {
+        setSetupHubView(true);
+      }
+    };
+
+    applyUrlState();
+    window.addEventListener("popstate", applyUrlState);
+
     let syncTimer: ReturnType<typeof setTimeout> | null = null;
     const timer = setTimeout(() => {
       void loadAll();
@@ -354,6 +433,7 @@ export default function AcademicSetupPage() {
     return () => {
       clearTimeout(timer);
       if (syncTimer) clearTimeout(syncTimer);
+      window.removeEventListener("popstate", applyUrlState);
       window.removeEventListener("hinthar:sync", onSync);
     };
   }, []);
@@ -366,6 +446,10 @@ export default function AcademicSetupPage() {
     setError("");
     setBanner("");
     setActiveTab(tab);
+    syncDirectoryUrl(
+      { hub: false, tab, step: "levels", year: "ALL", level: "All" },
+      "push"
+    );
   }
 
   function toggleCourseId(currentIds: string[], courseId: string): string[] {
@@ -1653,8 +1737,28 @@ export default function AcademicSetupPage() {
                   onClick={() => {
                     if ((activeTab === "students" || activeTab === "parents") && listStep === "table") {
                       setListStep("levels");
+                      syncDirectoryUrl(
+                        {
+                          hub: false,
+                          tab: activeTab,
+                          step: "levels",
+                          year: selectedYearFilter,
+                          level: "All",
+                        },
+                        "push"
+                      );
                     } else {
                       setSetupHubView(true);
+                      syncDirectoryUrl(
+                        {
+                          hub: true,
+                          tab: activeTab,
+                          step: "levels",
+                          year: "ALL",
+                          level: "All",
+                        },
+                        "push"
+                      );
                     }
                   }}
                   aria-label="Back"
@@ -1720,7 +1824,19 @@ export default function AcademicSetupPage() {
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={() => setSelectedYearFilter("ALL")}
+          onClick={() => {
+            setSelectedYearFilter("ALL");
+            syncDirectoryUrl(
+              {
+                hub: false,
+                tab: activeTab,
+                step: listStep,
+                year: "ALL",
+                level: selectedLevelFilter,
+              },
+              "replace"
+            );
+          }}
           className={`rounded-none px-3 py-1.5 text-xs font-semibold transition ${
             selectedYearFilter === "ALL"
               ? "hinthar-btn-primary"
@@ -1733,7 +1849,19 @@ export default function AcademicSetupPage() {
           <button
             key={yr}
             type="button"
-            onClick={() => setSelectedYearFilter(yr)}
+            onClick={() => {
+              setSelectedYearFilter(yr);
+              syncDirectoryUrl(
+                {
+                  hub: false,
+                  tab: activeTab,
+                  step: listStep,
+                  year: yr,
+                  level: selectedLevelFilter,
+                },
+                "replace"
+              );
+            }}
             className={`rounded-none px-3 py-1.5 text-xs font-semibold transition ${
               selectedYearFilter === yr
                 ? "hinthar-btn-primary"
@@ -1766,6 +1894,16 @@ export default function AcademicSetupPage() {
               onClick={() => {
                 setSelectedLevelFilter(tab);
                 setListStep("table");
+                syncDirectoryUrl(
+                  {
+                    hub: false,
+                    tab: activeTab,
+                    step: "table",
+                    year: selectedYearFilter,
+                    level: tab,
+                  },
+                  "push"
+                );
               }}
               className={`flex min-h-[44px] w-full items-center justify-between px-4 py-2.5 text-left text-xs font-semibold transition ${
                 active
