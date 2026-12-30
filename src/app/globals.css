@@ -5,9 +5,9 @@
   --hinthar-navy: #14285A;
   --hinthar-navy-hover: #0E1D44;
   --hinthar-navy-light: #E8ECF7;
-  --hinthar-gold: #D9A521;
-  --hinthar-gold-hover: #B88B17;
-  --hinthar-gold-light: #FBF1D3;
+  --hinthar-gold: #E4E657;
+  --hinthar-gold-hover: #9C9E1B;
+  --hinthar-gold-light: #FAFBDC;
   --hinthar-green: #1F7A45;
   --hinthar-green-light: #EAF5EE;
   --hinthar-red: #B42323;
@@ -19,7 +19,7 @@
   --hinthar-muted: #52607A;
   --hinthar-border: #CBD5E1;
   --hinthar-shadow: 0 6px 18px rgba(20, 40, 90, 0.08);
-  --hinthar-gold-glow: 0 0 0 3px rgba(217, 165, 33, 0.24);
+  --hinthar-gold-glow: 0 0 0 3px rgba(228, 230, 87, 0.34);
 
   /* Compatibility Aliases */
   --background: var(--hinthar-bg);
@@ -66,7 +66,7 @@
 body {
   background-color: var(--hinthar-bg);
   background-image:
-    radial-gradient(circle at 88% 8%, rgba(217, 165, 33, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 88% 8%, rgba(228, 230, 87, 0.18) 0%, transparent 42%),
     radial-gradient(circle at 12% 92%, rgba(20, 40, 90, 0.06) 0%, transparent 48%);
   background-attachment: fixed;
   color: var(--hinthar-text);
@@ -122,7 +122,7 @@ body {
 
   .hinthar-btn-primary:hover:not(:disabled) {
     background-color: var(--hinthar-navy-hover);
-    box-shadow: 0 2px 10px rgba(217, 165, 33, 0.28);
+    box-shadow: 0 2px 10px rgba(228, 230, 87, 0.36);
   }
 
   .hinthar-btn-secondary {
