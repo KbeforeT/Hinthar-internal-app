@@ -1395,7 +1395,7 @@ export function TeacherCohortWorkspace({
                     </div>
                   </button>
                   {isOpen && (
-                  <div className="max-h-[360px] overflow-y-auto">
+                  <div className="max-h-[360px] overflow-y-auto overflow-x-auto">
                     <table className="w-full text-sm font-sans">
                       <thead className="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50/90 text-left text-xs font-semibold text-zinc-600">
                         <tr>
@@ -1531,7 +1531,7 @@ export function TeacherCohortWorkspace({
           )}
 
           {/* Bottom Summary Card (spaced cleanly below the class lists) */}
-          <div className="mt-8 mb-6 rounded-none border border-black/[0.07] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)] font-sans tabular-nums">
+          <div className="hinthar-card mt-8 mb-6 p-5 font-sans tabular-nums">
             <div className="flex flex-col items-center justify-center gap-4 sm:flex-row sm:justify-between">
               <div className="flex items-center gap-3">
                 <div className="rounded-none border border-black/[0.06] bg-[var(--hinthar-navy-light)] px-4 py-2 text-center">

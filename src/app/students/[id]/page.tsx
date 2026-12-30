@@ -1116,7 +1116,7 @@ export default function StudentProfilePage() {
                     No subject attendance logs for this filter.
                   </p>
                 ) : (
-                  <div className="max-h-72 overflow-y-auto rounded-none border border-zinc-200">
+                  <div className="max-h-72 overflow-y-auto overflow-x-auto rounded-none border border-[var(--hinthar-border)]">
                     <table className="w-full text-left text-xs">
                       <thead className="sticky top-0 bg-zinc-50 border-b border-zinc-200 text-[10px] font-mono uppercase text-zinc-500">
                         <tr>

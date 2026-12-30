@@ -125,7 +125,7 @@ export default function PendingConfirmationPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/check-in"
-              className="hinthar-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+              className="hinthar-btn-secondary inline-flex min-h-[44px] items-center gap-1.5 px-3 py-1.5 text-xs"
             >
               <ArrowLeft className="size-3.5" />
               <span className="hidden sm:inline">Gate Check-In</span>
@@ -195,12 +195,12 @@ export default function PendingConfirmationPage() {
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
                         <button
                           type="button"
                           onClick={() => setDismissTarget(item)}
                           disabled={processingId === item.id || isConfirmed}
-                          className="hinthar-btn-secondary inline-flex h-9 items-center px-3 text-xs disabled:opacity-50"
+                          className="hinthar-btn-secondary inline-flex min-h-[44px] items-center px-3 text-xs disabled:opacity-50"
                         >
                           Dismiss
                         </button>
@@ -208,7 +208,7 @@ export default function PendingConfirmationPage() {
                           type="button"
                           onClick={() => void handleConfirm(item)}
                           disabled={processingId === item.id || isConfirmed}
-                          className={`inline-flex h-9 items-center px-4 text-xs font-bold text-white disabled:opacity-80 ${
+                          className={`inline-flex min-h-[44px] items-center px-4 text-xs font-bold text-white disabled:opacity-80 ${
                             isConfirmed
                               ? "border border-[var(--hinthar-green)] bg-[var(--hinthar-green)]"
                               : "hinthar-btn-primary"

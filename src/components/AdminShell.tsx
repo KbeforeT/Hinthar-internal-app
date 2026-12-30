@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { BrandTopBar } from "@/components/BrandTopBar";
@@ -167,26 +167,6 @@ function NavIcon({ name, className = "h-4 w-4 shrink-0" }: { name: NavIconName; 
   }
 }
 
-function SidebarToggleIcon() {
-  return (
-    <svg
-      className="h-4 w-4"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <rect x="3" y="4" width="18" height="16" rx="2" />
-      <line x1="9" y1="4" x2="9" y2="20" />
-      <line x1="13" y1="9" x2="17" y2="9" />
-      <line x1="13" y1="12" x2="17" y2="12" />
-      <line x1="13" y1="15" x2="17" y2="15" />
-    </svg>
-  );
-}
-
 export function AdminShell({
   title,
   hidePageTitle = false,
@@ -206,7 +186,15 @@ export function AdminShell({
 
   const groupedModules = getGroupedVisibleModulesForRole(role);
   const canAccessCheckIn = canAccessGateCheckIn(role);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [openMenuPath, setOpenMenuPath] = useState<string | null>(null);
+  const sidebarOpen = openMenuPath === pathname;
+  const setSidebarOpen = (next: boolean | ((prev: boolean) => boolean)) => {
+    setOpenMenuPath((prevPath) => {
+      const prevOpen = prevPath === pathname;
+      const shouldOpen = typeof next === "function" ? next(prevOpen) : next;
+      return shouldOpen ? pathname : null;
+    });
+  };
 
   const isStudentServiceModule =
     pathname !== "/student-service" &&
@@ -247,15 +235,6 @@ export function AdminShell({
         ? { href: "/finance", label: "Finance App" }
         : null;
 
-  useEffect(() => {
-    if (typeof window !== "undefined" && window.innerWidth < 768) {
-      const timer = setTimeout(() => {
-        setSidebarOpen(false);
-      }, 0);
-      return () => clearTimeout(timer);
-    }
-  }, []);
-
   return (
     <div className="min-h-screen flex flex-col print:bg-white text-[var(--hinthar-text)]">
       <BrandTopBar
@@ -263,29 +242,54 @@ export function AdminShell({
           <button
             type="button"
             onClick={() => setSidebarOpen((v) => !v)}
-            title={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
-            aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
-            className="hinthar-btn-secondary inline-flex h-8 w-8 shrink-0 items-center justify-center transition"
+            title={sidebarOpen ? "Close menu" : "Open menu"}
+            aria-label={sidebarOpen ? "Close menu" : "Open menu"}
+            aria-expanded={sidebarOpen}
+            className="min-[850px]:hidden inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center border border-[var(--hinthar-gold)] bg-transparent text-xl font-bold text-white hover:bg-[var(--hinthar-navy-hover)] transition"
           >
-            <SidebarToggleIcon />
+            ☰
           </button>
         }
         rightSlot={
           user?.email ? (
-            <div className="hidden sm:flex items-center gap-2.5 text-xs">
+            <div className="hidden min-[850px]:flex items-center gap-2.5 text-xs">
               <span className="border border-[var(--hinthar-gold)] bg-[var(--hinthar-gold-light)] px-2.5 py-1 text-[11px] font-bold text-[var(--hinthar-navy)]">
                 {role || "STAFF"}
               </span>
-              <span className="text-[var(--hinthar-navy)] font-normal truncate max-w-[200px]">{user.email}</span>
+              <span className="text-white font-normal truncate max-w-[200px]">{user.email}</span>
             </div>
           ) : null
         }
       />
 
+      {sidebarOpen && (
+        <div
+          className="print:hidden fixed inset-0 top-[67px] z-30 bg-[var(--hinthar-navy)]/50 min-[850px]:hidden"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       <div className="flex flex-1 min-h-0">
-        {sidebarOpen && (
-          <aside className="print:hidden fixed inset-y-0 top-[62px] left-0 z-40 w-64 shrink-0 bg-white text-[var(--hinthar-text)] p-4 flex flex-col justify-between border-r border-[var(--hinthar-border)] shadow-[4px_0_24px_rgba(20,40,90,0.05)] overflow-y-auto md:sticky md:top-[62px] md:h-[calc(100dvh-62px)]">
+          <aside
+            className={`print:hidden fixed inset-y-0 top-[67px] left-0 z-40 w-[260px] shrink-0 bg-white text-[var(--hinthar-text)] p-4 flex flex-col justify-between border-r border-[var(--hinthar-border)] shadow-[4px_0_24px_rgba(20,40,90,0.08)] overflow-y-auto transition-transform duration-200 ${
+              sidebarOpen ? "translate-x-0" : "-translate-x-full"
+            } min-[850px]:translate-x-0 min-[850px]:sticky min-[850px]:top-[67px] min-[850px]:h-[calc(100dvh-67px)]`}
+          >
             <div className="space-y-5">
+              <div className="flex items-center justify-between border-b border-[var(--hinthar-border)] pb-3 min-[850px]:hidden">
+                <span className="text-xs font-bold uppercase tracking-wider text-[var(--hinthar-navy)]">
+                  Navigation
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSidebarOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="hinthar-btn-secondary min-h-[44px] px-3 text-xs"
+                >
+                  Close ✕
+                </button>
+              </div>
               <nav className="space-y-1.5">
                 {groupedModules.map((group) => {
                   const groupIcons: Record<AppGroupKey, NavIconName> = {
@@ -298,9 +302,7 @@ export function AdminShell({
 
                   const isCheckInPath = ["/student-service/check-in", "/check-in", "/terminal", "/pending"].includes(pathname);
                   const navigateWithFlush = async (e: React.MouseEvent, targetHref: string) => {
-                    if (typeof window !== "undefined" && window.innerWidth < 768) {
-                      setSidebarOpen(false);
-                    }
+                    setSidebarOpen(false);
                     if (targetHref !== pathname) {
                       e.preventDefault();
                       await Promise.all([
@@ -396,12 +398,8 @@ export function AdminShell({
                   </p>
                   <Link
                     href="/student-service/check-in"
-                    onClick={() => {
-                      if (typeof window !== "undefined" && window.innerWidth < 768) {
-                        setSidebarOpen(false);
-                      }
-                    }}
-                    className={`flex items-center justify-between px-3 py-2.5 rounded-none text-[13px] font-bold border transition ${
+                    onClick={() => setSidebarOpen(false)}
+                    className={`flex min-h-[44px] items-center justify-between px-3 py-2 rounded-none text-[13px] font-bold border transition ${
                       ["/student-service/check-in", "/check-in"].includes(pathname)
                         ? "bg-[var(--hinthar-navy)] text-white border-[var(--hinthar-gold)]"
                         : "bg-[var(--hinthar-gold-light)] text-[var(--hinthar-navy)] border-[var(--hinthar-gold)] hover:bg-[var(--hinthar-navy-light)]"
@@ -436,7 +434,8 @@ export function AdminShell({
                         <Link
                           key={sub.href}
                           href={sub.href}
-                          className={`inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-none border text-xs font-bold transition ${
+                          onClick={() => setSidebarOpen(false)}
+                          className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 px-2 py-1.5 rounded-none border text-xs font-bold transition ${
                             subActive
                               ? "bg-[var(--hinthar-navy)] text-white border-[var(--hinthar-gold)]"
                               : "bg-white border-[var(--hinthar-navy)] text-[var(--hinthar-navy)] hover:bg-[var(--hinthar-navy-light)]"
@@ -455,12 +454,8 @@ export function AdminShell({
             <div className="space-y-1.5 pt-3 border-t border-[var(--hinthar-border)]">
               <Link
                 href="/profile"
-                onClick={() => {
-                  if (typeof window !== "undefined" && window.innerWidth < 768) {
-                    setSidebarOpen(false);
-                  }
-                }}
-                className={`flex items-center gap-2.5 px-3 py-2 rounded-none text-xs font-bold border transition ${
+                onClick={() => setSidebarOpen(false)}
+                className={`flex min-h-[44px] items-center gap-2.5 px-3 py-2 rounded-none text-xs font-bold border transition ${
                   pathname === "/profile"
                     ? "bg-[var(--hinthar-navy)] text-white border-[var(--hinthar-gold)]"
                     : "border-transparent text-[var(--hinthar-navy)] hover:bg-[var(--hinthar-navy-light)]"
@@ -472,7 +467,7 @@ export function AdminShell({
               <form action="/api/auth/logout" method="POST">
                 <button
                   type="submit"
-                  className="flex w-full items-center gap-2.5 text-left px-3 py-2 rounded-none text-xs font-bold text-[var(--hinthar-red)] border border-transparent hover:border-[var(--hinthar-red)] hover:bg-[var(--hinthar-red-light)] transition"
+                  className="flex min-h-[44px] w-full items-center gap-2.5 text-left px-3 py-2 rounded-none text-xs font-bold text-[var(--hinthar-red)] border border-transparent hover:border-[var(--hinthar-red)] hover:bg-[var(--hinthar-red-light)] transition"
                 >
                   <NavIcon name="logout" className="h-4 w-4 text-[var(--hinthar-red)]" />
                   <span>Log out</span>
@@ -480,9 +475,8 @@ export function AdminShell({
               </form>
             </div>
           </aside>
-        )}
 
-        <main className="flex-1 min-w-0 p-4 sm:p-7 pb-16 print:p-0 print:pb-0 overflow-y-auto">
+        <main className="flex-1 min-w-0 p-3 sm:p-6 pb-16 print:p-0 print:pb-0 overflow-y-auto">
           <div className="max-w-7xl mx-auto space-y-6">
             {(parentAppBack || !hidePageTitle) && (
               <div className="print:hidden flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hinthar-border)] pb-3.5">
@@ -492,7 +486,7 @@ export function AdminShell({
                       href={parentAppBack.href}
                       aria-label={`Back to ${parentAppBack.label}`}
                       title={`Back to ${parentAppBack.label}`}
-                      className="hinthar-btn-secondary inline-flex items-center gap-1.5 shrink-0 px-3 py-1.5 text-xs"
+                      className="hinthar-btn-secondary inline-flex items-center gap-1.5 shrink-0 px-3 py-2 text-xs"
                     >
                       <span>&larr;</span>
                       <span className="hidden sm:inline">{parentAppBack.label}</span>

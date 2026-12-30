@@ -31,12 +31,12 @@ export function ConfirmModal({
         <p className="mt-2 text-xs leading-relaxed text-[var(--hinthar-muted)]">
           {description}
         </p>
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="mt-5 flex flex-wrap justify-end gap-2">
           <button
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="hinthar-btn-secondary h-9 px-4 text-xs disabled:opacity-50"
+            className="hinthar-btn-secondary px-4 text-xs disabled:opacity-50"
           >
             Cancel
           </button>
@@ -44,7 +44,7 @@ export function ConfirmModal({
             type="button"
             disabled={loading}
             onClick={() => void onConfirm()}
-            className="hinthar-btn-danger inline-flex h-9 items-center gap-1.5 px-4 text-xs disabled:opacity-50"
+            className="hinthar-btn-danger gap-1.5 px-4 text-xs disabled:opacity-50"
           >
             {loading && <Loader2 className="size-3.5 animate-spin" />}
             {confirmLabel}

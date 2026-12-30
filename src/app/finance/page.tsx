@@ -650,8 +650,8 @@ export default function FinancePage() {
                   onClick={() => setPaymentStatusFilter(st)}
                   className={`rounded-none px-3 py-1.5 text-xs font-semibold transition ${
                     paymentStatusFilter === st
-                      ? "bg-zinc-900 text-white"
-                      : "border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
+                      ? "hinthar-btn-primary"
+                      : "hinthar-btn-secondary"
                   }`}
                 >
                   {st || "ALL"}
@@ -659,7 +659,7 @@ export default function FinancePage() {
               ))}
             </div>
 
-            <div className="overflow-hidden rounded-none border border-zinc-200 bg-white">
+            <div className="hinthar-card hinthar-table-scroll">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase text-zinc-500">
                   <tr>
@@ -800,13 +800,13 @@ export default function FinancePage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-none bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
+                className="hinthar-btn-primary px-4 py-2 text-xs disabled:opacity-50"
               >
                 + Issue Invoice
               </button>
             </form>
 
-            <div className="overflow-hidden rounded-none border border-zinc-200 bg-white">
+            <div className="hinthar-card hinthar-table-scroll">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase text-zinc-500">
                   <tr>
@@ -931,13 +931,13 @@ export default function FinancePage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-none bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
+                className="hinthar-btn-primary px-4 py-2 text-xs disabled:opacity-50"
               >
                 + Add Expense
               </button>
             </form>
 
-            <div className="overflow-hidden rounded-none border border-zinc-200 bg-white">
+            <div className="hinthar-card hinthar-table-scroll">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase text-zinc-500">
                   <tr>
@@ -1016,13 +1016,13 @@ export default function FinancePage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-none bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
+                className="hinthar-btn-primary px-4 py-2 text-xs disabled:opacity-50"
               >
                 + Save Fee Structure
               </button>
             </form>
 
-            <div className="overflow-hidden rounded-none border border-zinc-200 bg-white">
+            <div className="hinthar-card hinthar-table-scroll">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase text-zinc-500">
                   <tr>

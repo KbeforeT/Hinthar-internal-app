@@ -424,11 +424,11 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
       {/* Active Worksheet Content */}
       {activeTab === "DASHBOARD" ? (
         <div className="grid gap-4 lg:grid-cols-2">
-          <div className="overflow-hidden rounded-none border border-zinc-200 bg-white shadow-xs">
-            <div className="bg-[#1B365D] px-4 py-2.5 text-xs font-bold text-white">
+          <div className="hinthar-card hinthar-table-scroll">
+            <div className="bg-[var(--hinthar-navy)] px-4 py-2.5 text-xs font-bold text-white">
               Counts by Class — {sheet.academicYear.label}
             </div>
-            <table className="min-w-full divide-y divide-zinc-200 text-left text-xs">
+            <table className="min-w-full divide-y divide-[var(--hinthar-border)] text-left text-xs">
               <thead className="bg-zinc-50 text-zinc-600">
                 <tr>
                   <th className="px-4 py-2.5 font-semibold">Class</th>
@@ -473,12 +473,12 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
             </table>
           </div>
 
-          <div className="overflow-hidden rounded-none border border-zinc-200 bg-white shadow-xs">
-            <div className="bg-[#1B365D] px-4 py-2.5 text-xs font-bold text-white">
+          <div className="hinthar-card overflow-hidden">
+            <div className="bg-[var(--hinthar-navy)] px-4 py-2.5 text-xs font-bold text-white">
               Enrollment Counts by Subject
             </div>
-            <div className="max-h-96 overflow-y-auto">
-              <table className="min-w-full divide-y divide-zinc-200 text-left text-xs">
+            <div className="max-h-96 overflow-y-auto overflow-x-auto">
+              <table className="min-w-full divide-y divide-[var(--hinthar-border)] text-left text-xs">
                 <thead className="sticky top-0 bg-zinc-50 text-zinc-600">
                   <tr>
                     <th className="px-4 py-2.5 font-semibold">Subject</th>
@@ -513,9 +513,9 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
           </div>
         </div>
       ) : activeTab === "SUBJECTS_LOOKUP" ? (
-        <div className="overflow-hidden rounded-none border border-zinc-200 bg-white shadow-xs">
-          <table className="min-w-full divide-y divide-zinc-200 text-left text-xs">
-            <thead className="bg-[#1B365D] text-white">
+        <div className="hinthar-card hinthar-table-scroll">
+          <table className="min-w-full divide-y divide-[var(--hinthar-border)] text-left text-xs">
+            <thead className="bg-[var(--hinthar-navy)] text-white">
               <tr>
                 <th className="px-4 py-2.5 font-bold w-14 text-center">No</th>
                 <th className="px-4 py-2.5 font-bold">Subject Code</th>
@@ -538,9 +538,9 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
           </table>
         </div>
       ) : activeTab === "CLASS_LOOKUP" ? (
-        <div className="overflow-hidden rounded-none border border-zinc-200 bg-white shadow-xs">
-          <table className="min-w-full divide-y divide-zinc-200 text-left text-xs">
-            <thead className="bg-[#1B365D] text-white">
+        <div className="hinthar-card hinthar-table-scroll">
+          <table className="min-w-full divide-y divide-[var(--hinthar-border)] text-left text-xs">
+            <thead className="bg-[var(--hinthar-navy)] text-white">
               <tr>
                 <th className="px-4 py-2.5 font-bold w-14 text-center">No</th>
                 <th className="px-4 py-2.5 font-bold">Class Code</th>

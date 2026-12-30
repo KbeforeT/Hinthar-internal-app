@@ -131,7 +131,7 @@ export default function AdminLoginPage() {
               className="h-24 w-24 object-contain drop-shadow-[0_4px_10px_rgba(20,40,90,0.14)] select-none"
             />
             <h1 className="mt-3 text-center text-lg font-bold tracking-wide text-[var(--hinthar-navy)] select-none">
-              Hinthar Education
+              Hinthar International School
             </h1>
             <div className="mt-2 h-[2px] w-16 bg-[var(--hinthar-gold)]" />
           </div>
@@ -204,7 +204,7 @@ export default function AdminLoginPage() {
                   enterKeyHint="next"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="h-[40px] w-full border border-[var(--hinthar-border)] bg-white px-3.5 text-sm text-[var(--hinthar-text)] placeholder:text-[var(--hinthar-muted)]/60"
+                  className="min-h-[44px] w-full border border-[var(--hinthar-border)] bg-white px-3.5 text-base text-[var(--hinthar-text)] placeholder:text-[var(--hinthar-muted)]/60"
                 />
               </label>
               <label className="block space-y-1">
@@ -220,7 +220,7 @@ export default function AdminLoginPage() {
                   enterKeyHint="go"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="h-[40px] w-full border border-[var(--hinthar-border)] bg-white px-3.5 text-sm text-[var(--hinthar-text)] placeholder:text-[var(--hinthar-muted)]/60"
+                  className="min-h-[44px] w-full border border-[var(--hinthar-border)] bg-white px-3.5 text-base text-[var(--hinthar-text)] placeholder:text-[var(--hinthar-muted)]/60"
                 />
               </label>
             </div>
@@ -229,7 +229,7 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="hinthar-btn-primary mt-5 h-[42px] w-full text-sm disabled:opacity-50"
+            className="hinthar-btn-primary mt-5 min-h-[44px] w-full text-sm disabled:opacity-50"
           >
             {loading ? "Please wait..." : challenge ? "Verify" : "Log In"}
           </button>

@@ -208,7 +208,7 @@ export default function DailyHistoryGrid({ historyList }: { historyList: DailyHi
               </span>
             </div>
 
-            <div className="overflow-hidden rounded-none border border-gray-200 bg-white">
+            <div className="hinthar-card hinthar-table-scroll">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-gray-200 bg-gray-50 font-mono text-xs text-gray-500">
                   <tr>

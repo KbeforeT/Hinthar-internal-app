@@ -114,7 +114,7 @@ export default function TeacherStudentsPage() {
           </div>
         )}
 
-        <div className="overflow-hidden rounded-none border border-black/[0.07] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)]">
+        <div className="hinthar-card hinthar-table-scroll">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-black/[0.06] bg-[var(--hinthar-navy-light)] text-[11px] font-semibold uppercase text-[var(--hinthar-muted)]">
               <tr>

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  /* Hinthar Education Design System — Shared Color Tokens */
+  /* Hinthar International School Design System — Shared CSS Variables */
   --hinthar-navy: #14285A;
   --hinthar-navy-hover: #0E1D44;
   --hinthar-navy-light: #E8ECF7;
@@ -15,11 +15,11 @@
   --hinthar-bg: #F3F5F9;
   --hinthar-surface: #FFFFFF;
   --hinthar-pearl: #F9F8F4;
-  --hinthar-text: #1B263B;
+  --hinthar-text: #14285A;
   --hinthar-muted: #52607A;
-  --hinthar-border: #DCE2ED;
-  --hinthar-shadow: 0 10px 28px rgba(20, 40, 90, 0.06), 0 1px 3px rgba(20, 40, 90, 0.04);
-  --hinthar-gold-glow: 0 0 0 3px rgba(217, 165, 33, 0.22);
+  --hinthar-border: #D5DAE6;
+  --hinthar-shadow: 0 10px 26px -14px rgba(20, 40, 90, 0.25), 0 0 18px -4px rgba(217, 165, 33, 0.22);
+  --hinthar-gold-glow: 0 0 0 3px rgba(217, 165, 33, 0.28);
 
   /* Compatibility Aliases */
   --background: var(--hinthar-bg);
@@ -63,16 +63,40 @@
   --radius-full: 0px;
 }
 
+html,
 body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  position: relative;
   background-color: var(--hinthar-bg);
   background-image:
-    radial-gradient(circle at 88% 8%, rgba(217, 165, 33, 0.09) 0%, transparent 42%),
-    radial-gradient(circle at 12% 92%, rgba(20, 40, 90, 0.05) 0%, transparent 48%);
+    radial-gradient(circle at 88% 8%, rgba(217, 165, 33, 0.11) 0%, transparent 44%),
+    radial-gradient(circle at 12% 92%, rgba(20, 40, 90, 0.06) 0%, transparent 48%);
   background-attachment: fixed;
   color: var(--hinthar-text);
   font-family: var(--font-merriweather), Georgia, serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Hinthar logo watermark at 25% strength behind page content */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 64px 0 0 0;
+  background: url("/hinthar-logo.webp") center / min(72%, 540px) no-repeat;
+  opacity: 0.25;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 0;
+}
+
+main {
+  position: relative;
+  z-index: 1;
 }
 
 @layer base {
@@ -85,7 +109,14 @@ body {
   textarea {
     background-color: var(--hinthar-surface);
     border-radius: 0px;
+    font-size: max(16px, 1rem);
+    color: var(--hinthar-navy);
     transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]),
+  select {
+    min-height: 44px;
   }
 
   input:not([type="checkbox"]):not([type="radio"]):focus,
@@ -97,35 +128,53 @@ body {
     box-shadow: var(--hinthar-gold-glow);
   }
 
-  button {
+  button:not([data-compact="true"]) {
+    min-height: 44px;
     border-radius: 0px;
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+  }
+
+  button:focus-visible,
+  a:focus-visible {
+    outline: 3px solid var(--hinthar-gold);
+    outline-offset: 2px;
   }
 }
 
 @layer components {
   .hinthar-card {
+    position: relative;
+    z-index: 1;
     background-color: var(--hinthar-surface);
     border: 1px solid var(--hinthar-border);
+    border-top: 4px solid var(--hinthar-gold);
     border-radius: 0px;
     box-shadow: var(--hinthar-shadow);
   }
 
   .hinthar-btn-primary {
-    background: linear-gradient(180deg, #1B3370 0%, var(--hinthar-navy) 100%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    background-color: var(--hinthar-navy);
     color: #ffffff;
-    border: 1px solid var(--hinthar-gold);
+    border: 1.5px solid var(--hinthar-gold);
     border-radius: 0px;
     font-weight: 700;
-    box-shadow: 0 2px 6px rgba(20, 40, 90, 0.16);
+    box-shadow: 0 2px 8px rgba(20, 40, 90, 0.18);
   }
 
   .hinthar-btn-primary:hover:not(:disabled) {
-    background: var(--hinthar-navy-hover);
-    box-shadow: 0 4px 12px rgba(217, 165, 33, 0.25);
+    background-color: var(--hinthar-navy-hover);
+    box-shadow: 0 4px 14px rgba(217, 165, 33, 0.3);
   }
 
   .hinthar-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
     background-color: var(--hinthar-surface);
     color: var(--hinthar-navy);
     border: 1.5px solid var(--hinthar-navy);
@@ -138,6 +187,10 @@ body {
   }
 
   .hinthar-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
     background-color: var(--hinthar-red);
     color: #ffffff;
     border: 1.5px solid var(--hinthar-red);
@@ -147,5 +200,26 @@ body {
 
   .hinthar-btn-danger:hover:not(:disabled) {
     opacity: 0.9;
+  }
+
+  .hinthar-table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Guarantee 16px+ mobile-safe inputs/selects/textareas and 44px buttons across utility-styled screens */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  font-size: max(16px, 1rem);
+  border-radius: 0px;
+}
+
+@media print {
+  body::before {
+    display: none;
   }
 }

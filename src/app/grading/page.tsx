@@ -372,7 +372,7 @@ export default function GradingPage() {
           </button>
         </form>
 
-        <div className="overflow-hidden rounded-none border border-zinc-200 bg-white">
+        <div className="hinthar-card hinthar-table-scroll">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase text-zinc-500">
               <tr>
@@ -520,13 +520,13 @@ export default function GradingPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-none bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
+                className="hinthar-btn-primary px-4 py-2 text-xs disabled:opacity-50"
               >
                 {busy ? "Saving..." : "Save Mark"}
               </button>
             </form>
 
-            <div className="overflow-hidden rounded-none border border-zinc-200">
+            <div className="hinthar-card hinthar-table-scroll">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase text-zinc-500">
                   <tr>

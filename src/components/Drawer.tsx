@@ -137,16 +137,16 @@ export function Drawer({
               type="button"
               onClick={attemptClose}
               aria-label="Close drawer"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-none border border-[var(--hinthar-gold)] bg-[var(--hinthar-navy-hover)] text-sm font-bold text-white hover:bg-[var(--hinthar-gold)] hover:text-[var(--hinthar-navy)] transition"
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-none border border-[var(--hinthar-gold)] bg-[var(--hinthar-navy-hover)] text-sm font-bold text-white hover:bg-[var(--hinthar-gold)] hover:text-[var(--hinthar-navy)] transition"
             >
               &times;
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
+          <div className="flex-1 overflow-y-auto px-4 sm:px-5 py-4">{children}</div>
 
           {footer && (
-            <div className="sticky bottom-0 border-t border-[var(--hinthar-border)] bg-[var(--hinthar-navy-light)] px-5 py-3 flex items-center justify-end gap-2">
+            <div className="sticky bottom-0 border-t border-[var(--hinthar-border)] bg-[var(--hinthar-navy-light)] px-4 sm:px-5 py-3 flex flex-wrap items-center justify-end gap-2">
               {footer}
             </div>
           )}

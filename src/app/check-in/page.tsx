@@ -891,6 +891,7 @@ export default function CheckInDashboardPage() {
                                     </span>
                                   </div>
                                 </div>
+                                <div className="hinthar-table-scroll">
                                 <table className="w-full text-left text-xs">
                                   <thead className="bg-zinc-50 font-mono text-[11px] text-zinc-500 uppercase">
                                     <tr>
@@ -926,6 +927,7 @@ export default function CheckInDashboardPage() {
                                     })}
                                   </tbody>
                                 </table>
+                                </div>
                               </div>
                             );
                           })

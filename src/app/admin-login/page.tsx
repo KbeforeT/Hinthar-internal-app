@@ -42,7 +42,7 @@ function AdminLoginForm() {
     <div className="hinthar-card w-full max-w-sm p-6 space-y-5">
       <div>
         <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--hinthar-gold-hover)]">
-          Hinthar Education
+          Hinthar International School
         </p>
         <h1 className="mt-1 text-xl font-bold tracking-tight text-[var(--hinthar-navy)]">
           Founder &amp; Admin Sign In
@@ -62,7 +62,7 @@ function AdminLoginForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="founder@hinthar.edu.mm"
-            className="w-full border border-[var(--hinthar-border)] bg-white px-3 py-2 text-sm text-[var(--hinthar-text)]"
+            className="min-h-[44px] w-full border border-[var(--hinthar-border)] bg-white px-3 py-2 text-base text-[var(--hinthar-text)]"
           />
         </label>
         <label className="block space-y-1">
@@ -73,7 +73,7 @@ function AdminLoginForm() {
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full border border-[var(--hinthar-border)] bg-white px-3 py-2 text-sm text-[var(--hinthar-text)]"
+            className="min-h-[44px] w-full border border-[var(--hinthar-border)] bg-white px-3 py-2 text-base text-[var(--hinthar-text)]"
           />
         </label>
 
@@ -86,7 +86,7 @@ function AdminLoginForm() {
         <button
           type="submit"
           disabled={submitting}
-          className="hinthar-btn-primary w-full px-4 py-2.5 text-sm disabled:opacity-60"
+          className="hinthar-btn-primary min-h-[44px] w-full px-4 py-2.5 text-sm disabled:opacity-60"
         >
           {submitting ? "Signing in..." : "Sign In"}
         </button>

@@ -350,6 +350,7 @@ export function CoverCard({
 
       <button
         type="button"
+        data-compact="true"
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -379,6 +380,7 @@ export function CoverCard({
             <span className="text-xs font-semibold text-zinc-900">Cover Photo</span>
             <button
               type="button"
+              data-compact="true"
               onClick={() => setPickerOpen(false)}
               className="rounded px-1.5 py-0.5 text-xs text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
             >
@@ -393,6 +395,7 @@ export function CoverCard({
                 <button
                   key={p.id}
                   type="button"
+                  data-compact="true"
                   title={p.label}
                   aria-label={p.label}
                   onClick={() => {
@@ -529,7 +532,7 @@ export function CoverCard({
   );
 
   const cardClass =
-    "group relative flex w-full flex-col overflow-hidden rounded-none border border-black/[0.07] bg-white text-left shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)] transition-all duration-200 hover:border-black/[0.12] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)]";
+    "hinthar-card group relative flex w-full flex-col overflow-hidden text-left transition-all duration-200 hover:bg-[var(--hinthar-navy-light)]/30";
 
   if (href) {
     return (

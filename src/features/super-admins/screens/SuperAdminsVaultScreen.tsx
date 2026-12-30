@@ -178,6 +178,7 @@ export function SuperAdminsVaultScreen() {
           ) : error ? (
             <div className="p-6 text-xs text-red-600">{error}</div>
           ) : (
+            <div className="hinthar-table-scroll">
             <table className="w-full text-left text-sm">
               <thead className="bg-zinc-50 text-xs uppercase text-zinc-500 border-b border-zinc-200">
                 <tr>
@@ -223,6 +224,7 @@ export function SuperAdminsVaultScreen() {
                 })}
               </tbody>
             </table>
+            </div>
           )}
         </div>
       </div>

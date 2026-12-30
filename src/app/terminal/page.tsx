@@ -170,9 +170,9 @@ export default function TerminalPage() {
             }}
             aria-label="Back to Gate Check-In"
             title="Back to Gate Check-In (Password required)"
-            className="hinthar-btn-secondary inline-flex h-8 w-8 shrink-0 items-center justify-center"
+            className="hinthar-btn-secondary inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center"
           >
-            <ArrowLeft className="size-3.5" />
+            <ArrowLeft className="size-4" />
           </button>
         }
         rightSlot={
@@ -182,7 +182,7 @@ export default function TerminalPage() {
                 value={campusId}
                 onChange={(e) => setCampusId(e.target.value)}
                 aria-label="Campus"
-                className="h-8 border border-[var(--hinthar-gold)] bg-white px-2.5 text-xs font-bold text-[var(--hinthar-navy)]"
+                className="min-h-[44px] max-w-[130px] sm:max-w-none border border-[var(--hinthar-gold)] bg-white px-2.5 text-base sm:text-xs font-bold text-[var(--hinthar-navy)]"
               >
                 {campuses.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -198,7 +198,7 @@ export default function TerminalPage() {
                 setUnlockPassword("");
                 setUnlockAction({ type: "route", href: "/pending" });
               }}
-              className="hinthar-btn-secondary inline-flex h-8 items-center gap-1 px-2.5 text-xs"
+              className="hinthar-btn-secondary inline-flex min-h-[44px] items-center gap-1 px-2.5 text-xs"
             >
               <Lock className="size-3" />
               Pending
@@ -327,7 +327,7 @@ export default function TerminalPage() {
               <label className="block text-xs font-bold text-[var(--hinthar-navy)] uppercase">
                 Manual Lookup
               </label>
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="text"
                   value={manualCode}
@@ -338,13 +338,13 @@ export default function TerminalPage() {
                     }
                   }}
                   placeholder="Enter student code"
-                  className="h-9 flex-1 border border-[var(--hinthar-border)] bg-white px-3 text-xs text-[var(--hinthar-text)]"
+                  className="min-h-[44px] flex-1 border border-[var(--hinthar-border)] bg-white px-3 text-base text-[var(--hinthar-text)]"
                 />
                 <button
                   type="button"
                   disabled={looking || !manualCode.trim()}
                   onClick={() => void lookup(manualCode.trim())}
-                  className="hinthar-btn-primary h-9 px-3 text-xs uppercase disabled:opacity-50"
+                  className="hinthar-btn-primary min-h-[44px] px-4 text-xs uppercase disabled:opacity-50"
                 >
                   Look Up
                 </button>

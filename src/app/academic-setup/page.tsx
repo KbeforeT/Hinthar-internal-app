@@ -1504,10 +1504,10 @@ export default function AcademicSetupPage() {
  }
   }
 
-  const surfaceClass = "bg-white text-zinc-900 border-zinc-200";
-  const mutedTextClass = "text-zinc-600";
-  const inputClass = "w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-zinc-900";
-  const primaryBtnClass = "rounded-none bg-zinc-900 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white hover:bg-zinc-800 disabled:opacity-50";
+  const surfaceClass = "hinthar-card text-[var(--hinthar-text)]";
+  const mutedTextClass = "text-[var(--hinthar-muted)]";
+  const inputClass = "w-full rounded-none border border-[var(--hinthar-border)] bg-white px-3 py-2 text-base text-[var(--hinthar-navy)] placeholder:text-[var(--hinthar-muted)]/60 outline-none focus:border-[var(--hinthar-gold)]";
+  const primaryBtnClass = "hinthar-btn-primary px-4 py-2 text-xs uppercase tracking-wide disabled:opacity-50";
 
   const tabs: { key: TabKey; label: string; count: number }[] = [
  { key: "students", label: "Student", count: students.length },
@@ -1654,7 +1654,7 @@ export default function AcademicSetupPage() {
                   }}
                   aria-label="Back"
                   title="Back"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-none border border-zinc-300 bg-white text-sm font-semibold text-zinc-900 hover:border-black hover:bg-zinc-100 transition"
+                  className="hinthar-btn-secondary min-h-[44px] min-w-[44px] text-sm"
                 >
                   &larr;
                 </button>
@@ -1671,7 +1671,7 @@ export default function AcademicSetupPage() {
                     key={t.key}
                     type="button"
                     onClick={(e) => openCreateDrawerFor(t.key, e)}
-                    className="rounded-none bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition"
+                    className="hinthar-btn-primary px-4 py-2 text-xs"
                   >
                     + Add {t.label}
                   </button>
@@ -1692,7 +1692,7 @@ export default function AcademicSetupPage() {
                     });
                     setPromoteOpen(true);
                   }}
-                  className="rounded-none border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 transition"
+                  className="hinthar-btn-secondary px-3.5 py-2 text-xs"
                 >
                   Promote Students
                 </button>
@@ -1718,8 +1718,8 @@ export default function AcademicSetupPage() {
           onClick={() => setSelectedYearFilter("ALL")}
           className={`rounded-none px-3 py-1.5 text-xs font-semibold transition ${
             selectedYearFilter === "ALL"
-              ? "bg-zinc-900 text-white"
-              : "border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
+              ? "hinthar-btn-primary"
+              : "hinthar-btn-secondary"
           }`}
         >
           All Years
@@ -1731,8 +1731,8 @@ export default function AcademicSetupPage() {
             onClick={() => setSelectedYearFilter(yr)}
             className={`rounded-none px-3 py-1.5 text-xs font-semibold transition ${
               selectedYearFilter === yr
-                ? "bg-zinc-900 text-white"
-                : "border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
+                ? "hinthar-btn-primary"
+                : "hinthar-btn-secondary"
             }`}
           >
             {yr}
@@ -1741,13 +1741,13 @@ export default function AcademicSetupPage() {
       </div>
     )}
 
-    <div className="w-full overflow-hidden rounded-none border border-zinc-200 bg-white">
-      <div className="flex items-center justify-between border-b border-zinc-200 bg-zinc-50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+    <div className="hinthar-card w-full overflow-hidden">
+      <div className="flex items-center justify-between border-b border-[var(--hinthar-border)] bg-[var(--hinthar-navy-light)] px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-[var(--hinthar-navy)]">
         <span>Education Levels / Year Filter</span>
         <span>{activeTab === "students" ? "Students" : "Guardians"}</span>
       </div>
 
-      <div className="divide-y divide-zinc-200">
+      <div className="divide-y divide-[var(--hinthar-border)]">
         {levelFilterTabs.map((tab) => {
           const active = selectedLevelFilter === tab;
           const count =
@@ -1762,10 +1762,10 @@ export default function AcademicSetupPage() {
                 setSelectedLevelFilter(tab);
                 setListStep("table");
               }}
-              className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-xs font-semibold transition ${
+              className={`flex min-h-[44px] w-full items-center justify-between px-4 py-2.5 text-left text-xs font-semibold transition ${
                 active
-                  ? "bg-zinc-900 text-white"
-                  : "bg-white text-zinc-800 hover:bg-zinc-50"
+                  ? "bg-[var(--hinthar-navy)] text-white"
+                  : "bg-white text-[var(--hinthar-navy)] hover:bg-[var(--hinthar-gold-light)]/50"
               }`}
             >
               <span className="flex items-center gap-2.5">

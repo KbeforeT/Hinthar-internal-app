@@ -214,10 +214,10 @@ export function InlineRecordsWorkspace({
     }
   }
 
-  const cardClass = "border rounded-none p-5 space-y-4 bg-white border-zinc-200 text-zinc-900";
+  const cardClass = "hinthar-card p-5 space-y-4 text-[var(--hinthar-text)]";
 
   const inputClass =
-    "w-full border border-zinc-300 rounded-none px-3 py-2 text-sm text-zinc-900 bg-white";
+    "w-full border border-[var(--hinthar-border)] rounded-none px-3 py-2 text-base text-[var(--hinthar-navy)] bg-white";
 
   if (activeForm === "none" && !error && !message) {
     return null;
@@ -349,7 +349,7 @@ export function InlineRecordsWorkspace({
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-none bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 disabled:opacity-50"
+              className="hinthar-btn-primary px-5 py-2 text-sm disabled:opacity-50"
             >
               {saving ? "Saving..." : "+ Save Student"}
             </button>
@@ -425,7 +425,7 @@ export function InlineRecordsWorkspace({
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-none bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 disabled:opacity-50"
+              className="hinthar-btn-primary px-5 py-2 text-sm disabled:opacity-50"
             >
               {saving ? "Saving..." : "+ Save Class"}
             </button>
@@ -525,13 +525,14 @@ export function InlineRecordsWorkspace({
                   return (
                     <span
                       key={id}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-zinc-900 text-white text-xs"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[var(--hinthar-navy)] text-white text-xs"
                     >
                       <span>{match?.name || match?.full_name || `ID #${id}`}</span>
                       <button
                         type="button"
+                        data-compact="true"
                         onClick={() => removeStudentFromParent(id)}
-                        className="text-zinc-300 hover:text-white"
+                        className="text-[var(--hinthar-gold)] hover:text-white"
                       >
                         &times;
                       </button>
@@ -545,7 +546,7 @@ export function InlineRecordsWorkspace({
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-none bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 disabled:opacity-50"
+              className="hinthar-btn-primary px-5 py-2 text-sm disabled:opacity-50"
             >
               {saving ? "Saving..." : "+ Save Parent"}
             </button>
