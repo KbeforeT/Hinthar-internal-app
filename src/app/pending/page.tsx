@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ClipboardCheck } from "lucide-react";
+import { BrandTopBar } from "@/components/BrandTopBar";
+import { ConfirmModal } from "@/components/confirm-modal";
 import { formatTime } from "@/lib/date-utils";
 
 interface PendingScan {
@@ -18,6 +20,7 @@ export default function PendingConfirmationPage() {
   const [pending, setPending] = useState<PendingScan[]>([]);
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [confirmedIds, setConfirmedIds] = useState<string[]>([]);
+  const [dismissTarget, setDismissTarget] = useState<PendingScan | null>(null);
   const confirmedItemsRef = useRef<Map<string, PendingScan>>(new Map());
   const [statusMsg, setStatusMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
@@ -116,39 +119,40 @@ export default function PendingConfirmationPage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900">
-      <header className="sticky top-0 z-40 border-b border-black/[0.08] bg-white/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-12 max-w-4xl items-center justify-between px-4">
-          <div className="flex items-center gap-3">
+    <div className="min-h-screen flex flex-col text-[var(--hinthar-text)]">
+      <BrandTopBar
+        rightSlot={
+          <div className="flex items-center gap-2">
             <Link
               href="/check-in"
-              aria-label="Back to Gate Check-In"
-              title="Back to Gate Check-In"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-black/[0.1] bg-[#F5F5F7] text-[#1D1D1F] hover:bg-black/[0.06]"
+              className="hinthar-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
             >
               <ArrowLeft className="size-3.5" />
+              <span className="hidden sm:inline">Gate Check-In</span>
             </Link>
-            <div className="flex items-center gap-2 text-xs font-semibold tracking-tight">
-              <ClipboardCheck className="size-4 text-[#2E4777]" />
-              <span>Pending Check-In Verification</span>
-            </div>
+            <span className="inline-flex items-center border border-[var(--hinthar-gold)] bg-[var(--hinthar-gold-light)] px-2.5 py-1 text-xs font-bold text-[var(--hinthar-navy)]">
+              {pending.length} WAITING
+            </span>
           </div>
-          <span className="inline-flex items-center rounded-sm border border-amber-300 bg-amber-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-amber-800">
-            {pending.length} WAITING
-          </span>
-        </div>
-      </header>
+        }
+      />
 
-      <div className="p-4 sm:p-6">
+      <div className="flex-1 p-4 sm:p-6">
         <div className="max-w-4xl mx-auto space-y-5">
-          <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-2xs space-y-5">
+          <div className="hinthar-card p-6 space-y-5">
+            <div className="flex items-center gap-2 border-b border-[var(--hinthar-border)] pb-3">
+              <ClipboardCheck className="size-5 text-[var(--hinthar-navy)]" />
+              <h1 className="text-lg font-bold text-[var(--hinthar-navy)]">
+                Pending Check-In Verification
+              </h1>
+            </div>
 
             {statusMsg && (
               <div
-                className={`rounded-md border px-4 py-3 text-xs font-medium ${
+                className={`border px-4 py-3 text-xs font-bold ${
                   statusMsg.type === "ok"
-                    ? "border-emerald-300 bg-emerald-50 text-emerald-900"
-                    : "border-red-300 bg-red-50 text-red-900"
+                    ? "border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] text-[var(--hinthar-green)]"
+                    : "border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] text-[var(--hinthar-red)]"
                 }`}
               >
                 {statusMsg.text}
@@ -156,8 +160,8 @@ export default function PendingConfirmationPage() {
             )}
 
             {pending.length === 0 ? (
-              <div className="rounded-md border border-dashed border-zinc-300 bg-zinc-50/70 p-12 text-center">
-                <p className="text-sm font-medium text-zinc-600">
+              <div className="border border-dashed border-[var(--hinthar-border)] bg-[var(--hinthar-navy-light)]/50 p-12 text-center">
+                <p className="text-sm font-bold text-[var(--hinthar-muted)]">
                   No students waiting in queue.
                 </p>
               </div>
@@ -168,25 +172,25 @@ export default function PendingConfirmationPage() {
                   return (
                     <div
                       key={item.id}
-                      className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-lg border-2 p-4 transition-colors duration-200 ${
+                      className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-2 p-4 transition-colors duration-200 ${
                         isConfirmed
-                          ? "border-emerald-600 bg-emerald-50/70"
-                          : "border-zinc-900 bg-white hover:bg-zinc-50/70"
+                          ? "border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)]"
+                          : "border-[var(--hinthar-navy)]/30 bg-white hover:bg-[var(--hinthar-navy-light)]/35"
                       }`}
                     >
                       <div className="space-y-1">
-                        <div className="flex items-center gap-2.5">
-                          <span className="font-mono text-xs font-semibold text-zinc-500">
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                          <span className="text-xs font-bold text-[var(--hinthar-muted)]">
                             {item.studentCode || "PENDING"}
                           </span>
-                          <span className="font-semibold text-base text-zinc-900">
+                          <span className="font-bold text-base text-[var(--hinthar-navy)]">
                             {item.studentName}
                           </span>
-                          <span className="rounded-sm border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-zinc-700">
+                          <span className="border border-[var(--hinthar-gold)] bg-[var(--hinthar-gold-light)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--hinthar-navy)]">
                             {item.checkInType}
                           </span>
                         </div>
-                        <p className="font-mono text-xs text-zinc-500">
+                        <p className="text-xs text-[var(--hinthar-muted)]">
                           Scanned at {formatTime(item.scannedAt)}
                         </p>
                       </div>
@@ -194,9 +198,9 @@ export default function PendingConfirmationPage() {
                       <div className="flex items-center gap-2 shrink-0">
                         <button
                           type="button"
-                          onClick={() => void handleReject(item)}
+                          onClick={() => setDismissTarget(item)}
                           disabled={processingId === item.id || isConfirmed}
-                          className="inline-flex h-8 items-center rounded-sm border border-zinc-300 bg-white px-3 font-mono text-xs font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50"
+                          className="hinthar-btn-secondary inline-flex h-9 items-center px-3 text-xs disabled:opacity-50"
                         >
                           Dismiss
                         </button>
@@ -204,10 +208,10 @@ export default function PendingConfirmationPage() {
                           type="button"
                           onClick={() => void handleConfirm(item)}
                           disabled={processingId === item.id || isConfirmed}
-                          className={`inline-flex h-8 items-center rounded-sm px-4 font-mono text-xs font-semibold text-white disabled:opacity-80 ${
+                          className={`inline-flex h-9 items-center px-4 text-xs font-bold text-white disabled:opacity-80 ${
                             isConfirmed
-                              ? "bg-emerald-600"
-                              : "bg-zinc-900 hover:bg-zinc-800"
+                              ? "border border-[var(--hinthar-green)] bg-[var(--hinthar-green)]"
+                              : "hinthar-btn-primary"
                           }`}
                         >
                           {isConfirmed
@@ -225,6 +229,21 @@ export default function PendingConfirmationPage() {
           </div>
         </div>
       </div>
+
+      <ConfirmModal
+        open={Boolean(dismissTarget)}
+        title="Dismiss pending scan?"
+        description={`Dismissing ${dismissTarget?.studentName || "this scan"} removes it from the pending queue without recording check-in.`}
+        confirmLabel="Dismiss Scan"
+        loading={Boolean(dismissTarget && processingId === dismissTarget.id)}
+        onCancel={() => setDismissTarget(null)}
+        onConfirm={async () => {
+          if (!dismissTarget) return;
+          const target = dismissTarget;
+          setDismissTarget(null);
+          await handleReject(target);
+        }}
+      />
     </div>
   );
 }

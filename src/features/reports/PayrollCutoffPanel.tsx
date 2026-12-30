@@ -82,7 +82,7 @@ export function PayrollCutoffPanel() {
   }
 
   return (
-    <section className="mb-5 rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm">
+    <section className="mb-5 rounded-none border border-zinc-200/80 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-100 pb-3">
         <div>
           <h3 className="text-sm font-semibold text-zinc-900">
@@ -98,13 +98,13 @@ export function PayrollCutoffPanel() {
             type="month"
             value={month}
             onChange={(e) => setMonth(e.target.value)}
-            className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900"
+            className="rounded-none border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900"
           />
           <button
             type="button"
             onClick={handleLoad}
             disabled={loading}
-            className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-50"
+            className="rounded-none border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-50"
           >
             {loading ? "Loading..." : "Load Detail"}
           </button>
@@ -112,7 +112,7 @@ export function PayrollCutoffPanel() {
             type="button"
             onClick={() => handleExport("pdf")}
             disabled={Boolean(exporting)}
-            className="rounded-lg bg-[#2E4777] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#243960] disabled:opacity-50"
+            className="rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--hinthar-navy-hover)] disabled:opacity-50"
           >
             {exporting === "pdf" ? "..." : "Cutoff PDF"}
           </button>
@@ -120,7 +120,7 @@ export function PayrollCutoffPanel() {
             type="button"
             onClick={() => handleExport("csv")}
             disabled={Boolean(exporting)}
-            className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50"
+            className="rounded-none border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50"
           >
             {exporting === "csv" ? "..." : "Cutoff CSV"}
           </button>
@@ -128,7 +128,7 @@ export function PayrollCutoffPanel() {
       </div>
 
       {error && (
-        <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+        <div className="mt-3 rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-3 py-2 text-xs text-red-700">
           {error}
         </div>
       )}
@@ -150,7 +150,7 @@ export function PayrollCutoffPanel() {
             </span>
           </div>
 
-          <div className="max-h-72 overflow-auto rounded-xl border border-zinc-200/80">
+          <div className="max-h-72 overflow-auto rounded-none border border-zinc-200/80">
             <table className="min-w-full divide-y divide-zinc-200 text-left text-xs">
               <thead className="sticky top-0 bg-zinc-50 text-zinc-600">
                 <tr>

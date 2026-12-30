@@ -92,7 +92,7 @@ export function DashboardSummaryStrip() {
   const activeYear = data?.selectedAcademicYear ?? null;
 
   return (
-    <section className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm">
+    <section className="rounded-none border border-zinc-200/80 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-100 pb-4">
         <div>
           <div className="flex items-center gap-2">
@@ -103,7 +103,7 @@ export function DashboardSummaryStrip() {
                   activeYear.isClosed
                     ? "bg-zinc-100 text-zinc-700"
                     : activeYear.isCurrent
-                      ? "bg-emerald-50 text-emerald-700"
+                      ? "bg-[var(--hinthar-green-light)] text-[var(--hinthar-green)]"
                       : "bg-sky-50 text-sky-700"
                 }`}
               >
@@ -128,7 +128,7 @@ export function DashboardSummaryStrip() {
               setError("");
               setSelectedYearId(e.target.value);
             }}
-            className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-900 focus:border-[#2E4777] focus:bg-white focus:outline-none"
+            className="rounded-none border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-900 focus:border-[var(--hinthar-navy)] focus:bg-white focus:outline-none"
           >
             {(data?.academicYears ?? []).map((yr) => (
               <option key={yr.id} value={yr.id}>
@@ -141,7 +141,7 @@ export function DashboardSummaryStrip() {
       </div>
 
       {error && (
-        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        <div className="mt-4 rounded-none border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
           {error}
         </div>
       )}
@@ -149,7 +149,7 @@ export function DashboardSummaryStrip() {
       {loading && !data ? (
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-20 animate-pulse rounded-xl bg-zinc-100" />
+            <div key={i} className="h-20 animate-pulse rounded-none bg-zinc-100" />
           ))}
         </div>
       ) : data ? (
@@ -185,7 +185,7 @@ export function DashboardSummaryStrip() {
 
           {/* Finance Row (only visible to SUPER_ADMIN, ADMIN, FINANCE_ADMIN) */}
           {data.finance && (
-            <div className="grid grid-cols-1 gap-3 rounded-xl border border-emerald-100 bg-emerald-50/40 p-3.5 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 rounded-none border border-emerald-100 bg-emerald-50/40 p-3.5 sm:grid-cols-3">
               <div>
                 <p className="text-[11px] font-medium uppercase tracking-wide text-emerald-700">Invoiced (Year)</p>
                 <p className="mt-1 text-sm font-semibold text-zinc-900">{formatMmk(data.finance.totalInvoicedMmk)}</p>
@@ -206,7 +206,7 @@ export function DashboardSummaryStrip() {
 
           {/* Staff Account Summary (SUPER_ADMIN only — no HR module) */}
           {data.staffAccounts && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200/80 bg-zinc-50/70 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-none border border-zinc-200/80 bg-zinc-50/70 px-4 py-3">
               <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-700">
                 <span className="font-semibold text-zinc-900">
                   Active Staff Accounts: {data.staffAccounts.totalActive}
@@ -222,7 +222,7 @@ export function DashboardSummaryStrip() {
               </div>
               <Link
                 href="/staff-accounts"
-                className="text-xs font-medium text-[#2E4777] hover:underline"
+                className="text-xs font-medium text-[var(--hinthar-navy)] hover:underline"
               >
                 Manage Staff Accounts →
               </Link>
@@ -238,11 +238,11 @@ export function DashboardSummaryStrip() {
               <span className="text-[11px] text-zinc-400">Open a student to export yearly PDF</span>
             </div>
             {data.recentEnrollments.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-zinc-200 px-3 py-4 text-center text-xs text-zinc-500">
+              <p className="rounded-none border border-dashed border-zinc-200 px-3 py-4 text-center text-xs text-zinc-500">
                 No enrollment records found for this academic year.
               </p>
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-zinc-200/80">
+              <div className="overflow-x-auto rounded-none border border-zinc-200/80">
                 <table className="min-w-full divide-y divide-zinc-200 text-left text-xs">
                   <thead className="bg-zinc-50 text-zinc-600">
                     <tr>
@@ -264,7 +264,7 @@ export function DashboardSummaryStrip() {
                             className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
                               row.isFrozen
                                 ? "bg-sky-50 text-sky-700"
-                                : "bg-emerald-50 text-emerald-700"
+                                : "bg-[var(--hinthar-green-light)] text-[var(--hinthar-green)]"
                             }`}
                           >
                             {row.isFrozen ? "FROZEN" : row.status}
@@ -273,7 +273,7 @@ export function DashboardSummaryStrip() {
                         <td className="px-3 py-2 text-right">
                           <Link
                             href={`/students/${row.studentId}`}
-                            className="font-medium text-[#2E4777] hover:underline"
+                            className="font-medium text-[var(--hinthar-navy)] hover:underline"
                           >
                             View / PDF
                           </Link>
@@ -293,7 +293,7 @@ export function DashboardSummaryStrip() {
 
 function KpiCard({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
-    <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/50 px-3.5 py-3">
+    <div className="rounded-none border border-zinc-200/80 bg-zinc-50/50 px-3.5 py-3">
       <p className="text-[11px] font-medium text-zinc-500">{label}</p>
       <p className="mt-1 text-xl font-semibold tracking-tight text-zinc-900">{value}</p>
       <p className="mt-0.5 text-[11px] text-zinc-500">{hint}</p>

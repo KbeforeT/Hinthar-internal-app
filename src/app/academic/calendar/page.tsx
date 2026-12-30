@@ -46,10 +46,10 @@ interface CalendarEventItem {
 const EVENT_TYPES = ["HOLIDAY", "EXAM_PERIOD", "TERM_BREAK", "SCHOOL_EVENT", "MEETING", "OTHER"] as const;
 
 const TYPE_CHIP_COLOR: Record<string, string> = {
-  HOLIDAY: "bg-red-50 text-red-700 border-red-200",
+  HOLIDAY: "bg-[var(--hinthar-red-light)] text-[var(--hinthar-red)] border-red-200",
   EXAM_PERIOD: "bg-amber-50 text-amber-800 border-amber-200",
   TERM_BREAK: "bg-sky-50 text-sky-700 border-sky-200",
-  SCHOOL_EVENT: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  SCHOOL_EVENT: "bg-[var(--hinthar-green-light)] text-[var(--hinthar-green)] border-emerald-200",
   MEETING: "bg-zinc-100 text-zinc-700 border-zinc-200",
   OTHER: "bg-zinc-100 text-zinc-600 border-zinc-200",
 };
@@ -303,7 +303,7 @@ export default function AcademicCalendarPage() {
               value={yearId}
               onChange={(e) => setYearId(e.target.value)}
               aria-label="Academic Year"
-              className="h-9 rounded-xl border border-black/[0.1] bg-white px-3 text-xs font-medium"
+              className="h-9 rounded-none border border-black/[0.1] bg-white px-3 text-xs font-medium"
             >
               <option value="">All Years</option>
               {years.map((y) => (
@@ -324,7 +324,7 @@ export default function AcademicCalendarPage() {
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
               aria-label="Event Type"
-              className="h-9 rounded-xl border border-black/[0.1] bg-white px-3 text-xs font-medium"
+              className="h-9 rounded-none border border-black/[0.1] bg-white px-3 text-xs font-medium"
             >
               <option value="">All Types</option>
               {EVENT_TYPES.map((t) => (
@@ -337,7 +337,7 @@ export default function AcademicCalendarPage() {
               value={campusFilter}
               onChange={(e) => setCampusFilter(e.target.value)}
               aria-label="Campus"
-              className="h-9 rounded-xl border border-black/[0.1] bg-white px-3 text-xs font-medium"
+              className="h-9 rounded-none border border-black/[0.1] bg-white px-3 text-xs font-medium"
             >
               <option value="">All Campuses</option>
               {campuses.map((c) => (
@@ -349,18 +349,18 @@ export default function AcademicCalendarPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl border border-black/[0.08] bg-zinc-100 p-0.5">
+            <div className="inline-flex rounded-none border border-black/[0.08] bg-zinc-100 p-0.5">
               <button
                 type="button"
                 onClick={() => setViewMode("month")}
-                className={`h-8 rounded-lg px-3 text-xs font-semibold ${viewMode === "month" ? "bg-white text-[#1D1D1F] shadow-2xs" : "text-[#6E6E73]"}`}
+                className={`h-8 rounded-none px-3 text-xs font-semibold ${viewMode === "month" ? "bg-white text-[var(--hinthar-text)] shadow-2xs" : "text-[var(--hinthar-muted)]"}`}
               >
                 Month
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode("agenda")}
-                className={`h-8 rounded-lg px-3 text-xs font-semibold ${viewMode === "agenda" ? "bg-white text-[#1D1D1F] shadow-2xs" : "text-[#6E6E73]"}`}
+                className={`h-8 rounded-none px-3 text-xs font-semibold ${viewMode === "agenda" ? "bg-white text-[var(--hinthar-text)] shadow-2xs" : "text-[var(--hinthar-muted)]"}`}
               >
                 Agenda
               </button>
@@ -371,7 +371,7 @@ export default function AcademicCalendarPage() {
                 disabled={isYearClosed}
                 title={isYearClosed ? "Academic year is closed" : "Add Calendar Event"}
                 onClick={() => openCreateDrawer()}
-                className="h-9 rounded-xl bg-[#2E4777] px-3.5 text-xs font-semibold text-white hover:bg-[#243960] disabled:opacity-40"
+                className="h-9 rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-3.5 text-xs font-semibold text-white hover:bg-[var(--hinthar-navy-hover)] disabled:opacity-40"
               >
                 + Event
               </button>
@@ -380,12 +380,12 @@ export default function AcademicCalendarPage() {
         </div>
 
         {banner && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-medium text-emerald-800">
+          <div className="rounded-none border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-4 py-2 text-xs font-medium text-emerald-800">
             {banner}
           </div>
         )}
         {errorMsg && !formOpen && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-medium text-red-700">
+          <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-4 py-2 text-xs font-medium text-red-700">
             {errorMsg}
           </div>
         )}
@@ -393,7 +393,7 @@ export default function AcademicCalendarPage() {
         {canWrite && !isYearClosed && (
           <form
             onSubmit={(e) => void handleQuickAdd(e)}
-            className="flex flex-wrap items-center gap-2 rounded-2xl border border-black/[0.08] bg-white p-3 shadow-2xs"
+            className="flex flex-wrap items-center gap-2 rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-3 shadow-2xs"
           >
             <input
               type="date"
@@ -401,13 +401,13 @@ export default function AcademicCalendarPage() {
               value={quickDate}
               onChange={(e) => setQuickDate(e.target.value)}
               aria-label="Event date"
-              className="h-9 rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 text-xs font-medium text-[#1D1D1F]"
+              className="h-9 rounded-none border border-black/[0.1] bg-[var(--hinthar-navy-light)]/60 px-3 text-xs font-medium text-[var(--hinthar-text)]"
             />
             <select
               value={quickType}
               onChange={(e) => setQuickType(e.target.value)}
               aria-label="Quick event type"
-              className="h-9 rounded-xl border border-black/[0.1] bg-[#F5F5F7]/60 px-3 text-xs font-medium text-[#1D1D1F]"
+              className="h-9 rounded-none border border-black/[0.1] bg-[var(--hinthar-navy-light)]/60 px-3 text-xs font-medium text-[var(--hinthar-text)]"
             >
               {EVENT_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -422,12 +422,12 @@ export default function AcademicCalendarPage() {
               onChange={(e) => setQuickTitle(e.target.value)}
               placeholder="Event title for date"
               aria-label="Event title"
-              className="h-9 min-w-[200px] flex-1 rounded-xl border border-black/[0.1] bg-white px-3 text-xs text-[#1D1D1F] outline-none"
+              className="h-9 min-w-[200px] flex-1 rounded-none border border-black/[0.1] bg-white px-3 text-xs text-[var(--hinthar-text)] outline-none"
             />
             <button
               type="submit"
               disabled={saving || !quickTitle.trim()}
-              className="h-9 rounded-xl bg-[#2E4777] px-4 text-xs font-semibold text-white hover:bg-[#243960] disabled:opacity-40"
+              className="h-9 rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-4 text-xs font-semibold text-white hover:bg-[var(--hinthar-navy-hover)] disabled:opacity-40"
             >
               Add
             </button>
@@ -435,25 +435,25 @@ export default function AcademicCalendarPage() {
         )}
 
         {viewMode === "month" ? (
-          <div className="rounded-2xl border border-black/[0.08] bg-white p-4 shadow-2xs space-y-3">
+          <div className="rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4 shadow-2xs space-y-3">
             <div className="flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => shiftMonth(-1)}
-                className="h-8 rounded-lg border border-black/[0.1] px-3 text-xs font-semibold"
+                className="h-8 rounded-none border border-black/[0.1] px-3 text-xs font-semibold"
               >
                 &larr;
               </button>
-              <span className="text-sm font-semibold text-[#1D1D1F]">{monthStr}</span>
+              <span className="text-sm font-semibold text-[var(--hinthar-text)]">{monthStr}</span>
               <button
                 type="button"
                 onClick={() => shiftMonth(1)}
-                className="h-8 rounded-lg border border-black/[0.1] px-3 text-xs font-semibold"
+                className="h-8 rounded-none border border-black/[0.1] px-3 text-xs font-semibold"
               >
                 &rarr;
               </button>
             </div>
-            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[#6E6E73]">
+            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[var(--hinthar-muted)]">
               {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
                 <div key={d} className="py-1">
                   {d}
@@ -463,7 +463,7 @@ export default function AcademicCalendarPage() {
             <div className="grid grid-cols-7 gap-1">
               {monthDays.map((cell, idx) => {
                 if (!cell.date) {
-                  return <div key={idx} className="min-h-[84px] rounded-xl bg-[#F5F5F7]/50" />;
+                  return <div key={idx} className="min-h-[84px] rounded-none bg-[var(--hinthar-navy-light)]/50" />;
                 }
                 const dayEvents = events.filter(
                   (ev) => ev.startDate <= cell.date! && ev.endDate >= cell.date!,
@@ -479,9 +479,9 @@ export default function AcademicCalendarPage() {
                         }
                       }
                     }}
-                    className="min-h-[84px] rounded-xl border border-black/[0.06] bg-white p-1.5 text-left hover:border-[#2E4777]/30 transition"
+                    className="min-h-[84px] rounded-none border border-black/[0.06] bg-white p-1.5 text-left hover:border-[var(--hinthar-navy)]/30 transition"
                   >
-                    <div className="text-[11px] font-semibold text-[#6E6E73]">{cell.day}</div>
+                    <div className="text-[11px] font-semibold text-[var(--hinthar-muted)]">{cell.day}</div>
                     <div className="mt-1 space-y-1">
                       {dayEvents.slice(0, 3).map((ev) => (
                         <button
@@ -491,13 +491,13 @@ export default function AcademicCalendarPage() {
                             e.stopPropagation();
                             setDetailEvent(ev);
                           }}
-                          className={`block w-full truncate rounded-md border px-1.5 py-0.5 text-left text-[10px] font-semibold ${TYPE_CHIP_COLOR[ev.type] || TYPE_CHIP_COLOR.OTHER}`}
+                          className={`block w-full truncate rounded-none border px-1.5 py-0.5 text-left text-[10px] font-semibold ${TYPE_CHIP_COLOR[ev.type] || TYPE_CHIP_COLOR.OTHER}`}
                         >
                           {ev.title}
                         </button>
                       ))}
                       {dayEvents.length > 3 && (
-                        <div className="text-[10px] text-[#6E6E73]">+{dayEvents.length - 3}</div>
+                        <div className="text-[10px] text-[var(--hinthar-muted)]">+{dayEvents.length - 3}</div>
                       )}
                     </div>
                   </div>
@@ -506,9 +506,9 @@ export default function AcademicCalendarPage() {
             </div>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-black/[0.08] bg-white shadow-2xs">
+          <div className="overflow-hidden rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-2xs">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-black/[0.06] bg-[#F5F5F7] text-[11px] font-semibold text-[#6E6E73]">
+              <thead className="border-b border-black/[0.06] bg-[var(--hinthar-navy-light)] text-[11px] font-semibold text-[var(--hinthar-muted)]">
                 <tr>
                   <th className="px-4 py-3">Dates</th>
                   <th className="px-4 py-3">Type</th>
@@ -520,13 +520,13 @@ export default function AcademicCalendarPage() {
               <tbody className="divide-y divide-black/[0.05]">
                 {loading ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-[#6E6E73]">
+                    <td colSpan={5} className="px-4 py-8 text-center text-[var(--hinthar-muted)]">
                       Loading calendar events...
                     </td>
                   </tr>
                 ) : events.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-[#6E6E73]">
+                    <td colSpan={5} className="px-4 py-8 text-center text-[var(--hinthar-muted)]">
                       No calendar events in this view.
                     </td>
                   </tr>
@@ -545,9 +545,9 @@ export default function AcademicCalendarPage() {
                           {ev.type}
                         </span>
                       </td>
-                      <td className="px-4 py-3 font-medium text-[#1D1D1F]">{ev.title}</td>
-                      <td className="px-4 py-3 text-[#6E6E73]">{ev.campus?.name || "All"}</td>
-                      <td className="px-4 py-3 text-[#6E6E73]">
+                      <td className="px-4 py-3 font-medium text-[var(--hinthar-text)]">{ev.title}</td>
+                      <td className="px-4 py-3 text-[var(--hinthar-muted)]">{ev.campus?.name || "All"}</td>
+                      <td className="px-4 py-3 text-[var(--hinthar-muted)]">
                         {ev.sourceImportBatch ? `Import #${ev.sourceRow ?? "?"}` : "Manual"}
                       </td>
                     </tr>
@@ -572,14 +572,14 @@ export default function AcademicCalendarPage() {
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(detailEvent)}
-                    className="h-9 rounded-xl border border-red-300 bg-red-50 px-3 text-xs font-semibold text-red-700 hover:bg-red-100"
+                    className="h-9 rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-3 text-xs font-semibold text-red-700 hover:bg-red-100"
                   >
                     Delete
                   </button>
                   <button
                     type="button"
                     onClick={() => openEditDrawer(detailEvent)}
-                    className="h-9 rounded-xl border border-black/[0.1] bg-white px-3.5 text-xs font-semibold text-[#1D1D1F]"
+                    className="h-9 rounded-none border border-black/[0.1] bg-white px-3.5 text-xs font-semibold text-[var(--hinthar-text)]"
                   >
                     Edit
                   </button>
@@ -588,7 +588,7 @@ export default function AcademicCalendarPage() {
               <button
                 type="button"
                 onClick={() => setDetailEvent(null)}
-                className="h-9 rounded-xl bg-[#2E4777] px-4 text-xs font-semibold text-white"
+                className="h-9 rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-4 text-xs font-semibold text-white"
               >
                 Close
               </button>
@@ -599,31 +599,31 @@ export default function AcademicCalendarPage() {
         {detailEvent && (
           <div className="space-y-3 text-xs">
             <div>
-              <span className="font-semibold text-[#6E6E73]">Dates: </span>
+              <span className="font-semibold text-[var(--hinthar-muted)]">Dates: </span>
               <span>{detailEvent.startDate} to {detailEvent.endDate}</span>
             </div>
             <div>
-              <span className="font-semibold text-[#6E6E73]">Time: </span>
+              <span className="font-semibold text-[var(--hinthar-muted)]">Time: </span>
               <span>{detailEvent.allDay ? "All day" : `${detailEvent.startTime || ""} - ${detailEvent.endTime || ""}`}</span>
             </div>
             <div>
-              <span className="font-semibold text-[#6E6E73]">Academic Year: </span>
+              <span className="font-semibold text-[var(--hinthar-muted)]">Academic Year: </span>
               <span>{detailEvent.academicYear?.label || "-"}</span>
             </div>
             <div>
-              <span className="font-semibold text-[#6E6E73]">Campus: </span>
+              <span className="font-semibold text-[var(--hinthar-muted)]">Campus: </span>
               <span>{detailEvent.campus?.name || "All Campuses"}</span>
             </div>
             {detailEvent.notes && (
               <div>
-                <span className="font-semibold text-[#6E6E73]">Notes: </span>
+                <span className="font-semibold text-[var(--hinthar-muted)]">Notes: </span>
                 <span>{detailEvent.notes}</span>
               </div>
             )}
             {detailEvent.sourceImportBatch && (
               <div>
-                <span className="font-semibold text-[#6E6E73]">Source: </span>
-                <span className="text-[#6E6E73]">
+                <span className="font-semibold text-[var(--hinthar-muted)]">Source: </span>
+                <span className="text-[var(--hinthar-muted)]">
                   {detailEvent.sourceImportBatch.fileName || detailEvent.sourceImportBatch.id} (Row {detailEvent.sourceRow ?? "?"}) · Data Imports (Planned)
                 </span>
               </div>
@@ -642,7 +642,7 @@ export default function AcademicCalendarPage() {
             <button
               type="button"
               onClick={() => setFormOpen(false)}
-              className="h-9 rounded-xl border border-black/[0.08] bg-white px-4 text-xs font-semibold"
+              className="h-9 rounded-none border border-black/[0.08] bg-white px-4 text-xs font-semibold"
             >
               Cancel
             </button>
@@ -650,7 +650,7 @@ export default function AcademicCalendarPage() {
               type="submit"
               form="cal-event-form"
               disabled={saving}
-              className="h-9 rounded-xl bg-[#2E4777] px-4 text-xs font-semibold text-white disabled:opacity-50"
+              className="h-9 rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-4 text-xs font-semibold text-white disabled:opacity-50"
             >
               {saving ? "Saving..." : "Save"}
             </button>
@@ -659,7 +659,7 @@ export default function AcademicCalendarPage() {
       >
         <form id="cal-event-form" onSubmit={(e) => void handleSave(e)} className="space-y-3 text-xs">
           {errorMsg && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-red-700">{errorMsg}</div>
+            <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-3 py-2 text-red-700">{errorMsg}</div>
           )}
           <div>
             <label className="mb-1 block font-semibold">Academic Year</label>
@@ -668,7 +668,7 @@ export default function AcademicCalendarPage() {
               disabled={Boolean(editingId)}
               value={form.academicYearId}
               onChange={(e) => setForm({ ...form, academicYearId: e.target.value })}
-              className="h-9 w-full rounded-xl border border-black/[0.1] bg-white px-3"
+              className="h-9 w-full rounded-none border border-black/[0.1] bg-white px-3"
             >
               {years.map((y) => (
                 <option key={y.id} value={y.id}>
@@ -683,7 +683,7 @@ export default function AcademicCalendarPage() {
               required
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className="h-9 w-full rounded-xl border border-black/[0.1] px-3"
+              className="h-9 w-full rounded-none border border-black/[0.1] px-3"
             />
           </div>
           <div>
@@ -691,7 +691,7 @@ export default function AcademicCalendarPage() {
             <select
               value={form.type}
               onChange={(e) => setForm({ ...form, type: e.target.value })}
-              className="h-9 w-full rounded-xl border border-black/[0.1] bg-white px-3"
+              className="h-9 w-full rounded-none border border-black/[0.1] bg-white px-3"
             >
               {EVENT_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -708,7 +708,7 @@ export default function AcademicCalendarPage() {
                 required
                 value={form.startDate}
                 onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-                className="h-9 w-full rounded-xl border border-black/[0.1] px-3"
+                className="h-9 w-full rounded-none border border-black/[0.1] px-3"
               />
             </div>
             <div>
@@ -718,7 +718,7 @@ export default function AcademicCalendarPage() {
                 required
                 value={form.endDate}
                 onChange={(e) => setForm({ ...form, endDate: e.target.value })}
-                className="h-9 w-full rounded-xl border border-black/[0.1] px-3"
+                className="h-9 w-full rounded-none border border-black/[0.1] px-3"
               />
             </div>
           </div>
@@ -738,7 +738,7 @@ export default function AcademicCalendarPage() {
                   type="time"
                   value={form.startTime}
                   onChange={(e) => setForm({ ...form, startTime: e.target.value })}
-                  className="h-9 w-full rounded-xl border border-black/[0.1] px-3"
+                  className="h-9 w-full rounded-none border border-black/[0.1] px-3"
                 />
               </div>
               <div>
@@ -747,7 +747,7 @@ export default function AcademicCalendarPage() {
                   type="time"
                   value={form.endTime}
                   onChange={(e) => setForm({ ...form, endTime: e.target.value })}
-                  className="h-9 w-full rounded-xl border border-black/[0.1] px-3"
+                  className="h-9 w-full rounded-none border border-black/[0.1] px-3"
                 />
               </div>
             </div>
@@ -758,7 +758,7 @@ export default function AcademicCalendarPage() {
               rows={3}
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              className="w-full rounded-xl border border-black/[0.1] p-2.5"
+              className="w-full rounded-none border border-black/[0.1] p-2.5"
             />
           </div>
         </form>

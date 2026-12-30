@@ -42,7 +42,7 @@ export default function DailyHistoryGrid({ historyList }: { historyList: DailyHi
 
   if (!historyList || historyList.length === 0) {
     return (
-      <div className="rounded-xl border border-gray-200 bg-white p-8 text-center font-mono text-xs text-gray-500">
+      <div className="rounded-none border border-gray-200 bg-white p-8 text-center font-mono text-xs text-gray-500">
         NO DAILY HISTORY RECORDS FOUND.
       </div>
     );
@@ -56,7 +56,7 @@ export default function DailyHistoryGrid({ historyList }: { historyList: DailyHi
   };
 
   return (
-    <div className="flex min-h-[540px] rounded-xl border border-gray-200 bg-white overflow-hidden">
+    <div className="flex min-h-[540px] rounded-none border border-gray-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] overflow-hidden">
       {/* LEFT SIDEBAR: Vertical Divider Spine + Date List */}
       <div
         className={`border-r border-gray-200 bg-gray-50/50 transition-all duration-200 flex flex-col ${
@@ -68,7 +68,7 @@ export default function DailyHistoryGrid({ historyList }: { historyList: DailyHi
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
             title="Toggle History Dates"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-100"
+            className="flex h-8 w-8 items-center justify-center rounded-none border border-gray-200 bg-white text-gray-700 hover:bg-gray-100"
           >
             <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -158,7 +158,7 @@ export default function DailyHistoryGrid({ historyList }: { historyList: DailyHi
 
         {/* MAIN CONTAINER RECTANGLE HOLDING THE COHORT BOXES */}
         {!selectedCohort ? (
-          <div className="rounded-xl border border-gray-200 bg-gray-50/40 p-5">
+          <div className="rounded-none border border-gray-200 bg-gray-50/40 p-5">
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 max-w-3xl mx-auto">
               {activeDay.cohorts.map((cohort, idx) => {
@@ -182,13 +182,13 @@ export default function DailyHistoryGrid({ historyList }: { historyList: DailyHi
         ) : (
           /* STUDENT LIST FOR CLICKED COHORT BOX */
           <div className="space-y-4">
-            <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-gray-50 p-3.5">
+            <div className="flex items-center justify-between rounded-none border border-gray-200 bg-gray-50 p-3.5">
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => setSelectedCohort(null)}
                   aria-label="Back"
                   title="Back"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white font-mono text-sm font-semibold text-gray-800 hover:bg-gray-100"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-none border border-gray-200 bg-white font-mono text-sm font-semibold text-gray-800 hover:bg-gray-100"
                 >
                   &larr;
                 </button>
@@ -208,7 +208,7 @@ export default function DailyHistoryGrid({ historyList }: { historyList: DailyHi
               </span>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+            <div className="overflow-hidden rounded-none border border-gray-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)]">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-gray-200 bg-gray-50 font-mono text-xs text-gray-500">
                   <tr>

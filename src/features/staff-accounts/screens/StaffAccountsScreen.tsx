@@ -31,7 +31,7 @@ export function StaffAccountsScreen() {
   if (!isSuperAdmin) {
     return (
       <AdminShell title="Staff Accounts">
-        <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
+        <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] p-6 text-sm text-red-700">
           Access denied. Only a Super Admin can create or manage Admin and operational staff accounts.
         </div>
       </AdminShell>
@@ -136,22 +136,22 @@ export function StaffAccountsScreen() {
   return (
     <AdminShell title="Admin & Staff Accounts">
       <div className="space-y-6">
-        <div className="rounded-2xl border border-black/[0.08] bg-white p-5 shadow-2xs">
+        <div className="rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-2xs">
           <div className="mb-2 flex items-center gap-2">
-            <h2 className="text-base font-semibold text-[#1D1D1F]">
+            <h2 className="text-base font-semibold text-[var(--hinthar-text)]">
               Staff Account Invite
             </h2>
             <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-zinc-600">
               Planned
             </span>
           </div>
-          <p className="text-xs text-[#6E6E73]">
+          <p className="text-xs text-[var(--hinthar-muted)]">
             Email invites are planned for a future release. Use password reset below for existing staff accounts.
           </p>
 
           {formMsg && (
             <div
-              className={`mt-3 rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
+              className={`mt-3 rounded-none border px-3.5 py-2.5 text-xs font-medium ${
                 formMsg.kind === "ok" ? STATUS_BADGE_CLASSES.active : STATUS_BADGE_CLASSES.inactive
               }`}
             >
@@ -163,7 +163,7 @@ export function StaffAccountsScreen() {
         {resetTarget && (
           <form
             onSubmit={handleResetPassword}
-            className="rounded-2xl border border-sky-200 bg-sky-50 p-4 flex flex-wrap items-center gap-3"
+            className="rounded-none border border-sky-200 bg-sky-50 p-4 flex flex-wrap items-center gap-3"
           >
             <span className="text-xs font-semibold text-sky-900">
               Reset password for {resetTarget.email} (ID #{resetTarget.id}):
@@ -175,12 +175,12 @@ export function StaffAccountsScreen() {
               placeholder="New password (min 10 chars)"
               value={newPw}
               onChange={(e) => setNewPw(e.target.value)}
-              className="rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-xs"
+              className="rounded-none border border-sky-300 bg-white px-3 py-1.5 text-xs"
             />
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-[#2E4777] px-3 py-1.5 text-xs font-semibold text-white"
+              className="rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-3 py-1.5 text-xs font-semibold text-white"
             >
               Update Password
             </button>
@@ -190,17 +190,17 @@ export function StaffAccountsScreen() {
                 setResetTarget(null);
                 setNewPw("");
               }}
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs"
+              className="rounded-none border border-zinc-300 bg-white px-3 py-1.5 text-xs"
             >
               Cancel
             </button>
           </form>
         )}
 
-        <div className="rounded-2xl border border-black/[0.08] bg-white overflow-hidden shadow-2xs">
+        <div className="rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] overflow-hidden shadow-2xs">
           <div className="px-5 py-3.5 border-b border-black/[0.06] flex items-center justify-between">
             <h3 className="text-sm font-semibold">Internal Admin & Operational Staff</h3>
-            <span className="text-xs text-[#86868B]">{staff.length} accounts</span>
+            <span className="text-xs text-[var(--hinthar-muted)]">{staff.length} accounts</span>
           </div>
 
           {loading ? (
@@ -227,13 +227,13 @@ export function StaffAccountsScreen() {
                       <td className="px-4 py-3 font-medium whitespace-nowrap">{acc.name || "—"}</td>
                       <td className="px-4 py-3 font-mono text-xs">{acc.email}</td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <span className="inline-block rounded-md border px-2 py-0.5 text-[11px] font-mono bg-sky-50 text-sky-700 border-sky-200">
+                        <span className="inline-block rounded-none border px-2 py-0.5 text-[11px] font-mono bg-sky-50 text-sky-700 border-sky-200">
                           {acc.role}
                         </span>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         <span
-                          className={`inline-block rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
+                          className={`inline-block rounded-none border px-2 py-0.5 text-[11px] font-semibold ${
                             acc.isActive
                               ? STATUS_BADGE_CLASSES.active
                               : acc.isInvited
@@ -249,13 +249,13 @@ export function StaffAccountsScreen() {
                           type="button"
                           aria-label={`Actions for ${acc.email}`}
                           onClick={() => setOpenMenuId((cur) => (cur === acc.id ? null : acc.id))}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-black/[0.08] bg-white text-[#1D1D1F] hover:bg-[#F5F5F7] transition text-base leading-none"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-none border border-black/[0.08] bg-white text-[var(--hinthar-text)] hover:bg-[var(--hinthar-navy-light)] transition text-base leading-none"
                         >
                           &hellip;
                         </button>
                         {openMenuId === acc.id && (
                           <div
-                            className={`absolute right-4 w-48 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-xl z-30 flex flex-col gap-1 text-left ${
+                            className={`absolute right-4 w-48 rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-1.5 shadow-xl z-30 flex flex-col gap-1 text-left ${
                               openUp ? "bottom-full mb-1.5" : "top-full mt-1"
                             }`}
                           >
@@ -265,7 +265,7 @@ export function StaffAccountsScreen() {
                                 setOpenMenuId(null);
                                 setResetTarget(acc);
                               }}
-                              className="block w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-zinc-900 bg-zinc-50 hover:bg-zinc-100 transition whitespace-nowrap"
+                              className="block w-full text-left px-3 py-2 rounded-none text-xs font-medium text-zinc-900 bg-zinc-50 hover:bg-zinc-100 transition whitespace-nowrap"
                             >
                               Reset Password
                             </button>
@@ -275,7 +275,7 @@ export function StaffAccountsScreen() {
                                 setOpenMenuId(null);
                                 setToggleTarget(acc);
                               }}
-                              className={`block w-full text-left px-3 py-2 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
+                              className={`block w-full text-left px-3 py-2 rounded-none text-xs font-semibold transition whitespace-nowrap ${
                                 acc.isActive
                                   ? "text-red-700 bg-red-50 hover:bg-red-100"
                                   : "text-emerald-700 bg-emerald-50 hover:bg-emerald-100"

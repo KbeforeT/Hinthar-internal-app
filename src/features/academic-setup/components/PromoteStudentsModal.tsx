@@ -41,7 +41,7 @@ export function PromoteStudentsModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
       <form
         onSubmit={onSubmit}
-        className="w-full max-w-lg rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl space-y-4"
+        className="w-full max-w-lg rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 shadow-2xl space-y-4"
       >
         <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
           <div>
@@ -70,7 +70,7 @@ export function PromoteStudentsModal({
               onChange={(e) =>
                 onFormChange({ ...promoteForm, targetAcademicYearId: e.target.value })
               }
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+              className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
             >
               <option value="">-- Select Year --</option>
               {academicYears.map((y) => (
@@ -89,7 +89,7 @@ export function PromoteStudentsModal({
               onChange={(e) =>
                 onFormChange({ ...promoteForm, targetClassId: e.target.value })
               }
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+              className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
             >
               <option value="">Keep current class</option>
               {classes.map((c) => (
@@ -108,7 +108,7 @@ export function PromoteStudentsModal({
               onChange={(e) =>
                 onFormChange({ ...promoteForm, targetCampusId: e.target.value })
               }
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+              className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
             >
               <option value="">Keep current campus</option>
               {campuses.map((c) => (
@@ -124,7 +124,7 @@ export function PromoteStudentsModal({
               value={promoteForm.notes}
               onChange={(e) => onFormChange({ ...promoteForm, notes: e.target.value })}
               placeholder="e.g. Promoted for 2027-2028"
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+              className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
             />
           </div>
         </div>
@@ -147,7 +147,7 @@ export function PromoteStudentsModal({
               Toggle All
             </button>
           </div>
-          <div className="max-h-48 overflow-y-auto divide-y divide-zinc-100 rounded-lg border border-zinc-200">
+          <div className="max-h-48 overflow-y-auto divide-y divide-zinc-100 rounded-none border border-zinc-200">
             {activeStudents.map((s) => {
               const checked = promoteIds.includes(s.id);
               return (
@@ -179,14 +179,14 @@ export function PromoteStudentsModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+            className="rounded-none border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving || promoteIds.length === 0}
-            className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
+            className="rounded-none bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
           >
             {saving ? "Promoting..." : `Promote (${promoteIds.length})`}
           </button>

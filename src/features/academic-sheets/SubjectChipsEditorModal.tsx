@@ -109,7 +109,7 @@ export function SubjectChipsEditorModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl space-y-4">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 shadow-2xl space-y-4">
         <div className="flex items-start justify-between border-b border-zinc-200 pb-3">
           <div>
             <h3 className="text-base font-bold text-zinc-900">
@@ -123,14 +123,14 @@ export function SubjectChipsEditorModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-zinc-300 px-2.5 py-1 text-xs text-zinc-700 hover:bg-zinc-100"
+            className="rounded-none border border-zinc-300 px-2.5 py-1 text-xs text-zinc-700 hover:bg-zinc-100"
           >
             ✕
           </button>
         </div>
 
         {error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+          <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-3.5 py-2.5 text-xs font-medium text-red-700">
             {error}
           </div>
         )}
@@ -143,14 +143,14 @@ export function SubjectChipsEditorModal({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Filter 37 subjects..."
-                className="h-8 w-56 rounded-lg border border-zinc-300 bg-white px-2.5 text-xs text-zinc-900 outline-none focus:border-[#1B365D]"
+                className="h-8 w-56 rounded-none border border-zinc-300 bg-white px-2.5 text-xs text-zinc-900 outline-none focus:border-[#1B365D]"
               />
               <span className="text-xs font-medium text-zinc-600">
                 {selectedIds.length} subject(s) selected
               </span>
             </div>
 
-            <div className="grid max-h-52 grid-cols-2 gap-1.5 overflow-y-auto rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 sm:grid-cols-3">
+            <div className="grid max-h-52 grid-cols-2 gap-1.5 overflow-y-auto rounded-none border border-zinc-200 bg-zinc-50 p-2.5 sm:grid-cols-3">
               {filteredCatalog.map((subj) => {
                 const active = selectedSet.has(subj.id);
                 return (
@@ -158,7 +158,7 @@ export function SubjectChipsEditorModal({
                     key={subj.id}
                     type="button"
                     onClick={() => toggleSubject(subj.id)}
-                    className={`flex items-center justify-between rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition ${
+                    className={`flex items-center justify-between rounded-none border px-2.5 py-1.5 text-left text-xs font-medium transition ${
                       active
                         ? "border-[#1B365D] bg-[#1B365D] text-white shadow-xs"
                         : "border-zinc-200 bg-white text-zinc-800 hover:border-zinc-400"
@@ -178,7 +178,7 @@ export function SubjectChipsEditorModal({
             </div>
 
             {hasChanges && (
-              <div className="space-y-1.5 rounded-xl border border-blue-200 bg-blue-50/60 p-3 text-xs">
+              <div className="space-y-1.5 rounded-none border border-blue-200 bg-blue-50/60 p-3 text-xs">
                 {addedTitles.length > 0 && (
                   <p className="text-emerald-800">
                     <strong>+ Adding:</strong> {addedTitles.join(", ")}
@@ -203,7 +203,7 @@ export function SubjectChipsEditorModal({
                   required
                   value={effectiveDate}
                   onChange={(e) => setEffectiveDate(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-900"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-900"
                 />
               </div>
               <div>
@@ -215,7 +215,7 @@ export function SubjectChipsEditorModal({
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="e.g. Switched from ICT to Computer Science"
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-900"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-900"
                 />
               </div>
             </div>
@@ -224,14 +224,14 @@ export function SubjectChipsEditorModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                className="rounded-none border border-zinc-300 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving || !hasChanges}
-                className="rounded-lg bg-[#1B365D] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#152a4a] disabled:opacity-50"
+                className="rounded-none bg-[#1B365D] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#152a4a] disabled:opacity-50"
               >
                 {saving ? "Saving..." : "Save Subject Changes"}
               </button>
@@ -253,7 +253,7 @@ export function SubjectChipsEditorModal({
           {row.subjectHistory.length === 0 ? (
             <p className="text-xs text-zinc-500">No subject history recorded yet.</p>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-zinc-200">
+            <div className="overflow-x-auto rounded-none border border-zinc-200">
               <table className="min-w-full divide-y divide-zinc-200 text-left text-xs">
                 <thead className="bg-zinc-50 text-zinc-600">
                   <tr>

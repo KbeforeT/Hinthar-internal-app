@@ -57,14 +57,14 @@ function TopbarFilters() {
     <div className="flex flex-1 flex-wrap items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-2.5">
         {showSwitcher && (
-          <label className="inline-flex items-center gap-1.5 rounded-xl border border-black/[0.08] bg-white px-2.5 py-1.5 text-xs shadow-2xs">
-            <Building2 className="h-3.5 w-3.5 text-[#6E6E73]" />
+          <label className="inline-flex items-center gap-1.5 rounded-none border border-black/[0.08] bg-white px-2.5 py-1.5 text-xs shadow-2xs">
+            <Building2 className="h-3.5 w-3.5 text-[var(--hinthar-muted)]" />
             <select
               aria-label="Active Campus"
               disabled={isSwitching}
               value={activeCampusId ?? ""}
               onChange={(e) => switchCampus(e.target.value || null)}
-              className="bg-transparent font-medium text-[#1D1D1F] outline-none disabled:opacity-60"
+              className="bg-transparent font-medium text-[var(--hinthar-text)] outline-none disabled:opacity-60"
             >
               {hasOrgWideAccess && <option value="">All Campuses</option>}
               {campuses.map((c) => (
@@ -80,7 +80,7 @@ function TopbarFilters() {
           aria-label="Academic Year and Term"
           value={currentTerm}
           onChange={(e) => updateParam("term", e.target.value)}
-          className="rounded-xl border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-medium text-[#1D1D1F] shadow-2xs outline-none focus:border-[#2E4777]"
+          className="rounded-none border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-medium text-[var(--hinthar-text)] shadow-2xs outline-none focus:border-[var(--hinthar-navy)]"
         >
           {TERM_OPTIONS.map((t) => (
             <option key={t.value} value={t.value}>
@@ -92,14 +92,14 @@ function TopbarFilters() {
 
       <div className="flex items-center gap-2.5">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86868B]" />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--hinthar-muted)]" />
           <input
             type="search"
             aria-label="Search dashboard"
             placeholder="Search..."
             value={currentQuery}
             onChange={(e) => updateParam("q", e.target.value)}
-            className="w-40 sm:w-56 rounded-xl border border-black/[0.08] bg-white py-1.5 pl-8 pr-3 text-xs text-[#1D1D1F] shadow-2xs outline-none focus:border-[#2E4777]"
+            className="w-40 sm:w-56 rounded-none border border-black/[0.08] bg-white py-1.5 pl-8 pr-3 text-xs text-[var(--hinthar-text)] shadow-2xs outline-none focus:border-[var(--hinthar-navy)]"
           />
         </div>
 
@@ -108,14 +108,14 @@ function TopbarFilters() {
             type="button"
             onClick={() => setNotifOpen((v) => !v)}
             aria-label="Notifications"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-black/[0.08] bg-white text-[#1D1D1F] shadow-2xs hover:bg-black/[0.03] transition"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-none border border-black/[0.08] bg-white text-[var(--hinthar-text)] shadow-2xs hover:bg-black/[0.03] transition"
           >
-            <Bell className="h-4 w-4 text-[#6E6E73]" />
+            <Bell className="h-4 w-4 text-[var(--hinthar-muted)]" />
           </button>
           {notifOpen && (
-            <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-black/[0.08] bg-white p-3 shadow-lg z-50">
-              <p className="text-xs font-semibold text-[#1D1D1F]">Notifications</p>
-              <p className="mt-2 text-xs text-[#6E6E73]">
+            <div className="absolute right-0 mt-2 w-64 rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-3 shadow-lg z-50">
+              <p className="text-xs font-semibold text-[var(--hinthar-text)]">Notifications</p>
+              <p className="mt-2 text-xs text-[var(--hinthar-muted)]">
                 No new alerts. Actionable items appear in the Needs Attention queue.
               </p>
             </div>
@@ -166,26 +166,26 @@ export function AdminDashboardShell({
   }>;
 
   return (
-    <div className="min-h-screen flex bg-[#F5F5F7] text-[#1D1D1F]">
+    <div className="min-h-screen flex bg-[var(--hinthar-navy-light)] text-[var(--hinthar-text)]">
       <aside
         className={`${
           mobileOpen ? "fixed inset-y-0 left-0 z-40 flex" : "hidden md:flex"
-        } w-64 shrink-0 flex-col justify-between border-r border-black/[0.08] bg-[#EBEBF0]/90 p-4 backdrop-blur-xl md:sticky md:top-0 md:h-screen`}
+        } w-64 shrink-0 flex-col justify-between border-r border-black/[0.08] bg-[var(--hinthar-navy-light)]/90 p-4 backdrop-blur-xl md:sticky md:top-0 md:h-screen`}
       >
         <div className="space-y-6">
           <div className="flex items-center justify-between px-1">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#2E4777]">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--hinthar-navy)]">
                 Hinthar Education
               </p>
-              <p className="text-sm font-bold tracking-tight text-[#1D1D1F]">
+              <p className="text-sm font-bold tracking-tight text-[var(--hinthar-text)]">
                 Founder &amp; Admin
               </p>
             </div>
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
-              className="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-lg border border-black/[0.08] bg-white"
+              className="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-none border border-black/[0.08] bg-white"
               aria-label="Close navigation"
             >
               <X className="h-4 w-4" />
@@ -201,13 +201,13 @@ export function AdminDashboardShell({
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13.5px] transition ${
+                  className={`flex items-center gap-2.5 rounded-none px-3 py-2 text-[13.5px] transition ${
                     active
-                      ? "bg-[#2E4777] font-semibold text-white shadow-xs"
-                      : "font-medium text-[#1D1D1F]/85 hover:bg-black/[0.05]"
+                      ? "bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] font-semibold text-white shadow-xs"
+                      : "font-medium text-[var(--hinthar-text)]/85 hover:bg-black/[0.05]"
                   }`}
                 >
-                  <Icon className={`h-4 w-4 shrink-0 ${active ? "text-white" : "text-[#86868B]"}`} />
+                  <Icon className={`h-4 w-4 shrink-0 ${active ? "text-white" : "text-[var(--hinthar-muted)]"}`} />
                   <span>{item.label}</span>
                 </Link>
               );
@@ -217,23 +217,23 @@ export function AdminDashboardShell({
           <div className="border-t border-black/[0.08] pt-4">
             <Link
               href="/student-service"
-              className="flex items-center justify-between rounded-xl border border-black/[0.08] bg-white/80 px-3 py-2 text-xs font-medium text-[#1D1D1F] hover:bg-white transition"
+              className="flex items-center justify-between rounded-none border border-black/[0.08] bg-white/80 px-3 py-2 text-xs font-medium text-[var(--hinthar-text)] hover:bg-white transition"
             >
               <span>Operational Console</span>
-              <span className="text-[#86868B]">&rarr;</span>
+              <span className="text-[var(--hinthar-muted)]">&rarr;</span>
             </Link>
           </div>
         </div>
 
         <div className="space-y-2 border-t border-black/[0.08] pt-3">
           <div className="px-2">
-            <p className="truncate text-xs font-semibold text-[#1D1D1F]">{user.name}</p>
-            <p className="truncate text-[11px] text-[#6E6E73]">{user.email}</p>
+            <p className="truncate text-xs font-semibold text-[var(--hinthar-text)]">{user.name}</p>
+            <p className="truncate text-[11px] text-[var(--hinthar-muted)]">{user.email}</p>
           </div>
           <button
             type="button"
             onClick={() => void signOut({ callbackUrl: "/admin-login" })}
-            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#FF3B30] hover:bg-[#FF3B30]/10 transition"
+            className="flex w-full items-center gap-2 rounded-none px-3 py-2 text-xs font-medium text-[var(--hinthar-red)] hover:bg-[var(--hinthar-red)]/10 transition"
           >
             <LogOut className="h-4 w-4" />
             <span>Sign out</span>
@@ -242,12 +242,12 @@ export function AdminDashboardShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-black/[0.08] bg-[#F5F5F7]/90 px-4 py-3 backdrop-blur-md sm:px-6">
+        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-black/[0.08] bg-[var(--hinthar-navy-light)]/90 px-4 py-3 backdrop-blur-md sm:px-6">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation"
-            className="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-xl border border-black/[0.08] bg-white"
+            className="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-none border border-black/[0.08] bg-white"
           >
             <Menu className="h-4 w-4" />
           </button>

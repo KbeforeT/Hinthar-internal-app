@@ -303,11 +303,11 @@ export default function CheckInDashboardPage() {
     <AdminShell title="Gate Check-In">
       <div className="space-y-4">
         {banner && (
-          <div className="rounded-sm border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 font-mono text-xs text-emerald-700">
+          <div className="rounded-none border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 font-mono text-xs text-emerald-700">
             {banner}
           </div>
         )}
-        <div className="rounded-sm border border-zinc-200 bg-white p-4">
+        <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
             <div>
               <h2 className="text-xl font-bold">Campus Check-In & Scan Ledger</h2>
@@ -375,21 +375,21 @@ export default function CheckInDashboardPage() {
                 type="button"
                 disabled={busy}
                 onClick={() => void saveHistory()}
-                className="inline-flex h-9 items-center gap-1.5 rounded-sm border border-zinc-300 px-3 font-mono text-xs font-semibold uppercase hover:bg-zinc-100"
+                className="inline-flex h-9 items-center gap-1.5 rounded-none border border-zinc-300 px-3 font-mono text-xs font-semibold uppercase hover:bg-zinc-100"
               >
                 <Archive className="size-3.5" />
                 Save 4:30 PM History
               </button>
               <Link
                 href="/pending"
-                className="inline-flex h-9 items-center gap-1.5 rounded-sm border border-zinc-300 px-3 font-mono text-xs font-medium uppercase hover:bg-zinc-100"
+                className="inline-flex h-9 items-center gap-1.5 rounded-none border border-zinc-300 px-3 font-mono text-xs font-medium uppercase hover:bg-zinc-100"
               >
                 <ClipboardCheck className="size-3.5" />
                 Pending Screen
               </Link>
               <Link
                 href="/terminal"
-                className="inline-flex h-9 items-center gap-1.5 rounded-sm bg-zinc-900 px-3 font-mono text-xs font-medium text-white uppercase hover:bg-zinc-800"
+                className="inline-flex h-9 items-center gap-1.5 rounded-none bg-zinc-900 px-3 font-mono text-xs font-medium text-white uppercase hover:bg-zinc-800"
               >
                 <Monitor className="size-3.5" />
                 Launch Kiosk
@@ -401,7 +401,7 @@ export default function CheckInDashboardPage() {
               type="button"
               onClick={() => setActiveTab("roll")}
               className={cn(
-                "rounded-sm px-3 py-1.5 uppercase",
+                "rounded-none px-3 py-1.5 uppercase",
                 activeTab === "roll" ? "bg-zinc-900 text-white" : "text-zinc-500"
               )}
             >
@@ -411,7 +411,7 @@ export default function CheckInDashboardPage() {
               type="button"
               onClick={() => setActiveTab("logs")}
               className={cn(
-                "rounded-sm px-3 py-1.5 uppercase",
+                "rounded-none px-3 py-1.5 uppercase",
                 activeTab === "logs" ? "bg-zinc-900 text-white" : "text-zinc-500"
               )}
             >
@@ -421,7 +421,7 @@ export default function CheckInDashboardPage() {
               type="button"
               onClick={() => setActiveTab("history")}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 uppercase",
+                "inline-flex items-center gap-1.5 rounded-none px-3 py-1.5 uppercase",
                 activeTab === "history" ? "bg-zinc-900 text-white" : "text-zinc-500"
               )}
             >
@@ -432,7 +432,7 @@ export default function CheckInDashboardPage() {
         </div>
 
         {activeTab !== "history" && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-zinc-200 bg-white p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-none border border-zinc-200 bg-white p-3">
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative">
                 <Search className="absolute top-2 left-2.5 size-3.5 text-zinc-400" />
@@ -440,7 +440,7 @@ export default function CheckInDashboardPage() {
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="h-8 w-52 rounded-sm border border-zinc-300 bg-transparent pl-8 pr-2 font-mono text-xs"
+                  className="h-8 w-52 rounded-none border border-zinc-300 bg-transparent pl-8 pr-2 font-mono text-xs"
                 />
               </div>
               {(showDetail || activeTab === "logs") && (
@@ -450,10 +450,10 @@ export default function CheckInDashboardPage() {
                     max={todayStr}
                     value={selectedDate}
                     onChange={(e) => setSelectedDate(e.target.value || todayStr)}
-                    className="h-8 rounded-sm border border-zinc-300 bg-transparent px-2 font-mono text-xs"
+                    className="h-8 rounded-none border border-zinc-300 bg-transparent px-2 font-mono text-xs"
                   />
                   {activeTab === "roll" && (
-                    <div className="inline-flex flex-wrap rounded-sm border border-zinc-200 p-0.5">
+                    <div className="inline-flex flex-wrap rounded-none border border-zinc-200 p-0.5">
                       {(["ALL", "MISSING", "ARRIVED", "MEDICAL_LEAVE", "FROZEN"] as const).map(
                         (f) => (
                           <button
@@ -461,7 +461,7 @@ export default function CheckInDashboardPage() {
                             type="button"
                             onClick={() => setStatusFilter(f)}
                             className={cn(
-                              "rounded-xs px-2 py-0.5 font-mono text-[11px] uppercase",
+                              "rounded-none px-2 py-0.5 font-mono text-[11px] uppercase",
                               statusFilter === f ? "bg-zinc-900 text-white" : "text-zinc-500"
                             )}
                           >
@@ -475,7 +475,7 @@ export default function CheckInDashboardPage() {
                     <button
                       type="button"
                       onClick={() => setBulkUndo(true)}
-                      className="inline-flex h-8 items-center gap-1 rounded-sm bg-red-600 px-2.5 font-mono text-xs text-white uppercase"
+                      className="inline-flex h-8 items-center gap-1 rounded-none bg-red-600 px-2.5 font-mono text-xs text-white uppercase"
                     >
                       <Trash2 className="size-3.5" />
                       Undo ({selLogs.length})
@@ -487,7 +487,7 @@ export default function CheckInDashboardPage() {
             <button
               type="button"
               onClick={() => void loadData()}
-              className="inline-flex h-7 items-center gap-1 rounded-sm border border-zinc-300 px-2.5 font-mono text-[11px] uppercase"
+              className="inline-flex h-7 items-center gap-1 rounded-none border border-zinc-300 px-2.5 font-mono text-[11px] uppercase"
             >
               <RotateCcw className={cn("size-3", loading && "animate-spin")} />
               Refresh
@@ -537,14 +537,14 @@ export default function CheckInDashboardPage() {
                     }}
                     aria-label="Back"
                     title="Back"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-zinc-300 bg-white font-mono text-sm font-semibold hover:bg-zinc-100"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-none border border-zinc-300 bg-white font-mono text-sm font-semibold hover:bg-zinc-100"
                   >
                     &larr;
                   </button>
                   {statusFilter !== "ALL" && (
                     <span
                       className={cn(
-                        "rounded-sm px-2.5 py-1 font-mono text-xs font-semibold uppercase",
+                        "rounded-none px-2.5 py-1 font-mono text-xs font-semibold uppercase",
                         statusFilter === "MISSING" && "bg-red-50 text-red-600 border border-red-200",
                         statusFilter === "ARRIVED" &&
                           "bg-emerald-50 text-emerald-600 border border-emerald-200",
@@ -559,17 +559,17 @@ export default function CheckInDashboardPage() {
                 </div>
               )}
               {groupedRoll.length === 0 ? (
-                <div className="rounded-sm border border-zinc-200 bg-white py-4 text-center font-mono text-xs text-zinc-400">
+                <div className="rounded-none border border-zinc-200 bg-white py-4 text-center font-mono text-xs text-zinc-400">
                   No matching students found.
                 </div>
               ) : (
                 groupedRoll.map(([c, rows]) => (
                   <div
                     key={c}
-                    className="overflow-x-auto rounded-sm border border-zinc-200 bg-white"
+                    className="overflow-x-auto rounded-none border border-zinc-200 bg-white"
                   >
                     <div className="flex items-center justify-between border-b border-zinc-200 bg-zinc-100/80 px-3.5 py-2 font-mono text-xs">
-                      <span className="rounded-xs bg-zinc-900 px-2 py-0.5 text-[11px] font-bold text-white uppercase">
+                      <span className="rounded-none bg-zinc-900 px-2 py-0.5 text-[11px] font-bold text-white uppercase">
                         CLASS: {c} ({rows.length})
                       </span>
                       <div className="flex gap-3 text-[11px]">
@@ -603,7 +603,7 @@ export default function CheckInDashboardPage() {
                               <td className="px-3.5 py-2.5 font-mono">
                                 <span
                                   className={cn(
-                                    "rounded-xs px-1.5 py-0.5 text-[10px] font-bold uppercase",
+                                    "rounded-none px-1.5 py-0.5 text-[10px] font-bold uppercase",
                                     st === "ARRIVED" && "bg-emerald-500/15 text-emerald-700",
                                     st === "MEDICAL_LEAVE" && "bg-amber-500/15 text-amber-700",
                                     st === "FROZEN" && "bg-sky-500/15 text-sky-700",
@@ -627,7 +627,7 @@ export default function CheckInDashboardPage() {
                                     disabled={busy}
                                     onClick={() => void toggleFreeze(row)}
                                     className={cn(
-                                      "inline-flex h-7 items-center gap-1 rounded-sm border px-2 font-mono text-[11px] uppercase",
+                                      "inline-flex h-7 items-center gap-1 rounded-none border px-2 font-mono text-[11px] uppercase",
                                       row.isFrozen
                                         ? "border-sky-500/40 bg-sky-500/10 text-sky-600"
                                         : "border-zinc-300 text-zinc-600 hover:bg-zinc-100"
@@ -649,7 +649,7 @@ export default function CheckInDashboardPage() {
                                     <button
                                       type="button"
                                       onClick={() => setUndoId(row.checkIn!.id)}
-                                      className="inline-flex h-7 items-center gap-1 rounded-sm border border-zinc-300 px-2 font-mono text-[11px] text-red-600 uppercase"
+                                      className="inline-flex h-7 items-center gap-1 rounded-none border border-zinc-300 px-2 font-mono text-[11px] text-red-600 uppercase"
                                     >
                                       <Undo2 className="size-3" />
                                       Undo
@@ -667,7 +667,7 @@ export default function CheckInDashboardPage() {
                                               "medical_leave"
                                             )
                                           }
-                                          className="inline-flex h-7 items-center gap-1 rounded-sm border border-amber-500/40 bg-amber-500/10 px-2 font-mono text-[11px] text-amber-700 uppercase hover:bg-amber-500/20"
+                                          className="inline-flex h-7 items-center gap-1 rounded-none border border-amber-500/40 bg-amber-500/10 px-2 font-mono text-[11px] text-amber-700 uppercase hover:bg-amber-500/20"
                                         >
                                           <HeartPulse className="size-3" />
                                           Medical Leave
@@ -678,7 +678,7 @@ export default function CheckInDashboardPage() {
                                           onClick={() =>
                                             void recordStatus(row.studentId, row.name, "manual")
                                           }
-                                          className="inline-flex h-7 items-center gap-1 rounded-sm bg-zinc-900 px-2.5 font-mono text-[11px] text-white uppercase"
+                                          className="inline-flex h-7 items-center gap-1 rounded-none bg-zinc-900 px-2.5 font-mono text-[11px] text-white uppercase"
                                         >
                                           <LogIn className="size-3" />
                                           Check In
@@ -700,7 +700,7 @@ export default function CheckInDashboardPage() {
           ))}
 
         {activeTab === "logs" && (
-          <div className="overflow-x-auto rounded-sm border border-zinc-200 bg-white">
+          <div className="overflow-x-auto rounded-none border border-zinc-200 bg-white">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-zinc-200 bg-zinc-50 font-mono text-[11px] text-zinc-500 uppercase">
                 <tr>
@@ -751,7 +751,7 @@ export default function CheckInDashboardPage() {
                       <button
                         type="button"
                         onClick={() => setUndoId(l.id)}
-                        className="inline-flex h-7 items-center gap-1 rounded-sm px-2 font-mono text-[11px] text-red-600 uppercase"
+                        className="inline-flex h-7 items-center gap-1 rounded-none px-2 font-mono text-[11px] text-red-600 uppercase"
                       >
                         <Undo2 className="size-3" />
                         Undo
@@ -765,7 +765,7 @@ export default function CheckInDashboardPage() {
         )}
 
         {activeTab === "history" && (
-          <div className="divide-y divide-zinc-200 rounded-sm border border-zinc-200 bg-white">
+          <div className="divide-y divide-zinc-200 rounded-none border border-zinc-200 bg-white">
             {archives.length === 0 ? (
               <div className="py-6 text-center font-mono text-xs text-zinc-400">
                 No daily records archived yet.
@@ -815,14 +815,14 @@ export default function CheckInDashboardPage() {
                             setHistCohort("all");
                             setExpArcId(isExp ? null : arc.id);
                           }}
-                          className="rounded-sm border border-zinc-300 px-2.5 py-1 text-[11px] uppercase hover:bg-zinc-100"
+                          className="rounded-none border border-zinc-300 px-2.5 py-1 text-[11px] uppercase hover:bg-zinc-100"
                         >
                           {isExp ? "Hide Details" : "View By Class"}
                         </button>
                       </div>
                     </div>
                     {isExp && (
-                      <div className="mt-4 rounded-lg border border-zinc-200 bg-zinc-50/40 p-4">
+                      <div className="mt-4 rounded-none border border-zinc-200 bg-zinc-50/40 p-4">
                         {histCohort === "all" ? (
                           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 max-w-3xl mx-auto">
                             {groupByCohort(rows).map(([c, list], idx) => {
@@ -865,7 +865,7 @@ export default function CheckInDashboardPage() {
                             return (
                               <div
                                 key={c}
-                                className="overflow-x-auto rounded-sm border border-zinc-200 bg-white"
+                                className="overflow-x-auto rounded-none border border-zinc-200 bg-white"
                               >
                                 <div className="flex items-center justify-between border-b border-zinc-200 bg-zinc-100/80 px-3 py-1.5 font-mono text-[11px]">
                                   <div className="flex items-center gap-2">

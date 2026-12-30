@@ -272,8 +272,8 @@ export const QrScanner = React.forwardRef<
         <div
           className={
             error
-              ? "relative flex items-center justify-center overflow-hidden rounded-xl border border-dashed border-red-400 bg-red-500/5 p-4"
-              : "relative overflow-hidden rounded-xl border border-zinc-200 bg-black shadow-md"
+              ? "relative flex items-center justify-center overflow-hidden rounded-none border border-dashed border-red-400 bg-red-500/5 p-4"
+              : "relative overflow-hidden rounded-none border border-zinc-200 bg-black shadow-md"
           }
           style={
             frame.width > 0
@@ -288,7 +288,7 @@ export const QrScanner = React.forwardRef<
               <button
                 type="button"
                 onClick={() => void startCamera()}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white"
+                className="inline-flex items-center gap-1.5 rounded-none bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white"
               >
                 <RefreshCw className="size-3.5" />
                 Retry Camera
@@ -307,7 +307,7 @@ export const QrScanner = React.forwardRef<
               <canvas ref={canvasRef} className="hidden" />
               {!active && (
                 <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-zinc-950/90 p-4 text-center">
-                  <div className="flex size-16 items-center justify-center rounded-2xl border border-white/15 bg-white/5">
+                  <div className="flex size-16 items-center justify-center rounded-none border border-white/15 bg-white/5">
                     <Camera className="size-7 text-white/70" />
                   </div>
                   <div className="flex items-center gap-2 text-sm text-white/80">
@@ -317,7 +317,7 @@ export const QrScanner = React.forwardRef<
                   <button
                     type="button"
                     onClick={() => void startCamera()}
-                    className="mt-1 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
+                    className="mt-1 rounded-none bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
                   >
                     Tap to Start Camera
                   </button>
@@ -326,7 +326,7 @@ export const QrScanner = React.forwardRef<
               {active ? (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                   <div
-                    className="rounded-xl border-2 border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.32)]"
+                    className="rounded-none border-2 border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.32)]"
                     style={{
                       width:
                         Math.round(Math.min(frame.width || 0, frame.height || 0) * 0.85) || "80%",
@@ -348,7 +348,7 @@ export const QrScanner = React.forwardRef<
             <select
               value={selectedId}
               onChange={(e) => persistDevice(e.target.value)}
-              className="h-8 w-full rounded-md border border-zinc-300 bg-white px-2 text-xs"
+              className="h-8 w-full rounded-none border border-zinc-300 bg-white px-2 text-xs"
             >
               {cameras.map((cam, i) => (
                 <option key={cam.deviceId || String(i)} value={cam.deviceId}>

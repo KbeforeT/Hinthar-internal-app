@@ -149,7 +149,7 @@ export default function ParentsPage() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full md:w-96 border border-zinc-300 rounded-md px-3 py-2 text-sm bg-white text-zinc-900"
+            className="w-full md:w-96 border border-zinc-300 rounded-none px-3 py-2 text-sm bg-white text-zinc-900"
           />
           <button
             type="button"
@@ -157,7 +157,7 @@ export default function ParentsPage() {
               setError("");
               setCreateOpen(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-none bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800"
           >
             <span aria-hidden="true">+</span>
             <span>Create Parent</span>
@@ -165,7 +165,7 @@ export default function ParentsPage() {
         </div>
 
         <div
-          className={`border rounded-xl overflow-x-auto ${
+          className={`border rounded-none overflow-x-auto ${
             "bg-white border-zinc-200"
           }`}
         >
@@ -246,7 +246,7 @@ export default function ParentsPage() {
               role="dialog"
               aria-modal="true"
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl p-6 shadow-2xl border flex flex-col justify-between bg-white text-zinc-900 border-zinc-200"
+              className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-none p-6 shadow-2xl border flex flex-col justify-between bg-white text-zinc-900 border-zinc-200"
             >
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
@@ -255,7 +255,7 @@ export default function ParentsPage() {
                     type="button"
                     onClick={() => setCreateOpen(false)}
                     aria-label="Close creation box"
-                    className="rounded-md px-2.5 py-1 text-sm border border-zinc-300 hover:bg-zinc-100 text-zinc-900 bg-white"
+                    className="rounded-none px-2.5 py-1 text-sm border border-zinc-300 hover:bg-zinc-100 text-zinc-900 bg-white"
                   >
                     &times;
                   </button>
@@ -274,7 +274,7 @@ export default function ParentsPage() {
                   <input
                     value={form.parentCode}
                     onChange={(e) => setForm({ ...form, parentCode: e.target.value })}
-                    className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm text-zinc-900 bg-white"
+                    className="w-full border border-zinc-300 rounded-none px-3 py-2 text-sm text-zinc-900 bg-white"
                   />
                 </div>
 
@@ -286,7 +286,7 @@ export default function ParentsPage() {
                     required
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm text-zinc-900 bg-white"
+                    className="w-full border border-zinc-300 rounded-none px-3 py-2 text-sm text-zinc-900 bg-white"
                   />
                 </div>
 
@@ -297,7 +297,7 @@ export default function ParentsPage() {
                   <input
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm text-zinc-900 bg-white"
+                    className="w-full border border-zinc-300 rounded-none px-3 py-2 text-sm text-zinc-900 bg-white"
                   />
                 </div>
 
@@ -309,7 +309,7 @@ export default function ParentsPage() {
                     type="email"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm text-zinc-900 bg-white"
+                    className="w-full border border-zinc-300 rounded-none px-3 py-2 text-sm text-zinc-900 bg-white"
                   />
                 </div>
 
@@ -322,7 +322,7 @@ export default function ParentsPage() {
                     <select
                       value={selectedStudentId}
                       onChange={(e) => setSelectedStudentId(e.target.value)}
-                      className="flex-1 border border-zinc-300 rounded-md px-3 py-2 text-sm text-zinc-900 bg-white"
+                      className="flex-1 border border-zinc-300 rounded-none px-3 py-2 text-sm text-zinc-900 bg-white"
                     >
                       <option value="">-- Choose a student --</option>
                       {students.map((st) => (
@@ -336,7 +336,7 @@ export default function ParentsPage() {
                       type="button"
                       onClick={addSelectedStudent}
                       disabled={!selectedStudentId}
-                      className="px-3.5 py-2 rounded-md border border-zinc-300 bg-white text-zinc-900 text-xs font-semibold hover:bg-zinc-100 disabled:opacity-40"
+                      className="px-3.5 py-2 rounded-none border border-zinc-300 bg-white text-zinc-900 text-xs font-semibold hover:bg-zinc-100 disabled:opacity-40"
                     >
                       + Add
                     </button>
@@ -347,7 +347,7 @@ export default function ParentsPage() {
                       {selectedStudentObjs.map((st) => (
                         <span
                           key={st.id}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-900 text-white text-xs"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-none bg-zinc-900 text-white text-xs"
                         >
                           <span>
                             {st.name} ({st.uniqueCode})
@@ -370,14 +370,14 @@ export default function ParentsPage() {
                   <button
                     type="button"
                     onClick={() => setCreateOpen(false)}
-                    className="px-4 py-2 rounded-md border border-zinc-300 bg-white text-zinc-900 text-sm font-medium hover:bg-zinc-100"
+                    className="px-4 py-2 rounded-none border border-zinc-300 bg-white text-zinc-900 text-sm font-medium hover:bg-zinc-100"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="px-5 py-2 rounded-md bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 disabled:opacity-50"
+                    className="px-5 py-2 rounded-none bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 disabled:opacity-50"
                   >
                     {saving ? "Saving..." : "+ Add Parent & Link Student"}
                   </button>

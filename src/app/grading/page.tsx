@@ -229,17 +229,17 @@ export default function GradingPage() {
         </div>
 
         {error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-4 py-3 text-sm text-red-700">
             {error}
           </div>
         )}
         {banner && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+          <div className="rounded-none border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-4 py-3 text-sm text-emerald-700">
             {banner}
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-zinc-200 bg-white p-3">
+        <div className="flex flex-wrap items-center gap-2 rounded-none border border-zinc-200 bg-white p-3">
           <span className="px-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
             Level:
           </span>
@@ -249,9 +249,9 @@ export default function GradingPage() {
               setActiveLevelId("ALL");
               setTtForm((p) => ({ ...p, levelId: "" }));
             }}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+            className={`rounded-none px-3 py-1.5 text-xs font-semibold transition ${
               activeLevelId === "ALL"
-                ? "bg-[#2E4777] text-white"
+                ? "bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] text-white"
                 : "border border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100"
             }`}
           >
@@ -268,9 +268,9 @@ export default function GradingPage() {
                   setActiveLevelId(lv.id);
                   setTtForm((p) => ({ ...p, levelId: lv.id, classId: "", subjectId: "" }));
                 }}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                className={`rounded-none px-3 py-1.5 text-xs font-semibold transition ${
                   activeLevelId === lv.id
-                    ? "bg-[#2E4777] text-white"
+                    ? "bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] text-white"
                     : "border border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100"
                 }`}
               >
@@ -282,7 +282,7 @@ export default function GradingPage() {
 
         <form
           onSubmit={handleCreateTimetable}
-          className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-5 sm:grid-cols-3 lg:grid-cols-6 sm:items-end"
+          className="grid gap-3 rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 sm:grid-cols-3 lg:grid-cols-6 sm:items-end"
         >
           <div>
             <label className="mb-1 block text-xs font-medium text-zinc-600">Level *</label>
@@ -292,7 +292,7 @@ export default function GradingPage() {
               onChange={(e) =>
                 setTtForm({ ...ttForm, levelId: e.target.value, subjectId: "", classId: "" })
               }
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+              className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm"
             >
               <option value="">-- Level --</option>
               {levels.map((lv) => (
@@ -308,7 +308,7 @@ export default function GradingPage() {
               required
               value={ttForm.subjectId}
               onChange={(e) => setTtForm({ ...ttForm, subjectId: e.target.value })}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+              className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm"
             >
               <option value="">-- Subject --</option>
               {visibleSubjects.map((s) => (
@@ -324,7 +324,7 @@ export default function GradingPage() {
               required
               value={ttForm.classId}
               onChange={(e) => setTtForm({ ...ttForm, classId: e.target.value })}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+              className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm"
             >
               <option value="">-- Classroom --</option>
               {visibleClasses.map((c) => (
@@ -341,7 +341,7 @@ export default function GradingPage() {
               required
               value={ttForm.examDate}
               onChange={(e) => setTtForm({ ...ttForm, examDate: e.target.value })}
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+              className="w-full rounded-none border border-zinc-300 px-3 py-2 text-sm"
             />
           </div>
           <div>
@@ -352,27 +352,27 @@ export default function GradingPage() {
                 required
                 value={ttForm.startTime}
                 onChange={(e) => setTtForm({ ...ttForm, startTime: e.target.value })}
-                className="w-1/2 rounded-lg border border-zinc-300 px-2 py-2 text-xs"
+                className="w-1/2 rounded-none border border-zinc-300 px-2 py-2 text-xs"
               />
               <input
                 type="time"
                 required
                 value={ttForm.endTime}
                 onChange={(e) => setTtForm({ ...ttForm, endTime: e.target.value })}
-                className="w-1/2 rounded-lg border border-zinc-300 px-2 py-2 text-xs"
+                className="w-1/2 rounded-none border border-zinc-300 px-2 py-2 text-xs"
               />
             </div>
           </div>
           <button
             type="submit"
             disabled={busy}
-            className="rounded-lg bg-[#2E4777] px-4 py-2 text-xs font-semibold text-white hover:bg-[#243960] disabled:opacity-50"
+            className="rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--hinthar-navy-hover)] disabled:opacity-50"
           >
             + Add Timetable
           </button>
         </form>
 
-        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+        <div className="overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)]">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase text-zinc-500">
               <tr>
@@ -396,7 +396,7 @@ export default function GradingPage() {
                   <tr
                     key={tt.id}
                     className={`hover:bg-zinc-50 ${
-                      selectedTimetable?.id === tt.id ? "bg-[#2E4777]/5" : ""
+                      selectedTimetable?.id === tt.id ? "bg-[var(--hinthar-navy)]/5" : ""
                     }`}
                   >
                     <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
@@ -405,7 +405,7 @@ export default function GradingPage() {
                         {tt.startTime} – {tt.endTime}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-xs font-medium text-[#2E4777]">
+                    <td className="px-4 py-3 text-xs font-medium text-[var(--hinthar-navy)]">
                       {tt.level?.levelName || tt.level?.levelCode || tt.levelId}
                     </td>
                     <td className="px-4 py-3 text-xs font-medium text-zinc-900">
@@ -434,7 +434,7 @@ export default function GradingPage() {
         </div>
 
         {selectedTimetable && (
-          <div className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5">
+          <div className="space-y-4 rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 pb-3">
               <div>
                 <h2 className="text-sm font-bold text-zinc-900">
@@ -463,7 +463,7 @@ export default function GradingPage() {
                   required
                   value={markForm.studentId}
                   onChange={(e) => setMarkForm({ ...markForm, studentId: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-xs"
                 >
                   <option value="">-- Student --</option>
                   {students.map((s) => (
@@ -482,7 +482,7 @@ export default function GradingPage() {
                   required
                   value={markForm.gradedByTeacherId}
                   onChange={(e) => setMarkForm({ ...markForm, gradedByTeacherId: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-xs"
                 >
                   <option value="">-- Teacher --</option>
                   {teachers.map((t) => (
@@ -503,7 +503,7 @@ export default function GradingPage() {
                   placeholder="0 - 100"
                   value={markForm.score}
                   onChange={(e) => setMarkForm({ ...markForm, score: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-xs"
+                  className="w-full rounded-none border border-zinc-300 px-3 py-2 font-mono text-xs"
                 />
               </div>
               <div>
@@ -514,19 +514,19 @@ export default function GradingPage() {
                   placeholder="Auto (A*–U)"
                   value={markForm.grade}
                   onChange={(e) => setMarkForm({ ...markForm, grade: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-xs"
+                  className="w-full rounded-none border border-zinc-300 px-3 py-2 font-mono text-xs"
                 />
               </div>
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
+                className="rounded-none bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
               >
                 {busy ? "Saving..." : "Save Mark"}
               </button>
             </form>
 
-            <div className="overflow-hidden rounded-xl border border-zinc-200">
+            <div className="overflow-hidden rounded-none border border-zinc-200">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase text-zinc-500">
                   <tr>
@@ -551,7 +551,7 @@ export default function GradingPage() {
                           {m.student?.user?.name || m.studentId}
                         </td>
                         <td className="px-4 py-2.5 font-mono">{String(m.score)}</td>
-                        <td className="px-4 py-2.5 font-mono font-bold text-[#2E4777]">
+                        <td className="px-4 py-2.5 font-mono font-bold text-[var(--hinthar-navy)]">
                           {m.grade || "—"}
                         </td>
                         <td className="px-4 py-2.5 text-zinc-600">

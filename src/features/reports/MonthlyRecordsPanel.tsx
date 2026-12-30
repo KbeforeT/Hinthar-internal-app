@@ -95,7 +95,7 @@ export function MonthlyRecordsPanel({ academicYearId, academicYearLabel }: Props
   }
 
   return (
-    <section className="mt-6 rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm">
+    <section className="mt-6 rounded-none border border-zinc-200/80 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-100 pb-3">
         <div>
           <h3 className="text-sm font-semibold text-zinc-900">
@@ -111,14 +111,14 @@ export function MonthlyRecordsPanel({ academicYearId, academicYearLabel }: Props
             type="month"
             value={month}
             onChange={(e) => setMonth(e.target.value)}
-            className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900"
+            className="rounded-none border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900"
           />
           <select
             value={subjectFilter}
             onChange={(e) =>
               setSubjectFilter(e.target.value as "ALL" | "SCHOOL" | "STUDENT" | "TEACHER")
             }
-            className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900"
+            className="rounded-none border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900"
           >
             <option value="ALL">All Types</option>
             <option value="SCHOOL">School</option>
@@ -129,7 +129,7 @@ export function MonthlyRecordsPanel({ academicYearId, academicYearLabel }: Props
             type="button"
             onClick={handleLoad}
             disabled={loading}
-            className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-50"
+            className="rounded-none border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-50"
           >
             {loading ? "Loading..." : "Load Records"}
           </button>
@@ -137,7 +137,7 @@ export function MonthlyRecordsPanel({ academicYearId, academicYearLabel }: Props
             type="button"
             onClick={handleGenerate}
             disabled={generating}
-            className="rounded-lg bg-[#2E4777] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#243960] disabled:opacity-50"
+            className="rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--hinthar-navy-hover)] disabled:opacity-50"
           >
             {generating ? "Generating..." : "Generate Month"}
           </button>
@@ -145,18 +145,18 @@ export function MonthlyRecordsPanel({ academicYearId, academicYearLabel }: Props
       </div>
 
       {msg && (
-        <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+        <div className="mt-3 rounded-none border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-3 py-2 text-xs text-emerald-800">
           {msg}
         </div>
       )}
       {error && (
-        <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+        <div className="mt-3 rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-3 py-2 text-xs text-red-700">
           {error}
         </div>
       )}
 
       {records.length > 0 && (
-        <div className="mt-4 max-h-64 overflow-auto rounded-xl border border-zinc-200/80">
+        <div className="mt-4 max-h-64 overflow-auto rounded-none border border-zinc-200/80">
           <table className="min-w-full divide-y divide-zinc-200 text-left text-xs">
             <thead className="sticky top-0 bg-zinc-50 text-zinc-600">
               <tr>
@@ -182,7 +182,7 @@ export function MonthlyRecordsPanel({ academicYearId, academicYearLabel }: Props
                   <td className="px-3 py-1.5">
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                        r.sealedAt ? "bg-emerald-50 text-emerald-700" : "bg-zinc-100 text-zinc-600"
+                        r.sealedAt ? "bg-[var(--hinthar-green-light)] text-[var(--hinthar-green)]" : "bg-zinc-100 text-zinc-600"
                       }`}
                     >
                       {r.sealedAt ? `Sealed v${r.sealVersion}` : "Draft"}
@@ -192,7 +192,7 @@ export function MonthlyRecordsPanel({ academicYearId, academicYearLabel }: Props
                     <button
                       type="button"
                       onClick={() => handleOpen(r.id)}
-                      className="font-medium text-[#2E4777] hover:underline"
+                      className="font-medium text-[var(--hinthar-navy)] hover:underline"
                     >
                       Inspect
                     </button>
@@ -205,7 +205,7 @@ export function MonthlyRecordsPanel({ academicYearId, academicYearLabel }: Props
       )}
 
       {selected && (
-        <div className="mt-4 rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 text-xs">
+        <div className="mt-4 rounded-none border border-zinc-200 bg-zinc-50/70 p-4 text-xs">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="font-semibold text-zinc-900">
@@ -229,7 +229,7 @@ export function MonthlyRecordsPanel({ academicYearId, academicYearLabel }: Props
               Close
             </button>
           </div>
-          <pre className="max-h-72 overflow-auto rounded-lg bg-white p-3 font-mono text-[11px] text-zinc-800 ring-1 ring-zinc-200">
+          <pre className="max-h-72 overflow-auto rounded-none bg-white p-3 font-mono text-[11px] text-zinc-800 ring-1 ring-zinc-200">
             {JSON.stringify(selected.payloadJson, null, 2)}
           </pre>
         </div>

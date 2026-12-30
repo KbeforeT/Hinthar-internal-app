@@ -47,7 +47,7 @@ export function InactiveStudentModal({
             reason: reason.trim(),
           });
         }}
-        className="w-full max-w-md space-y-4 rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl"
+        className="w-full max-w-md space-y-4 rounded-none border border-zinc-200 bg-white p-6 shadow-2xl"
       >
         <div className="flex items-start justify-between border-b border-zinc-200 pb-3">
           <div>
@@ -87,7 +87,7 @@ export function InactiveStudentModal({
             required
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+            className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
           />
         </div>
 
@@ -105,7 +105,7 @@ export function InactiveStudentModal({
                 ? "e.g. Transferred to another school / Completed studies abroad"
                 : "e.g. Re-enrolled for current batch"
             }
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+            className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
           />
         </div>
 
@@ -113,14 +113,14 @@ export function InactiveStudentModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+            className="rounded-none border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving || reasonMissing}
-            className={`rounded-lg px-4 py-2 text-xs font-semibold text-white disabled:opacity-50 ${
+            className={`rounded-none px-4 py-2 text-xs font-semibold text-white disabled:opacity-50 ${
               isDeactivate
                 ? "bg-red-600 hover:bg-red-700"
                 : "bg-emerald-600 hover:bg-emerald-700"

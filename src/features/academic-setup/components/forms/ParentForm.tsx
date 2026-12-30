@@ -112,7 +112,7 @@ export function ParentForm({
             type="button"
             onClick={onAddStudent}
             disabled={!selectedStudentId}
-            className="rounded-md border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 disabled:opacity-40"
+            className="rounded-none border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 disabled:opacity-40"
           >
             + Add
           </button>
@@ -123,7 +123,7 @@ export function ParentForm({
             {selectedParentStudents.map((st) => (
               <span
                 key={st.id}
-                className="inline-flex items-center gap-1.5 rounded-md bg-zinc-900 px-2.5 py-1 text-xs text-white"
+                className="inline-flex items-center gap-1.5 rounded-none bg-zinc-900 px-2.5 py-1 text-xs text-white"
               >
                 <span>
                   {st.name} ({st.uniqueCode})
@@ -145,7 +145,7 @@ export function ParentForm({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm text-zinc-900 hover:bg-zinc-100"
+          className="rounded-none border border-zinc-300 bg-white px-4 py-2 text-sm text-zinc-900 hover:bg-zinc-100"
         >
           Cancel
         </button>

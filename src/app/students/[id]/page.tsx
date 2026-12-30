@@ -663,7 +663,7 @@ export default function StudentProfilePage() {
                 router.push(isFrozen ? "/frozen-students" : "/academic-setup");
               }
             }}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-white text-sm font-semibold text-zinc-900 hover:border-black hover:bg-zinc-100 transition"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-none border border-zinc-300 bg-white text-sm font-semibold text-zinc-900 hover:border-black hover:bg-zinc-100 transition"
             title="Go Back"
           >
             &larr;
@@ -673,9 +673,9 @@ export default function StudentProfilePage() {
               <button
                 type="button"
                 onClick={() => setFreezeModalOpen(true)}
-                className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${
+                className={`rounded-none border px-3.5 py-2 text-xs font-semibold transition ${
                   isFrozen
-                    ? "border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                    ? "border-emerald-300 bg-[var(--hinthar-green-light)] text-[var(--hinthar-green)] hover:bg-emerald-100"
                     : "border-sky-300 bg-sky-50 text-sky-700 hover:bg-sky-100"
                 }`}
               >
@@ -684,7 +684,7 @@ export default function StudentProfilePage() {
             )}
             <Link
               href="/academic-setup"
-              className="rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-100 transition"
+              className="rounded-none border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-100 transition"
             >
               Directory
             </Link>
@@ -692,22 +692,22 @@ export default function StudentProfilePage() {
         </div>
 
         {!isValidStudentId ? (
-          <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
+          <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] p-6 text-sm text-red-700">
             Invalid student ID.
           </div>
         ) : loading ? (
-          <div className="rounded-2xl border border-zinc-200 bg-white p-8 text-center text-sm text-zinc-500">
+          <div className="rounded-none border border-zinc-200 bg-white p-8 text-center text-sm text-zinc-500">
             Loading student profile...
           </div>
         ) : error || !student ? (
-          <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
+          <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] p-6 text-sm text-red-700">
             {error || "Student not found."}
           </div>
         ) : (
           <>
             {/* Top Row: Student Info + QR Display */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-              <div className="lg:col-span-2 rounded-2xl border border-zinc-200 bg-white p-5 space-y-4">
+              <div className="lg:col-span-2 rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-2 border-b border-zinc-100 pb-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -715,7 +715,7 @@ export default function StudentProfilePage() {
                         {student.uniqueCode}
                       </span>
                       {isFrozen && (
-                        <span className="inline-block rounded-md border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-sky-700">
+                        <span className="inline-block rounded-none border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-sky-700">
                           FROZEN
                         </span>
                       )}
@@ -784,7 +784,7 @@ export default function StudentProfilePage() {
                       {student.courses.map((c) => (
                         <span
                           key={c.id}
-                          className="inline-flex items-center rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-800"
+                          className="inline-flex items-center rounded-none border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-800"
                         >
                           {c.title}
                         </span>
@@ -804,7 +804,7 @@ export default function StudentProfilePage() {
                       {student.studentEnrollments.map((enr) => (
                         <div
                           key={enr.id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-none border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs"
                         >
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-semibold text-zinc-900">
@@ -837,8 +837,8 @@ export default function StudentProfilePage() {
               </div>
 
               {/* Clean QR Display Card (Download QR Card exports the full framed ID card) */}
-              <div className="rounded-2xl border border-zinc-200 bg-white p-5 flex flex-col items-center justify-center gap-3 text-center">
-                <div className="h-44 w-44 rounded-xl border border-zinc-200 bg-white p-2 flex items-center justify-center">
+              <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 flex flex-col items-center justify-center gap-3 text-center">
+                <div className="h-44 w-44 rounded-none border border-zinc-200 bg-white p-2 flex items-center justify-center">
                   {qrDataUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -855,7 +855,7 @@ export default function StudentProfilePage() {
                     type="button"
                     onClick={() => void handleDownloadQrCard()}
                     disabled={!qrDataUrl}
-                    className="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 disabled:opacity-50 transition"
+                    className="rounded-none border border-zinc-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 disabled:opacity-50 transition"
                   >
                     Download QR Card
                   </button>
@@ -863,7 +863,7 @@ export default function StudentProfilePage() {
                     type="button"
                     onClick={() => void handleRegenerateQr()}
                     disabled={regeneratingQr}
-                    className="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 disabled:opacity-50 transition"
+                    className="rounded-none border border-zinc-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 disabled:opacity-50 transition"
                   >
                     {regeneratingQr ? "Regenerating..." : "Regenerate QR"}
                   </button>
@@ -872,7 +872,7 @@ export default function StudentProfilePage() {
             </div>
 
             {/* 7-Day Timetable (assigned subjects only) */}
-            <div className="rounded-2xl border border-zinc-200 bg-white overflow-hidden">
+            <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 bg-zinc-50/70 px-4 py-3">
                 <div>
                   <div className="text-xs font-bold tracking-wide text-zinc-900 uppercase">
@@ -934,7 +934,7 @@ export default function StudentProfilePage() {
                               return (
                                 <div
                                   key={sch.id}
-                                  className={`w-full text-left rounded-lg border border-black/10 p-2 shadow-2xs ${colorCls}`}
+                                  className={`w-full text-left rounded-none border border-black/10 p-2 shadow-2xs ${colorCls}`}
                                 >
                                   <div className="text-[13px] font-bold leading-snug">
                                     {subName}
@@ -963,7 +963,7 @@ export default function StudentProfilePage() {
             </div>
 
             {/* Attendance per Subject by Month & All Months */}
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5 space-y-5">
+            <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="text-sm font-semibold text-zinc-900">
@@ -977,7 +977,7 @@ export default function StudentProfilePage() {
                   <select
                     value={monthFilter}
                     onChange={(e) => setMonthFilter(e.target.value)}
-                    className="rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-900"
+                    className="rounded-none border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-900"
                   >
                     <option value="ALL">From Enrolled to Now</option>
                     {availableMonths.map((m) => (
@@ -989,7 +989,7 @@ export default function StudentProfilePage() {
                   <select
                     value={subjectFilter}
                     onChange={(e) => setSubjectFilter(e.target.value)}
-                    className="rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-900"
+                    className="rounded-none border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-900"
                   >
                     <option value="ALL">All Subjects</option>
                     {availableSubjects.map((sub) => (
@@ -1003,23 +1003,23 @@ export default function StudentProfilePage() {
 
               {/* KPI Cards */}
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3">
+                <div className="rounded-none border border-zinc-200 bg-zinc-50 p-3">
                   <p className="text-[10px] font-mono uppercase text-zinc-500">Total</p>
                   <p className="mt-1 text-xl font-bold text-zinc-900">{stats.total}</p>
                 </div>
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
+                <div className="rounded-none border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)]/60 p-3">
                   <p className="text-[10px] font-mono uppercase text-emerald-700">Present</p>
                   <p className="mt-1 text-xl font-bold text-emerald-700">{stats.present}</p>
                 </div>
-                <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3">
+                <div className="rounded-none border border-amber-200 bg-amber-50/60 p-3">
                   <p className="text-[10px] font-mono uppercase text-amber-700">On Leave</p>
                   <p className="mt-1 text-xl font-bold text-amber-700">{stats.leave}</p>
                 </div>
-                <div className="rounded-xl border border-rose-200 bg-rose-50/60 p-3">
+                <div className="rounded-none border border-rose-200 bg-rose-50/60 p-3">
                   <p className="text-[10px] font-mono uppercase text-rose-700">Absent</p>
                   <p className="mt-1 text-xl font-bold text-rose-700">{stats.absent}</p>
                 </div>
-                <div className="rounded-xl border border-zinc-200 bg-zinc-900 p-3 text-white">
+                <div className="rounded-none border border-zinc-200 bg-zinc-900 p-3 text-white">
                   <p className="text-[10px] font-mono uppercase text-zinc-300">Rate</p>
                   <p className="mt-1 text-xl font-bold">{stats.rate}%</p>
                 </div>
@@ -1027,7 +1027,7 @@ export default function StudentProfilePage() {
 
               {/* Donut + Per-Subject Bars */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
-                <div className="flex flex-col items-center justify-center rounded-xl border border-zinc-100 bg-zinc-50/60 p-4">
+                <div className="flex flex-col items-center justify-center rounded-none border border-zinc-100 bg-zinc-50/60 p-4">
                   <svg viewBox="0 0 120 120" className="h-32 w-32 -rotate-90">
                     <circle
                       cx="60"
@@ -1044,7 +1044,7 @@ export default function StudentProfilePage() {
                           cy="60"
                           r={radius}
                           fill="transparent"
-                          stroke="#10B981"
+                          stroke="var(--hinthar-green)"
                           strokeWidth="14"
                           strokeDasharray={`${presentArc} ${circumference}`}
                           strokeDashoffset={0}
@@ -1116,7 +1116,7 @@ export default function StudentProfilePage() {
                     No subject attendance logs for this filter.
                   </p>
                 ) : (
-                  <div className="max-h-72 overflow-y-auto rounded-xl border border-zinc-200">
+                  <div className="max-h-72 overflow-y-auto rounded-none border border-zinc-200">
                     <table className="w-full text-left text-xs">
                       <thead className="sticky top-0 bg-zinc-50 border-b border-zinc-200 text-[10px] font-mono uppercase text-zinc-500">
                         <tr>
@@ -1136,7 +1136,7 @@ export default function StudentProfilePage() {
                             const bucket = classifyStatus(r.status);
                             const badgeClass =
                               bucket === "present"
-                                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                                ? "border-emerald-200 bg-[var(--hinthar-green-light)] text-[var(--hinthar-green)]"
                                 : bucket === "leave"
                                   ? "border-amber-200 bg-amber-50 text-amber-700"
                                   : "border-rose-200 bg-rose-50 text-rose-700";

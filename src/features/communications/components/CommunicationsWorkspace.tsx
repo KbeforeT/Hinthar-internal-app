@@ -21,13 +21,13 @@ type StudentOption = { id: number; uniqueCode: string; name: string; className?:
 const SEVERITY_BADGE: Record<NoticeSeverity, string> = {
   INFO: "bg-sky-50 text-sky-700 border-sky-200",
   WARNING: "bg-amber-50 text-amber-700 border-amber-200",
-  URGENT: "bg-red-50 text-red-700 border-red-200",
+  URGENT: "bg-[var(--hinthar-red-light)] text-[var(--hinthar-red)] border-red-200",
 };
 
 const NOTICE_STATUS_BADGE: Record<StudentNoticeStatus, string> = {
   SENT: "bg-blue-50 text-blue-700 border-blue-200",
   ACKNOWLEDGED: "bg-amber-50 text-amber-700 border-amber-200",
-  RESOLVED: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  RESOLVED: "bg-[var(--hinthar-green-light)] text-[var(--hinthar-green)] border-emerald-200",
 };
 
 const CATEGORY_LABEL: Record<string, string> = {
@@ -331,7 +331,7 @@ export function CommunicationsWorkspace() {
 
   if (!canManage) {
     return (
-      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
+      <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] p-6 text-sm text-red-700">
         Only <strong>Student Service Admin</strong>, <strong>Admin</strong>, and <strong>Super Admin</strong> can manage announcements and student notices.
       </div>
     );
@@ -349,11 +349,11 @@ export function CommunicationsWorkspace() {
             Broadcast school announcements or send direct notices to a student and their parent. Saved in the system until mobile push is active.
           </p>
         </div>
-        <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
+        <div className="inline-flex rounded-none border border-slate-200 bg-slate-100 p-1">
           <button
             type="button"
             onClick={() => setTab("announcements")}
-            className={`rounded-lg px-4 py-1.5 text-sm font-medium transition ${
+            className={`rounded-none px-4 py-1.5 text-sm font-medium transition ${
               tab === "announcements"
                 ? "bg-white text-slate-900 shadow-sm"
                 : "text-slate-600 hover:text-slate-900"
@@ -364,7 +364,7 @@ export function CommunicationsWorkspace() {
           <button
             type="button"
             onClick={() => setTab("notices")}
-            className={`rounded-lg px-4 py-1.5 text-sm font-medium transition ${
+            className={`rounded-none px-4 py-1.5 text-sm font-medium transition ${
               tab === "notices"
                 ? "bg-white text-slate-900 shadow-sm"
                 : "text-slate-600 hover:text-slate-900"
@@ -376,12 +376,12 @@ export function CommunicationsWorkspace() {
       </div>
 
       {toast && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="rounded-none border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-4 py-3 text-sm text-emerald-800">
           {toast}
         </div>
       )}
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-4 py-3 text-sm text-red-700">
           {error}
         </div>
       )}
@@ -391,7 +391,7 @@ export function CommunicationsWorkspace() {
           {/* Create Draft Form */}
           <form
             onSubmit={handleCreateAnnouncement}
-            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5"
+            className="space-y-4 rounded-none border border-slate-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm lg:col-span-5"
           >
             <h2 className="text-base font-semibold text-slate-900">New Announcement / Event</h2>
 
@@ -403,7 +403,7 @@ export function CommunicationsWorkspace() {
                 value={aTitle}
                 onChange={(e) => setATitle(e.target.value)}
                 placeholder="e.g. Term 2 Exam Timetable Released"
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                className="w-full rounded-none border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
 
@@ -413,7 +413,7 @@ export function CommunicationsWorkspace() {
                 <select
                   value={aCategory}
                   onChange={(e) => setACategory(e.target.value as AnnouncementCategory)}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-none border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 >
                   <option value="EVENT">Event</option>
                   <option value="EXAM">Exam</option>
@@ -429,7 +429,7 @@ export function CommunicationsWorkspace() {
                   type="date"
                   value={aEventDate}
                   onChange={(e) => setAEventDate(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-none border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -439,7 +439,7 @@ export function CommunicationsWorkspace() {
               <select
                 value={aAudience}
                 onChange={(e) => setAAudience(e.target.value as AnnouncementAudience)}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                className="w-full rounded-none border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               >
                 <option value="ALL_CAMPUS">Whole Campus (Shwe Padauk)</option>
                 <option value="LEVEL">Specific Level</option>
@@ -454,7 +454,7 @@ export function CommunicationsWorkspace() {
                   required
                   value={aLevelId}
                   onChange={(e) => setALevelId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-none border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 >
                   <option value="">-- Choose level --</option>
                   {levels.map((l) => (
@@ -473,7 +473,7 @@ export function CommunicationsWorkspace() {
                   required
                   value={aClassId}
                   onChange={(e) => setAClassId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-none border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 >
                   <option value="">-- Choose class --</option>
                   {classes.map((c) => (
@@ -513,14 +513,14 @@ export function CommunicationsWorkspace() {
                 value={aBody}
                 onChange={(e) => setABody(e.target.value)}
                 placeholder="Write the announcement details..."
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                className="w-full rounded-none border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={aSubmitting}
-              className="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-50"
+              className="w-full rounded-none bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-50"
             >
               {aSubmitting ? "Saving..." : "Save as Draft"}
             </button>
@@ -529,18 +529,18 @@ export function CommunicationsWorkspace() {
           {/* List */}
           <div className="space-y-3 lg:col-span-7">
             {loading ? (
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+              <div className="rounded-none border border-slate-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 text-sm text-slate-500">
                 Loading announcements...
               </div>
             ) : announcements.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+              <div className="rounded-none border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
                 No announcements yet. Create your first draft on the left.
               </div>
             ) : (
               announcements.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+                  className="rounded-none border border-slate-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4 shadow-sm"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
@@ -548,7 +548,7 @@ export function CommunicationsWorkspace() {
                         <span
                           className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${
                             item.status === "PUBLISHED"
-                              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                              ? "border-emerald-200 bg-[var(--hinthar-green-light)] text-[var(--hinthar-green)]"
                               : "border-amber-200 bg-amber-50 text-amber-700"
                           }`}
                         >
@@ -573,7 +573,7 @@ export function CommunicationsWorkspace() {
                         <button
                           type="button"
                           onClick={() => setPublishTarget(item)}
-                          className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
+                          className="rounded-none bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
                         >
                           Publish
                         </button>
@@ -581,7 +581,7 @@ export function CommunicationsWorkspace() {
                       <button
                         type="button"
                         onClick={() => setDeleteAnnouncementTarget(item)}
-                        className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                        className="rounded-none border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
                       >
                         Archive
                       </button>
@@ -605,11 +605,11 @@ export function CommunicationsWorkspace() {
           {/* Send Student Notice Form */}
           <form
             onSubmit={handleCreateNotice}
-            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5"
+            className="space-y-4 rounded-none border border-slate-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm lg:col-span-5"
           >
             <div>
               <h2 className="text-base font-semibold text-slate-900">Send Student Notice</h2>
-              <p className="mt-1 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-blue-800">
+              <p className="mt-1 rounded-none border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-blue-800">
                 Always notifies <strong>both the Student and their linked Parent</strong>.
               </p>
             </div>
@@ -629,7 +629,7 @@ export function CommunicationsWorkspace() {
                     setNStudentMenuOpen(true);
                   }}
                   placeholder="Type name, ID (e.g. HTL-003), or class..."
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 pr-8 text-sm focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-none border border-slate-200 px-3 py-2 pr-8 text-sm focus:border-blue-500 focus:outline-none"
                 />
                 {nStudentQuery && (
                   <button
@@ -650,7 +650,7 @@ export function CommunicationsWorkspace() {
                 <p className="mt-1 text-[11px] text-emerald-700">Selected ✓</p>
               )}
               {nStudentMenuOpen && (
-                <div className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+                <div className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-none border border-slate-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] py-1 shadow-lg">
                   {filteredStudents.length === 0 ? (
                     <div className="px-3 py-2 text-xs text-slate-500">
                       No matching student found.
@@ -690,7 +690,7 @@ export function CommunicationsWorkspace() {
                 <select
                   value={nCategory}
                   onChange={(e) => setNCategory(e.target.value as StudentNoticeCategory)}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-none border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 >
                   <option value="ATTENDANCE_WARNING">Attendance Warning</option>
                   <option value="BEHAVIOR">Behavior</option>
@@ -703,7 +703,7 @@ export function CommunicationsWorkspace() {
                 <select
                   value={nSeverity}
                   onChange={(e) => setNSeverity(e.target.value as NoticeSeverity)}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-none border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 >
                   <option value="INFO">Info</option>
                   <option value="WARNING">Warning</option>
@@ -720,7 +720,7 @@ export function CommunicationsWorkspace() {
                 value={nTitle}
                 onChange={(e) => setNTitle(e.target.value)}
                 placeholder="e.g. Repeated Absenteeism Warning"
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                className="w-full rounded-none border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
 
@@ -732,14 +732,14 @@ export function CommunicationsWorkspace() {
                 value={nMessage}
                 onChange={(e) => setNMessage(e.target.value)}
                 placeholder="Explain the issue or what the student & parent need to know..."
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                className="w-full rounded-none border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={nSubmitting}
-              className="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-50"
+              className="w-full rounded-none bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-50"
             >
               {nSubmitting ? "Sending..." : "Save Notice (Student + Parent)"}
             </button>
@@ -765,18 +765,18 @@ export function CommunicationsWorkspace() {
             </div>
 
             {loading ? (
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+              <div className="rounded-none border border-slate-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 text-sm text-slate-500">
                 Loading notices...
               </div>
             ) : filteredNotices.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+              <div className="rounded-none border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
                 No student notices found.
               </div>
             ) : (
               filteredNotices.map((n) => (
                 <div
                   key={n.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+                  className="rounded-none border border-slate-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4 shadow-sm"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
@@ -821,7 +821,7 @@ export function CommunicationsWorkspace() {
                         <button
                           type="button"
                           onClick={() => handleNoticeStatus(n.id, "ACKNOWLEDGED")}
-                          className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 hover:bg-amber-100"
+                          className="rounded-none border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 hover:bg-amber-100"
                         >
                           Acknowledge
                         </button>
@@ -830,7 +830,7 @@ export function CommunicationsWorkspace() {
                         <button
                           type="button"
                           onClick={() => handleNoticeStatus(n.id, "RESOLVED")}
-                          className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
+                          className="rounded-none border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
                         >
                           Resolve
                         </button>
@@ -838,7 +838,7 @@ export function CommunicationsWorkspace() {
                       <button
                         type="button"
                         onClick={() => setDeleteNoticeTarget(n)}
-                        className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                        className="rounded-none border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
                       >
                         Archive
                       </button>

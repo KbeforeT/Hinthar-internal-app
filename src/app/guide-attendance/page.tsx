@@ -266,7 +266,7 @@ export default function GuideAttendancePage() {
               aria-label="Filter by Guide"
               value={filterGuideId}
               onChange={(e) => setFilterGuideId(e.target.value)}
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 font-medium text-zinc-800"
+              className="rounded-none border border-zinc-300 bg-white px-3 py-1.5 font-medium text-zinc-800"
             >
               <option value="">All Guides ({guides.length})</option>
               {guides.map((g) => (
@@ -279,7 +279,7 @@ export default function GuideAttendancePage() {
               aria-label="Filter by Campus"
               value={filterCampusId}
               onChange={(e) => setFilterCampusId(e.target.value)}
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 font-medium text-zinc-800"
+              className="rounded-none border border-zinc-300 bg-white px-3 py-1.5 font-medium text-zinc-800"
             >
               <option value="">All Campuses</option>
               {campuses.map((c) => (
@@ -292,7 +292,7 @@ export default function GuideAttendancePage() {
               aria-label="Filter by Month"
               value={filterMonth}
               onChange={(e) => setFilterMonth(e.target.value)}
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 font-semibold text-zinc-900"
+              className="rounded-none border border-zinc-300 bg-white px-3 py-1.5 font-semibold text-zinc-900"
             >
               <option value="">All Months</option>
               {monthOptions.map((m) => (
@@ -305,38 +305,38 @@ export default function GuideAttendancePage() {
         </div>
 
         {error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-4 py-3 text-sm text-red-700">
             {error}
           </div>
         )}
         {banner && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+          <div className="rounded-none border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-4 py-3 text-sm text-emerald-700">
             {banner}
           </div>
         )}
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <div className="rounded-xl border border-zinc-200 bg-white p-4">
+          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Total Logs</p>
             <p className="mt-1 text-2xl font-bold text-zinc-900">{summary.total}</p>
           </div>
-          <div className="rounded-xl border border-zinc-200 bg-white p-4">
+          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">Present</p>
             <p className="mt-1 text-2xl font-bold text-emerald-700">{summary.presentCount}</p>
           </div>
-          <div className="rounded-xl border border-zinc-200 bg-white p-4">
+          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-600">On Leave</p>
             <p className="mt-1 text-2xl font-bold text-amber-700">{summary.leaveCount}</p>
           </div>
-          <div className="rounded-xl border border-zinc-200 bg-white p-4">
+          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-red-600">Absent</p>
             <p className="mt-1 text-2xl font-bold text-red-700">{summary.absentCount}</p>
           </div>
-          <div className="rounded-xl border border-zinc-200 bg-white p-4">
+          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Prof. Hours</p>
             <p className="mt-1 text-2xl font-bold text-zinc-900">{summary.exactHoursLabel}</p>
           </div>
-          <div className="rounded-xl border border-zinc-200 bg-white p-4">
+          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Est. Pay</p>
             <p className="mt-1 text-xl font-bold text-zinc-900">
               {estimatedPayMmk > 0 ? `${estimatedPayMmk.toLocaleString()} MMK` : "-"}
@@ -346,7 +346,7 @@ export default function GuideAttendancePage() {
 
         <form
           onSubmit={handleLogAttendance}
-          className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs space-y-4"
+          className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-xs space-y-4"
         >
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-zinc-900">Log Guide Shift</h2>
@@ -371,7 +371,7 @@ export default function GuideAttendancePage() {
                     campusId: g?.campusId || prev.campusId,
                   }));
                 }}
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+                className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
               >
                 <option value="">-- Select Guide --</option>
                 {guides.map((g) => (
@@ -386,7 +386,7 @@ export default function GuideAttendancePage() {
               <select
                 value={form.campusId}
                 onChange={(e) => setForm({ ...form, campusId: e.target.value })}
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+                className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
               >
                 <option value="">-- Select Campus --</option>
                 {campuses.map((c) => (
@@ -402,7 +402,7 @@ export default function GuideAttendancePage() {
                 placeholder="e.g. L2B, Study Hall"
                 value={form.className}
                 onChange={(e) => setForm({ ...form, className: e.target.value })}
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+                className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
               />
             </div>
             <div>
@@ -415,7 +415,7 @@ export default function GuideAttendancePage() {
                     status: e.target.value as "PRESENT" | "LEAVE" | "ABSENT",
                   })
                 }
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+                className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
               >
                 <option value="PRESENT">Present</option>
                 <option value="LEAVE">On Leave</option>
@@ -429,7 +429,7 @@ export default function GuideAttendancePage() {
                 required
                 value={form.date}
                 onChange={(e) => setForm({ ...form, date: e.target.value })}
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+                className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
               />
             </div>
             <div>
@@ -439,7 +439,7 @@ export default function GuideAttendancePage() {
                 required
                 value={form.startTime}
                 onChange={(e) => setForm({ ...form, startTime: e.target.value })}
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+                className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
               />
             </div>
             <div>
@@ -449,7 +449,7 @@ export default function GuideAttendancePage() {
                 required
                 value={form.endTime}
                 onChange={(e) => setForm({ ...form, endTime: e.target.value })}
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+                className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
               />
             </div>
             <div>
@@ -458,7 +458,7 @@ export default function GuideAttendancePage() {
                 placeholder="Optional note"
                 value={form.note}
                 onChange={(e) => setForm({ ...form, note: e.target.value })}
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+                className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
               />
             </div>
           </div>
@@ -466,14 +466,14 @@ export default function GuideAttendancePage() {
             <button
               type="submit"
               disabled={saving || guides.length === 0}
-              className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
+              className="rounded-none bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
             >
               {saving ? "Saving..." : "+ Log Guide Shift"}
             </button>
           </div>
         </form>
 
-        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xs">
+        <div className="overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">

@@ -24,7 +24,7 @@ async function ProfileContent() {
 
   return (
     <>
-      <div className="rounded-xl border border-zinc-200 bg-white divide-y divide-zinc-200">
+      <div className="rounded-none border border-zinc-200 bg-white divide-y divide-zinc-200">
         <div className="flex items-center justify-between px-5 py-4 text-sm">
           <span className="text-zinc-500">Account ID</span>
           <span className="font-mono font-semibold">
@@ -48,7 +48,7 @@ async function ProfileContent() {
       </div>
 
       {isSuperAdmin && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-5 flex items-center justify-between gap-4">
+        <div className="rounded-none border border-amber-200 bg-amber-50/70 p-5 flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-mono uppercase tracking-wider text-amber-700 font-semibold">
               Founder Vault (Isolated Access)
@@ -62,7 +62,7 @@ async function ProfileContent() {
           </div>
           <Link
             href="/super-admins"
-            className="shrink-0 rounded-lg bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition"
+            className="shrink-0 rounded-none bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition"
           >
             Open Vault &rarr;
           </Link>
@@ -77,7 +77,7 @@ async function ProfileContent() {
         <form action="/api/auth/logout" method="POST">
           <button
             type="submit"
-            className="rounded-lg border border-zinc-300 px-4 py-2 text-xs font-semibold hover:bg-zinc-100 transition"
+            className="rounded-none border border-zinc-300 px-4 py-2 text-xs font-semibold hover:bg-zinc-100 transition"
           >
             Log out
           </button>
@@ -97,7 +97,7 @@ export default function AdminProfilePage() {
 
         <Suspense
           fallback={
-            <div className="rounded-xl border border-zinc-200 bg-white p-5 text-sm text-zinc-500">
+            <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 text-sm text-zinc-500">
               Loading profile...
             </div>
           }

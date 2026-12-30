@@ -150,13 +150,13 @@ function StudentServiceMiniDashboard() {
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
         <Link
           href="/student-service/check-in"
-          className="rounded-2xl border border-black/[0.06] bg-white p-3.5 sm:p-4 shadow-sm hover:border-[#2E4777]/40 transition"
+          className="hinthar-card p-3.5 sm:p-4 hover:bg-[var(--hinthar-navy-light)]/45 transition"
         >
-          <div className="flex items-center justify-between text-[#6E6E73]">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Check-In Today</span>
-            <CheckCircle2 className="h-4 w-4 text-[#2E4777]" />
+          <div className="flex items-center justify-between text-[var(--hinthar-muted)]">
+            <span className="text-[11px] font-bold uppercase tracking-wider">Check-In Today</span>
+            <CheckCircle2 className="h-4 w-4 text-[var(--hinthar-navy)]" />
           </div>
-          <p className="mt-1.5 text-2xl font-bold text-[#13295B]">
+          <p className="mt-1.5 text-2xl font-bold text-[var(--hinthar-navy)]">
             {arrivedCount === null ? "…" : arrivedCount}
           </p>
         </Link>
@@ -164,13 +164,13 @@ function StudentServiceMiniDashboard() {
         <button
           type="button"
           onClick={() => setShowMissingModal(true)}
-          className="text-left rounded-2xl border border-[#C9A227]/30 bg-white p-3.5 sm:p-4 shadow-sm hover:border-[#C9A227] transition"
+          className="hinthar-card text-left p-3.5 sm:p-4 hover:bg-[var(--hinthar-gold-light)]/45 transition"
         >
-          <div className="flex items-center justify-between text-[#6E6E73]">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Not Arrived</span>
-            <ListChecks className="h-4 w-4 text-[#B8922E]" />
+          <div className="flex items-center justify-between text-[var(--hinthar-muted)]">
+            <span className="text-[11px] font-bold uppercase tracking-wider">Not Arrived</span>
+            <ListChecks className="h-4 w-4 text-[var(--hinthar-gold-hover)]" />
           </div>
-          <p className="mt-1.5 text-2xl font-bold text-[#13295B]">
+          <p className="mt-1.5 text-2xl font-bold text-[var(--hinthar-navy)]">
             {arrivedCount === null ? "…" : missingList.length}
           </p>
         </button>
@@ -182,19 +182,19 @@ function StudentServiceMiniDashboard() {
         title={`Not Arrived Today (${missingList.length})`}
         widthClass="max-w-md"
       >
-        <div className="divide-y divide-black/[0.06]">
+        <div className="divide-y divide-[var(--hinthar-border)]/70">
           {missingList.length === 0 ? (
-            <p className="py-6 text-center text-xs text-[#6E6E73]">
+            <p className="py-6 text-center text-xs text-[var(--hinthar-muted)]">
               All active students have arrived today.
             </p>
           ) : (
             missingList.map((st) => (
               <div key={st.id} className="flex items-center justify-between py-2.5 text-xs">
                 <div className="min-w-0">
-                  <p className="truncate font-medium text-[#1D1D1F]">{st.name}</p>
-                  <p className="text-[11px] text-[#6E6E73] font-mono">{st.uniqueCode}</p>
+                  <p className="truncate font-bold text-[var(--hinthar-navy)]">{st.name}</p>
+                  <p className="text-[11px] text-[var(--hinthar-muted)]">{st.uniqueCode}</p>
                 </div>
-                <span className="shrink-0 rounded-lg bg-[#F5F5F7] px-2 py-0.5 text-[11px] font-medium text-[#1D1D1F]">
+                <span className="shrink-0 border border-[var(--hinthar-border)] bg-[var(--hinthar-navy-light)] px-2 py-0.5 text-[11px] font-bold text-[var(--hinthar-navy)]">
                   {st.className}
                 </span>
               </div>
@@ -264,42 +264,42 @@ function AcademicTimelineMiniDashboard() {
   }, []);
 
   return (
-    <div className="rounded-2xl border border-black/[0.06] bg-white p-4 shadow-sm space-y-2.5">
+    <div className="hinthar-card p-4 space-y-2.5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
-          <Clock className="h-4 w-4 text-[#2E4777]" />
-          <h2 className="text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
+          <Clock className="h-4 w-4 text-[var(--hinthar-navy)]" />
+          <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--hinthar-navy)]">
             Today&apos;s Timeline Schedule
           </h2>
         </div>
-        <Link href="/academic/schedules" className="text-[11px] font-semibold text-[#2E4777] hover:underline">
+        <Link href="/academic/schedules" className="text-[11px] font-bold text-[var(--hinthar-navy)] hover:underline">
           Full Schedule &rarr;
         </Link>
       </div>
 
       {slots === null ? (
-        <p className="text-xs text-[#6E6E73]">Loading today&apos;s classes...</p>
+        <p className="text-xs text-[var(--hinthar-muted)]">Loading today&apos;s classes...</p>
       ) : slots.length === 0 ? (
-        <p className="text-xs text-[#6E6E73]">No classes scheduled for today.</p>
+        <p className="text-xs text-[var(--hinthar-muted)]">No classes scheduled for today.</p>
       ) : (
-        <div className="divide-y divide-black/[0.05]">
+        <div className="divide-y divide-[var(--hinthar-border)]/70">
           {slots.map((s) => (
             <div key={s.id} className="flex items-center justify-between gap-2 py-2 text-xs">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="shrink-0 rounded-md bg-[#2E4777]/10 px-2 py-1 font-mono text-[11px] font-semibold text-[#2E4777]">
+                <span className="shrink-0 border border-[var(--hinthar-gold)] bg-[var(--hinthar-gold-light)] px-2 py-1 text-[11px] font-bold text-[var(--hinthar-navy)]">
                   {s.startTime}
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate font-semibold text-[#1D1D1F]">
+                  <p className="truncate font-bold text-[var(--hinthar-navy)]">
                     {s.className} · {s.subject}
                   </p>
-                  <p className="truncate text-[11px] text-[#6E6E73]">
+                  <p className="truncate text-[11px] text-[var(--hinthar-muted)]">
                     {s.teacherName}
                     {s.room ? ` · ${s.room}` : ""}
                   </p>
                 </div>
               </div>
-              <span className="shrink-0 font-mono text-[11px] text-[#6E6E73]">{s.endTime}</span>
+              <span className="shrink-0 text-[11px] text-[var(--hinthar-muted)]">{s.endTime}</span>
             </div>
           ))}
         </div>
@@ -311,7 +311,6 @@ function AcademicTimelineMiniDashboard() {
 export function MiniAppLauncher({
   appKey,
   title,
-  accentClass = "from-[#13295B] via-[#2E4777] to-[#13295B]",
 }: {
   appKey: Exclude<AppGroupKey, "overview" | "governance">;
   title: string;
@@ -325,9 +324,7 @@ export function MiniAppLauncher({
   return (
     <AdminShell title={title} hidePageTitle>
       <div className="mx-auto max-w-5xl space-y-4 sm:space-y-5">
-        <div
-          className={`rounded-2xl border border-[#C9A227]/45 bg-gradient-to-r ${accentClass} px-5 py-4 sm:p-6 text-white shadow-[0_4px_16px_rgba(19,41,91,0.16)]`}
-        >
+        <div className="border border-[var(--hinthar-gold)] border-b-[3px] bg-[var(--hinthar-navy)] px-5 py-4 sm:p-6 text-white shadow-[var(--hinthar-shadow)]">
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">{title}</h1>
         </div>
 
@@ -335,21 +332,21 @@ export function MiniAppLauncher({
         {appKey === "academic" && <AcademicTimelineMiniDashboard />}
 
         {items.length === 0 ? (
-          <div className="rounded-2xl border border-zinc-200 bg-white p-8 text-center text-sm text-zinc-500">
+          <div className="hinthar-card p-8 text-center text-sm text-[var(--hinthar-muted)]">
             No modules available for your role in this mini-app.
           </div>
         ) : (
-          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 sm:gap-3.5">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 sm:gap-3.5">
             {items.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="group flex flex-col items-center justify-center rounded-2xl border border-black/[0.07] bg-white p-3 sm:p-4 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-[#C9A227]/65 hover:shadow-[0_4px_16px_rgba(201,162,39,0.16)] active:scale-[0.98]"
+                className="hinthar-card group flex flex-col items-center justify-center p-3 sm:p-4 text-center transition hover:bg-[var(--hinthar-navy-light)]/50"
               >
-                <span className="inline-flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#13295B]/10 via-[#2E4777]/10 to-[#C9A227]/15 text-[#13295B] ring-1 ring-[#C9A227]/30 group-hover:from-[#13295B] group-hover:to-[#2E4777] group-hover:text-[#E6C96A] group-hover:ring-[#C9A227] transition-all">
+                <span className="inline-flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center border border-[var(--hinthar-gold)] bg-[var(--hinthar-navy-light)] text-[var(--hinthar-navy)] group-hover:bg-[var(--hinthar-navy)] group-hover:text-[var(--hinthar-gold)] transition-all">
                   <TileIcon icon={item.icon} />
                 </span>
-                <h2 className="mt-2 text-[11px] sm:text-xs font-semibold leading-tight text-[#1D1D1F] group-hover:text-[#13295B] line-clamp-2">
+                <h2 className="mt-2 text-xs font-bold leading-tight text-[var(--hinthar-navy)] line-clamp-2">
                   {item.label}
                 </h2>
               </Link>

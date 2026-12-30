@@ -23,7 +23,7 @@ export class WidgetErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="rounded-2xl border border-red-200 bg-red-50/70 p-4 text-xs text-red-700">
+        <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)]/70 p-4 text-xs text-red-700">
           <p className="font-semibold">Widget unavailable ({this.props.widgetId})</p>
           <p className="mt-1 opacity-80">Other dashboard modules remain unaffected.</p>
         </div>
@@ -37,7 +37,7 @@ export function WidgetSkeleton({ className = "h-28" }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`animate-pulse rounded-2xl border border-black/[0.06] bg-white p-4 shadow-2xs ${className}`}
+      className={`animate-pulse rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4 shadow-2xs ${className}`}
     >
       <div className="h-3 w-24 rounded bg-zinc-200" />
       <div className="mt-3 h-7 w-16 rounded bg-zinc-200" />

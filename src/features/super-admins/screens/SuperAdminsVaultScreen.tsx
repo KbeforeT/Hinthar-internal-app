@@ -26,7 +26,7 @@ export function SuperAdminsVaultScreen() {
   if (!isSuperAdmin) {
     return (
       <AdminShell title="Super Admin Vault">
-        <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
+        <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] p-6 text-sm text-red-700">
           Restricted Founder Vault. Only an active SUPER_ADMIN can view or create Super Admin accounts.
         </div>
       </AdminShell>
@@ -83,16 +83,16 @@ export function SuperAdminsVaultScreen() {
         <div className="flex items-center justify-between">
           <Link
             href="/profile"
-            className="text-xs font-semibold text-[#2E4777] hover:underline"
+            className="text-xs font-semibold text-[var(--hinthar-navy)] hover:underline"
           >
             &larr; Back to Admin Profile
           </Link>
-          <span className="rounded-md border px-2.5 py-1 text-[11px] font-mono uppercase bg-amber-50 text-amber-700 border-amber-200">
+          <span className="rounded-none border px-2.5 py-1 text-[11px] font-mono uppercase bg-amber-50 text-amber-700 border-amber-200">
             Founder-Level Privilege
           </span>
         </div>
 
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-800 leading-relaxed">
+        <div className="rounded-none border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-800 leading-relaxed">
           <strong>High-Privilege Isolation:</strong> Accounts created here receive full{" "}
           <code>SUPER_ADMIN</code> control over Hinthar Education (including creating/disabling{" "}
           <code>ADMIN</code> and staff accounts). For regular <code>ADMIN</code> or operational
@@ -103,17 +103,17 @@ export function SuperAdminsVaultScreen() {
           instead.
         </div>
 
-        <div className="rounded-2xl border border-black/[0.08] bg-white p-5 shadow-2xs">
-          <h2 className="text-base font-semibold text-[#1D1D1F] mb-1">
+        <div className="rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-2xs">
+          <h2 className="text-base font-semibold text-[var(--hinthar-text)] mb-1">
             Authorize New Super Admin
           </h2>
-          <p className="text-xs text-[#86868B] mb-4">
+          <p className="text-xs text-[var(--hinthar-muted)] mb-4">
             Requires your current Super Admin password to confirm authorization.
           </p>
 
           {msg && (
             <div
-              className={`mb-4 rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
+              className={`mb-4 rounded-none border px-3.5 py-2.5 text-xs font-medium ${
                 msg.kind === "ok" ? STATUS_BADGE_CLASSES.active : STATUS_BADGE_CLASSES.inactive
               }`}
             >
@@ -128,7 +128,7 @@ export function SuperAdminsVaultScreen() {
               placeholder="Co-Founder / Super Admin Name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="rounded-xl border border-zinc-300 px-3 py-2 text-sm"
+              className="rounded-none border border-zinc-300 px-3 py-2 text-sm"
             />
             <input
               type="email"
@@ -136,7 +136,7 @@ export function SuperAdminsVaultScreen() {
               placeholder="founder@gmail.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="rounded-xl border border-zinc-300 px-3 py-2 text-sm"
+              className="rounded-none border border-zinc-300 px-3 py-2 text-sm"
             />
             <input
               type="password"
@@ -145,7 +145,7 @@ export function SuperAdminsVaultScreen() {
               placeholder="New Super Admin Password (min 10 chars)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="rounded-xl border border-zinc-300 px-3 py-2 text-sm"
+              className="rounded-none border border-zinc-300 px-3 py-2 text-sm"
             />
             <input
               type="password"
@@ -153,13 +153,13 @@ export function SuperAdminsVaultScreen() {
               placeholder="Your Current Super Admin Password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="rounded-xl border border-amber-300 bg-amber-50/40 px-3 py-2 text-sm"
+              className="rounded-none border border-amber-300 bg-amber-50/40 px-3 py-2 text-sm"
             />
             <div className="sm:col-span-2 flex justify-end">
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-xl bg-zinc-900 px-5 py-2 text-sm font-semibold text-white hover:bg-zinc-800 disabled:opacity-50 transition"
+                className="rounded-none bg-zinc-900 px-5 py-2 text-sm font-semibold text-white hover:bg-zinc-800 disabled:opacity-50 transition"
               >
                 Grant SUPER_ADMIN Access
               </button>
@@ -167,10 +167,10 @@ export function SuperAdminsVaultScreen() {
           </form>
         </div>
 
-        <div className="rounded-2xl border border-black/[0.08] bg-white overflow-hidden shadow-2xs">
+        <div className="rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] overflow-hidden shadow-2xs">
           <div className="px-5 py-3.5 border-b border-black/[0.06] flex items-center justify-between">
             <h3 className="text-sm font-semibold">Registered Super Admins</h3>
-            <span className="text-xs text-[#86868B]">{superAdmins.length} accounts</span>
+            <span className="text-xs text-[var(--hinthar-muted)]">{superAdmins.length} accounts</span>
           </div>
 
           {loading ? (
@@ -198,7 +198,7 @@ export function SuperAdminsVaultScreen() {
                       <td className="px-4 py-3 font-mono text-xs">{sa.email}</td>
                       <td className="px-4 py-3">
                         <span
-                          className={`inline-block rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
+                          className={`inline-block rounded-none border px-2 py-0.5 text-[11px] font-semibold ${
                             sa.isActive
                               ? STATUS_BADGE_CLASSES.active
                               : STATUS_BADGE_CLASSES.inactive
@@ -212,7 +212,7 @@ export function SuperAdminsVaultScreen() {
                           <button
                             type="button"
                             onClick={() => setToggleTarget(sa)}
-                            className="rounded-lg border border-zinc-300 px-2.5 py-1 text-xs font-medium hover:bg-zinc-100"
+                            className="rounded-none border border-zinc-300 px-2.5 py-1 text-xs font-medium hover:bg-zinc-100"
                           >
                             {sa.isActive ? "Deactivate" : "Activate"}
                           </button>

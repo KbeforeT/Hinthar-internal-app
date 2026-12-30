@@ -412,7 +412,7 @@ export function CoverCard({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex-1 rounded-xl bg-[#2E4777] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#243960]"
+              className="flex-1 rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--hinthar-navy-hover)]"
             >
               Upload Photo
             </button>
@@ -423,7 +423,7 @@ export function CoverCard({
                   writeCover(cardKey, { type: "preset", id: defaultPreset });
                   setPickerOpen(false);
                 }}
-                className="rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                className="rounded-none border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
               >
                 Reset
               </button>
@@ -458,7 +458,7 @@ export function CoverCard({
               }}
               title={quickCreateLabel || `Add ${title}`}
               aria-label={quickCreateLabel || `Add ${title}`}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-sm font-semibold text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-none border border-zinc-200 bg-white text-sm font-semibold text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900"
             >
               +
             </button>
@@ -472,7 +472,7 @@ export function CoverCard({
               setMenuOpen((prev) => !prev);
             }}
             aria-label={`More actions for ${title}`}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-none text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
           >
             <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <circle cx="12" cy="5" r="1.75" />
@@ -489,7 +489,7 @@ export function CoverCard({
             e.preventDefault();
             e.stopPropagation();
           }}
-          className="absolute right-3 bottom-11 z-30 w-40 rounded-lg border border-zinc-200 bg-white py-1 shadow-lg text-xs text-zinc-800"
+          className="absolute right-3 bottom-11 z-30 w-40 rounded-none border border-zinc-200 bg-white py-1 shadow-lg text-xs text-zinc-800"
         >
           <button
             type="button"
@@ -529,7 +529,7 @@ export function CoverCard({
   );
 
   const cardClass =
-    "group relative flex w-full flex-col overflow-hidden rounded-2xl border border-black/[0.07] bg-white text-left shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)] transition-all duration-200 hover:border-black/[0.12] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)]";
+    "group relative flex w-full flex-col overflow-hidden rounded-none border border-black/[0.07] bg-white text-left shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)] transition-all duration-200 hover:border-black/[0.12] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)]";
 
   if (href) {
     return (

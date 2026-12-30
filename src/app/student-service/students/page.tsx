@@ -578,18 +578,18 @@ export default function StudentInformationPage() {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search students"
                     aria-label="Search students"
-                    className="h-9 w-64 rounded-xl border border-black/[0.1] bg-white px-3 text-xs outline-none"
+                    className="h-9 w-64 rounded-none border border-black/[0.1] bg-white px-3 text-xs outline-none"
                   />
-                  <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-black/[0.08] bg-white p-1">
+                  <div className="inline-flex flex-wrap items-center gap-1 rounded-none border border-black/[0.08] bg-white p-1">
                     {(["ALL", "ACTIVE", "FROZEN", "LEFT", "INACTIVE"] as const).map((st) => (
                       <button
                         key={st}
                         type="button"
                         onClick={() => setStatusFilter(st)}
-                        className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                        className={`rounded-none px-2.5 py-1 text-[11px] font-semibold transition ${
                           statusFilter === st
-                            ? "bg-[#2E4777] text-white"
-                            : "text-[#6E6E73] hover:bg-black/[0.04]"
+                            ? "bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] text-white"
+                            : "text-[var(--hinthar-muted)] hover:bg-black/[0.04]"
                         }`}
                       >
                         {st[0] + st.slice(1).toLowerCase()} ({statusCounts[st]})
@@ -611,7 +611,7 @@ export default function StudentInformationPage() {
                     }}
                     aria-label="Back"
                     title="Back"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-300 bg-white text-sm font-semibold text-zinc-900 hover:bg-zinc-100 transition"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-none border border-zinc-300 bg-white text-sm font-semibold text-zinc-900 hover:bg-zinc-100 transition"
                   >
                     &larr;
                   </button>
@@ -620,7 +620,7 @@ export default function StudentInformationPage() {
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="print:hidden inline-flex h-9 items-center justify-center rounded-xl border border-zinc-300 bg-white px-3.5 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 transition"
+                    className="print:hidden inline-flex h-9 items-center justify-center rounded-none border border-zinc-300 bg-white px-3.5 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 transition"
                   >
                     Print
                   </button>
@@ -628,14 +628,14 @@ export default function StudentInformationPage() {
                 <button
                   type="button"
                   onClick={() => setShowImportStudents(true)}
-                  className="print:hidden inline-flex h-9 items-center justify-center rounded-xl border border-[#2E4777] bg-white px-3.5 text-xs font-semibold text-[#2E4777] hover:bg-[#2E4777]/5 transition"
+                  className="print:hidden inline-flex h-9 items-center justify-center rounded-none border border-[var(--hinthar-navy)] bg-white px-3.5 text-xs font-semibold text-[var(--hinthar-navy)] hover:bg-[var(--hinthar-navy)]/5 transition"
                 >
                   Import CSV
                 </button>
                 <button
                   type="button"
                   onClick={() => void loadStudents(true)}
-                  className="inline-flex h-9 items-center justify-center rounded-xl border border-black bg-black px-3.5 text-xs font-semibold text-white hover:bg-zinc-800 transition"
+                  className="inline-flex h-9 items-center justify-center rounded-none border border-black bg-black px-3.5 text-xs font-semibold text-white hover:bg-zinc-800 transition"
                 >
                   {loading ? "Refreshing..." : "Refresh"}
                 </button>
@@ -643,13 +643,13 @@ export default function StudentInformationPage() {
             </div>
 
             {importNotice && (
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
+              <div className="rounded-none border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-4 py-2.5 text-xs font-medium text-emerald-800">
                 {importNotice}
               </div>
             )}
 
             {studentStep === "levels" ? (
-              <div className="w-full overflow-hidden rounded-xl border border-zinc-200 bg-white">
+              <div className="w-full overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)]">
                 <div className="flex items-center justify-between border-b border-zinc-200 bg-zinc-50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
                   <span>Education Levels / Year Filter</span>
                   <span>Students</span>
@@ -698,9 +698,9 @@ export default function StudentInformationPage() {
                 </div>
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-2xl border border-black/[0.08] bg-white text-[#1D1D1F] shadow-2xs">
+              <div className="overflow-x-auto rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] text-[var(--hinthar-text)] shadow-2xs">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-black/[0.06] bg-[#F5F5F7] text-[11px] font-semibold text-[#6E6E73]">
+                  <thead className="border-b border-black/[0.06] bg-[var(--hinthar-navy-light)] text-[11px] font-semibold text-[var(--hinthar-muted)]">
                     <tr>
                       <th className="px-4 py-3">Student ID</th>
                       <th className="px-4 py-3">Name</th>
@@ -714,7 +714,7 @@ export default function StudentInformationPage() {
                   <tbody className="divide-y divide-black/[0.05]">
                     {filteredStudents.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="px-4 py-8 text-center text-[#6E6E73]">
+                        <td colSpan={7} className="px-4 py-8 text-center text-[var(--hinthar-muted)]">
                           {loading ? "Loading students..." : "No matching students found."}
                         </td>
                       </tr>
@@ -731,17 +731,17 @@ export default function StudentInformationPage() {
                           >
                             <td className="px-4 py-3 font-mono font-semibold">{getStudentCode(s)}</td>
                             <td className="px-4 py-3 font-medium">{getStudentName(s)}</td>
-                            <td className="px-4 py-3 text-[#6E6E73]">{getLevelTitle(s, activeClasses) || "-"}</td>
+                            <td className="px-4 py-3 text-[var(--hinthar-muted)]">{getLevelTitle(s, activeClasses) || "-"}</td>
                             <td className="px-4 py-3 font-medium">{getClassTitle(s, activeClasses)}</td>
                             <td className="px-4 py-3">
                               <span className={getStatusChipClass(getStatusText(s))}>
                                 {getStatusText(s)}
                               </span>
                             </td>
-                            <td className="px-4 py-3 text-[#6E6E73]">
+                            <td className="px-4 py-3 text-[var(--hinthar-muted)]">
                               {batchId ? "Imported" : "Manual"}
                             </td>
-                            <td className="px-4 py-3 text-[#6E6E73] whitespace-nowrap">
+                            <td className="px-4 py-3 text-[var(--hinthar-muted)] whitespace-nowrap">
                               {updatedRaw ? new Date(updatedRaw).toLocaleDateString() : "-"}
                             </td>
                           </tr>
@@ -765,14 +765,14 @@ export default function StudentInformationPage() {
                   <button
                     type="button"
                     onClick={() => { const id = selectedStudent.id; setSelectedStudent(null); router.push("/students/" + encodeURIComponent(String(id))); }}
-                    className="h-9 rounded-xl bg-[#2E4777] px-4 text-xs font-semibold text-white hover:bg-[#243960]"
+                    className="h-9 rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-4 text-xs font-semibold text-white hover:bg-[var(--hinthar-navy-hover)]"
                   >
                     Open profile
                   </button>
                   <button
                     type="button"
                     onClick={() => setSelectedStudent(null)}
-                    className="h-9 rounded-xl border border-black/[0.1] bg-white px-4 text-xs font-semibold text-[#1D1D1F]"
+                    className="h-9 rounded-none border border-black/[0.1] bg-white px-4 text-xs font-semibold text-[var(--hinthar-text)]"
                   >
                     Close
                   </button>
@@ -781,12 +781,12 @@ export default function StudentInformationPage() {
             >
               {selectedStudent && (
                 <div className="space-y-3 text-xs">
-                  <div className="flex justify-between border-b border-black/[0.06] py-2"><span className="text-[#6E6E73]">Level</span><span className="font-medium">{getLevelTitle(selectedStudent, activeClasses) || "-"}</span></div>
-                  <div className="flex justify-between border-b border-black/[0.06] py-2"><span className="text-[#6E6E73]">Class</span><span className="font-medium">{getClassTitle(selectedStudent, activeClasses)}</span></div>
-                  <div className="flex justify-between border-b border-black/[0.06] py-2"><span className="text-[#6E6E73]">Academic Year</span><span className="font-medium">{toSafeText(selectedStudent.academicYear) || "-"}</span></div>
-                  <div className="flex justify-between border-b border-black/[0.06] py-2"><span className="text-[#6E6E73]">Guardian</span><span className="font-medium">{getParentName(selectedStudent)}</span></div>
-                  <div className="flex justify-between border-b border-black/[0.06] py-2"><span className="text-[#6E6E73]">Phone</span><span className="font-medium">{toSafeText(selectedStudent.phone) || "-"}</span></div>
-                  <div className="flex justify-between border-b border-black/[0.06] py-2"><span className="text-[#6E6E73]">Email</span><span className="font-medium">{toSafeText(selectedStudent.email) || "-"}</span></div>
+                  <div className="flex justify-between border-b border-black/[0.06] py-2"><span className="text-[var(--hinthar-muted)]">Level</span><span className="font-medium">{getLevelTitle(selectedStudent, activeClasses) || "-"}</span></div>
+                  <div className="flex justify-between border-b border-black/[0.06] py-2"><span className="text-[var(--hinthar-muted)]">Class</span><span className="font-medium">{getClassTitle(selectedStudent, activeClasses)}</span></div>
+                  <div className="flex justify-between border-b border-black/[0.06] py-2"><span className="text-[var(--hinthar-muted)]">Academic Year</span><span className="font-medium">{toSafeText(selectedStudent.academicYear) || "-"}</span></div>
+                  <div className="flex justify-between border-b border-black/[0.06] py-2"><span className="text-[var(--hinthar-muted)]">Guardian</span><span className="font-medium">{getParentName(selectedStudent)}</span></div>
+                  <div className="flex justify-between border-b border-black/[0.06] py-2"><span className="text-[var(--hinthar-muted)]">Phone</span><span className="font-medium">{toSafeText(selectedStudent.phone) || "-"}</span></div>
+                  <div className="flex justify-between border-b border-black/[0.06] py-2"><span className="text-[var(--hinthar-muted)]">Email</span><span className="font-medium">{toSafeText(selectedStudent.email) || "-"}</span></div>
                 </div>
               )}
             </Drawer>

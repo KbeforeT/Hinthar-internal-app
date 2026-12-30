@@ -104,11 +104,11 @@ export function MajorForm({
           </span>
         </div>
         {subjects.length === 0 ? (
-          <div className="rounded-md border border-dashed border-zinc-300 px-3 py-2 text-xs text-zinc-500">
+          <div className="rounded-none border border-dashed border-zinc-300 px-3 py-2 text-xs text-zinc-500">
             No subjects created yet.
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-1.5 max-h-44 overflow-y-auto rounded-md border border-zinc-200 p-2 bg-zinc-50">
+          <div className="grid grid-cols-2 gap-1.5 max-h-44 overflow-y-auto rounded-none border border-zinc-200 p-2 bg-zinc-50">
             {subjects.map((sub) => {
               const checked = form.courseIds.includes(sub.id);
               return (
@@ -144,7 +144,7 @@ export function MajorForm({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm text-zinc-900 hover:bg-zinc-100"
+          className="rounded-none border border-zinc-300 bg-white px-4 py-2 text-sm text-zinc-900 hover:bg-zinc-100"
         >
           Cancel
         </button>

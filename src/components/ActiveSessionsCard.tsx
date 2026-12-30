@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ConfirmModal } from "@/components/confirm-modal";
 import { formatDateTime } from "@/lib/date-utils";
 
 type SessionRow = {
@@ -16,6 +17,7 @@ export function ActiveSessionsCard() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirmTarget, setConfirmTarget] = useState<{ kind: "one"; id: string } | { kind: "all" } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -81,58 +83,58 @@ export function ActiveSessionsCard() {
   }
 
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white overflow-hidden">
-      <div className="flex items-center justify-between gap-4 border-b border-zinc-200 px-5 py-4">
+    <div className="hinthar-card overflow-hidden">
+      <div className="flex items-center justify-between gap-4 border-b border-[var(--hinthar-border)] px-5 py-4">
         <div>
-          <h3 className="text-sm font-semibold text-zinc-900">Active Sessions</h3>
-          <p className="text-xs text-zinc-500 mt-0.5">
+          <h3 className="text-sm font-bold text-[var(--hinthar-navy)]">Active Sessions</h3>
+          <p className="text-xs text-[var(--hinthar-muted)] mt-0.5">
             Signed-in browser sessions backed by rotating 7-day refresh tokens.
           </p>
         </div>
         <button
           type="button"
           disabled={loading || busyId !== null || sessions.length === 0}
-          onClick={() => void handleRevokeAll()}
-          className="shrink-0 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50 transition"
+          onClick={() => setConfirmTarget({ kind: "all" })}
+          className="hinthar-btn-danger shrink-0 px-3 py-1.5 text-xs disabled:opacity-50"
         >
           {busyId === "ALL" ? "Revoking..." : "Sign out all devices"}
         </button>
       </div>
 
       {error && (
-        <div className="border-b border-red-100 bg-red-50 px-5 py-2.5 text-xs text-red-700">
+        <div className="border-b border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-5 py-2.5 text-xs font-bold text-[var(--hinthar-red)]">
           {error}
         </div>
       )}
 
-      <div className="divide-y divide-zinc-100">
+      <div className="divide-y divide-[var(--hinthar-border)]/70">
         {loading ? (
-          <div className="px-5 py-4 text-xs text-zinc-500">Loading sessions...</div>
+          <div className="px-5 py-4 text-xs text-[var(--hinthar-muted)]">Loading sessions...</div>
         ) : sessions.length === 0 ? (
-          <div className="px-5 py-4 text-xs text-zinc-500">No active refresh sessions found.</div>
+          <div className="px-5 py-4 text-xs text-[var(--hinthar-muted)]">No active refresh sessions found.</div>
         ) : (
           sessions.map((s, idx) => (
             <div key={s.id} className="flex items-center justify-between gap-4 px-5 py-3.5 text-xs">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono font-semibold text-zinc-800">
+                  <span className="font-bold text-[var(--hinthar-navy)]">
                     Session #{sessions.length - idx}
                   </span>
                   {idx === 0 && (
-                    <span className="rounded bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[10px] font-mono text-emerald-700">
+                    <span className="border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--hinthar-green)]">
                       LATEST
                     </span>
                   )}
                 </div>
-                <p className="text-zinc-500 mt-0.5">
+                <p className="text-[var(--hinthar-muted)] mt-0.5">
                   Signed in: {formatDateTime(s.createdAt)} · Expires: {formatDateTime(s.expiresAt)}
                 </p>
               </div>
               <button
                 type="button"
                 disabled={busyId !== null}
-                onClick={() => void handleRevoke(s.id)}
-                className="shrink-0 rounded border border-zinc-300 px-2.5 py-1 text-[11px] font-mono font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50"
+                onClick={() => setConfirmTarget({ kind: "one", id: s.id })}
+                className="hinthar-btn-secondary shrink-0 px-2.5 py-1 text-[11px] disabled:opacity-50"
               >
                 {busyId === s.id ? "..." : "Revoke"}
               </button>
@@ -140,6 +142,26 @@ export function ActiveSessionsCard() {
           ))
         )}
       </div>
+
+      <ConfirmModal
+        open={Boolean(confirmTarget)}
+        title={confirmTarget?.kind === "all" ? "Sign out all devices?" : "Revoke session?"}
+        description={
+          confirmTarget?.kind === "all"
+            ? "This immediately signs out every active session, including this device."
+            : "This session will be signed out and cannot be restored."
+        }
+        confirmLabel={confirmTarget?.kind === "all" ? "Sign Out All" : "Revoke Session"}
+        loading={busyId !== null}
+        onCancel={() => setConfirmTarget(null)}
+        onConfirm={async () => {
+          const target = confirmTarget;
+          setConfirmTarget(null);
+          if (!target) return;
+          if (target.kind === "all") await handleRevokeAll();
+          else await handleRevoke(target.id);
+        }}
+      />
     </div>
   );
 }

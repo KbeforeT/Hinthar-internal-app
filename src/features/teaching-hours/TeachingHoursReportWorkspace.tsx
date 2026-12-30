@@ -158,10 +158,10 @@ type ReportResponse = {
 };
 
 const STATUS_STYLES: Record<TeachingHoursStatus, string> = {
-  PRESENT: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  PRESENT: "bg-[var(--hinthar-green-light)] text-[var(--hinthar-green)] border-emerald-200",
   LATE: "bg-amber-50 text-amber-700 border-amber-200",
   SUBSTITUTE: "bg-blue-50 text-blue-700 border-blue-200",
-  ABSENT: "bg-red-50 text-red-700 border-red-200",
+  ABSENT: "bg-[var(--hinthar-red-light)] text-[var(--hinthar-red)] border-red-200",
   LEAVE: "bg-zinc-100 text-zinc-600 border-zinc-200",
   EXCUSED: "bg-zinc-100 text-zinc-600 border-zinc-200",
   UNKNOWN: "bg-zinc-50 text-zinc-500 border-zinc-200",
@@ -180,7 +180,7 @@ function StatusBadge({ status }: { status: TeachingHoursStatus }) {
 
 function SummaryCard({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-xl border border-zinc-200/80 bg-white px-4 py-3 shadow-sm">
+    <div className="rounded-none border border-zinc-200/80 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] px-4 py-3 shadow-sm">
       <div className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">{label}</div>
       <div className="mt-1 text-xl font-semibold text-zinc-900">{value}</div>
       {hint && <div className="mt-0.5 text-[11px] text-zinc-500">{hint}</div>}
@@ -190,7 +190,7 @@ function SummaryCard({ label, value, hint }: { label: string; value: string; hin
 
 function ClassTableCard({ table }: { table: ClassTable }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-none border border-zinc-200/80 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-sm">
       <div className="flex flex-col gap-1 border-b border-zinc-100 bg-zinc-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h4 className="text-sm font-semibold text-zinc-900">{table.title}</h4>
@@ -448,7 +448,7 @@ export function TeachingHoursReportWorkspace() {
 
   return (
     <div className="space-y-5">
-      <section className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm">
+      <section className="rounded-none border border-zinc-200/80 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm">
         <div className="flex flex-col gap-3 border-b border-zinc-100 pb-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
@@ -459,7 +459,7 @@ export function TeachingHoursReportWorkspace() {
               type="button"
               onClick={() => window.print()}
               disabled={!report || loading}
-              className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-none border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Print View
             </button>
@@ -467,7 +467,7 @@ export function TeachingHoursReportWorkspace() {
               type="button"
               onClick={() => void downloadReport("pdf")}
               disabled={!report || loading || exporting !== null}
-              className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-none border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {exporting === "pdf" ? "Preparing PDF..." : "Download PDF"}
             </button>
@@ -475,7 +475,7 @@ export function TeachingHoursReportWorkspace() {
               type="button"
               onClick={() => void downloadReport("excel")}
               disabled={!report || loading || exporting !== null}
-              className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-none border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {exporting === "excel" ? "Preparing Excel..." : "Download Excel"}
             </button>
@@ -491,7 +491,7 @@ export function TeachingHoursReportWorkspace() {
                   setTeacherId(value);
                   void applyFilters({ teacherId: value });
                 }}
-                className="min-w-[210px] rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-normal text-zinc-900"
+                className="min-w-[210px] rounded-none border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-normal text-zinc-900"
               >
                 <option value="">Select teacher</option>
                 {(meta?.teachers ?? []).map((item) => (
@@ -511,7 +511,7 @@ export function TeachingHoursReportWorkspace() {
                   setClassId("");
                   void applyFilters({ academicYearId: value, classId: "" });
                 }}
-                className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-normal text-zinc-900"
+                className="rounded-none border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-normal text-zinc-900"
               >
                 <option value="">All years</option>
                 {(meta?.academicYears ?? []).map((year) => (
@@ -532,7 +532,7 @@ export function TeachingHoursReportWorkspace() {
                   setMonth(value);
                   void applyFilters({ month: value });
                 }}
-                className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900"
+                className="rounded-none border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900"
               />
             </label>
             <label className="flex flex-col gap-1 text-[10px] font-medium uppercase tracking-wide text-zinc-500">
@@ -544,7 +544,7 @@ export function TeachingHoursReportWorkspace() {
                   setMonthMode(value);
                   void applyFilters({ monthMode: value });
                 }}
-                className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-normal text-zinc-900"
+                className="rounded-none border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-normal text-zinc-900"
               >
                 <option value="CALENDAR">Calendar month</option>
                 <option value="CUTOFF_26_25">26th - 25th cutoff</option>
@@ -560,7 +560,7 @@ export function TeachingHoursReportWorkspace() {
                   setClassId("");
                   void applyFilters({ levelId: value, classId: "" });
                 }}
-                className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-normal text-zinc-900"
+                className="rounded-none border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-normal text-zinc-900"
               >
                 <option value="">All levels</option>
                 {(meta?.levels ?? []).map((level) => (
@@ -579,7 +579,7 @@ export function TeachingHoursReportWorkspace() {
                   setClassId(value);
                   void applyFilters({ classId: value });
                 }}
-                className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-normal text-zinc-900"
+                className="rounded-none border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-normal text-zinc-900"
               >
                 <option value="">All classes</option>
                 {classOptions.map((clazz) => (
@@ -593,7 +593,7 @@ export function TeachingHoursReportWorkspace() {
         </div>
 
         {error && (
-          <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          <div className="mt-3 rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-3 py-2 text-xs text-red-700">
             {error}
           </div>
         )}
@@ -658,7 +658,7 @@ export function TeachingHoursReportWorkspace() {
                 ))}
               </div>
             ) : (
-              <div className="rounded-xl border border-dashed border-zinc-200 bg-zinc-50 px-4 py-8 text-center text-sm text-zinc-500">
+              <div className="rounded-none border border-dashed border-zinc-200 bg-zinc-50 px-4 py-8 text-center text-sm text-zinc-500">
                 No teaching sessions in this period for the selected teacher.
               </div>
             )}

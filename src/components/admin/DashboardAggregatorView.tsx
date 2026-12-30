@@ -133,14 +133,14 @@ export async function DashboardAggregatorView({
 
       {/* Notices & Events (Planned) + Recent Activity */}
       <section className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-sm">
+        <div className="rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-[#1D1D1F]">Notices &amp; Events</h3>
+            <h3 className="text-sm font-semibold text-[var(--hinthar-text)]">Notices &amp; Events</h3>
             <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-zinc-600">
               Planned
             </span>
           </div>
-          <p className="mt-2 text-xs text-[#6E6E73]">
+          <p className="mt-2 text-xs text-[var(--hinthar-muted)]">
             This feature is planned for a future release.
           </p>
         </div>

@@ -77,18 +77,18 @@ export function RolesManagementClient({ roles }: { roles: RoleListItem[] }) {
     <div className="space-y-6">
       {feedback && (
         <div
-          className={`rounded-xl border px-4 py-3 text-xs font-medium ${
+          className={`rounded-none border px-4 py-3 text-xs font-medium ${
             feedback.type === "ok"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-red-200 bg-red-50 text-red-700"
+              ? "border-emerald-200 bg-[var(--hinthar-green-light)] text-[var(--hinthar-green)]"
+              : "border-red-200 bg-[var(--hinthar-red-light)] text-[var(--hinthar-red)]"
           }`}
         >
           {feedback.text}
         </div>
       )}
 
-      <section className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-sm space-y-4">
-        <h2 className="text-sm font-semibold text-[#1D1D1F]">Create Custom Role</h2>
+      <section className="rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm space-y-4">
+        <h2 className="text-sm font-semibold text-[var(--hinthar-text)]">Create Custom Role</h2>
         <form onSubmit={handleCreate} className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <input
@@ -97,14 +97,14 @@ export function RolesManagementClient({ roles }: { roles: RoleListItem[] }) {
               placeholder="Role name (e.g. Academic Lead)"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="rounded-xl border border-black/[0.1] px-3 py-2 text-xs outline-none focus:border-[#2E4777]"
+              className="rounded-none border border-black/[0.1] px-3 py-2 text-xs outline-none focus:border-[var(--hinthar-navy)]"
             />
             <input
               type="text"
               placeholder="Description (optional)"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="rounded-xl border border-black/[0.1] px-3 py-2 text-xs outline-none focus:border-[#2E4777]"
+              className="rounded-none border border-black/[0.1] px-3 py-2 text-xs outline-none focus:border-[var(--hinthar-navy)]"
             />
           </div>
           <div className="flex flex-wrap gap-2">
@@ -115,10 +115,10 @@ export function RolesManagementClient({ roles }: { roles: RoleListItem[] }) {
                   key={perm}
                   type="button"
                   onClick={() => toggleNewPerm(perm)}
-                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-mono transition ${
+                  className={`rounded-none border px-2.5 py-1 text-[11px] font-mono transition ${
                     checked
-                      ? "border-[#2E4777] bg-[#2E4777]/10 font-semibold text-[#2E4777]"
-                      : "border-black/[0.08] bg-[#F5F5F7] text-[#6E6E73]"
+                      ? "border-[var(--hinthar-navy)] bg-[var(--hinthar-navy)]/10 font-semibold text-[var(--hinthar-navy)]"
+                      : "border-black/[0.08] bg-[var(--hinthar-navy-light)] text-[var(--hinthar-muted)]"
                   }`}
                 >
                   {perm}
@@ -129,7 +129,7 @@ export function RolesManagementClient({ roles }: { roles: RoleListItem[] }) {
           <button
             type="submit"
             disabled={isPending || selectedPerms.length === 0}
-            className="rounded-xl bg-[#2E4777] px-4 py-2 text-xs font-semibold text-white hover:bg-[#243960] disabled:opacity-60 transition"
+            className="rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--hinthar-navy-hover)] disabled:opacity-60 transition"
           >
             {isPending ? "Creating..." : "Create Role"}
           </button>
@@ -140,23 +140,23 @@ export function RolesManagementClient({ roles }: { roles: RoleListItem[] }) {
         {roles.map((role) => (
           <section
             key={role.id}
-            className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-sm space-y-3"
+            className="rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm space-y-3"
           >
             <div className="flex items-start justify-between gap-2">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-semibold text-[#1D1D1F]">{role.name}</h3>
+                  <h3 className="text-sm font-semibold text-[var(--hinthar-text)]">{role.name}</h3>
                   {role.isFounder && (
-                    <span className="rounded-full border border-[#2E4777]/20 bg-[#2E4777]/10 px-2 py-0.5 text-[10px] font-semibold text-[#2E4777]">
+                    <span className="rounded-full border border-[var(--hinthar-navy)]/20 bg-[var(--hinthar-navy)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--hinthar-navy)]">
                       FOUNDER
                     </span>
                   )}
                 </div>
                 {role.description && (
-                  <p className="mt-0.5 text-xs text-[#6E6E73]">{role.description}</p>
+                  <p className="mt-0.5 text-xs text-[var(--hinthar-muted)]">{role.description}</p>
                 )}
               </div>
-              <span className="text-[11px] font-medium text-[#6E6E73]">
+              <span className="text-[11px] font-medium text-[var(--hinthar-muted)]">
                 {role.memberCount} member{role.memberCount === 1 ? "" : "s"}
               </span>
             </div>
@@ -169,9 +169,9 @@ export function RolesManagementClient({ roles }: { roles: RoleListItem[] }) {
                     type="button"
                     disabled={isPending || role.isFounder}
                     onClick={() => toggleRolePerm(role, perm)}
-                    className={`rounded-md border px-2 py-0.5 text-[10px] font-mono transition ${
+                    className={`rounded-none border px-2 py-0.5 text-[10px] font-mono transition ${
                       has
-                        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                        ? "border-emerald-200 bg-[var(--hinthar-green-light)] text-[var(--hinthar-green)]"
                         : "border-black/[0.06] bg-zinc-50 text-zinc-400"
                     } disabled:cursor-default`}
                   >

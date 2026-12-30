@@ -52,12 +52,12 @@ export function StudentsTable({
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search by name, major, series, or class..."
             aria-label="Search students"
-            className="h-9 w-full sm:w-80 rounded-xl border border-black/[0.1] bg-white px-3 text-sm text-[#1D1D1F] outline-none"
+            className="h-9 w-full sm:w-80 rounded-none border border-black/[0.1] bg-white px-3 text-sm text-[var(--hinthar-text)] outline-none"
           />
           <button
             type="button"
             onClick={onToggleShowFrozen}
-            className={`h-9 rounded-xl border px-3 text-xs font-semibold transition ${
+            className={`h-9 rounded-none border px-3 text-xs font-semibold transition ${
               showFrozenStudents
                 ? "border-zinc-900 bg-zinc-900 text-white"
                 : "border-black/[0.1] bg-white text-zinc-700 hover:bg-zinc-100"
@@ -69,7 +69,7 @@ export function StudentsTable({
             <button
               type="button"
               onClick={onToggleShowInactive}
-              className={`h-9 rounded-xl border px-3 text-xs font-semibold transition ${
+              className={`h-9 rounded-none border px-3 text-xs font-semibold transition ${
                 showInactiveStudents
                   ? "border-zinc-700 bg-zinc-700 text-white"
                   : "border-black/[0.1] bg-white text-zinc-600 hover:bg-zinc-100"
@@ -81,9 +81,9 @@ export function StudentsTable({
             </button>
           )}
         </div>
-        <span className="text-xs text-[#86868B]">{students.length} student(s)</span>
+        <span className="text-xs text-[var(--hinthar-muted)]">{students.length} student(s)</span>
       </div>
-      <div className={`rounded-2xl border overflow-x-auto ${surfaceClass}`}>
+      <div className={`rounded-none border overflow-x-auto ${surfaceClass}`}>
         <table className="w-full text-left text-[13px] font-sans tabular-nums">
           <thead className={`border-b text-[11px] font-medium tracking-[0.06em] uppercase ${mutedTextClass}`}>
             <tr>

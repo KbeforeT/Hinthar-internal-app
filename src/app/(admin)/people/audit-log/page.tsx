@@ -73,41 +73,41 @@ export default async function AuditLogPage({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold tracking-tight text-[#1D1D1F]">Audit Log</h1>
+        <h1 className="text-xl font-bold tracking-tight text-[var(--hinthar-text)]">Audit Log</h1>
         <form method="GET" className="flex flex-wrap items-center gap-2">
           <input
             type="text"
             name="action"
             defaultValue={params.action || ""}
             placeholder="Action"
-            className="h-9 w-36 rounded-xl border border-black/[0.1] bg-white px-3 text-xs"
+            className="h-9 w-36 rounded-none border border-black/[0.1] bg-white px-3 text-xs"
           />
           <input
             type="text"
             name="entity"
             defaultValue={params.entity || ""}
             placeholder="Entity"
-            className="h-9 w-36 rounded-xl border border-black/[0.1] bg-white px-3 text-xs"
+            className="h-9 w-36 rounded-none border border-black/[0.1] bg-white px-3 text-xs"
           />
           <input
             type="date"
             name="date"
             defaultValue={dateFilter}
-            className="h-9 rounded-xl border border-black/[0.1] bg-white px-3 text-xs"
+            className="h-9 rounded-none border border-black/[0.1] bg-white px-3 text-xs"
           />
           <button
             type="submit"
-            className="h-9 rounded-xl bg-[#2E4777] px-3.5 text-xs font-semibold text-white hover:bg-[#243960]"
+            className="h-9 rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-3.5 text-xs font-semibold text-white hover:bg-[var(--hinthar-navy-hover)]"
           >
             Filter
           </button>
         </form>
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-black/[0.06] bg-white shadow-sm">
+      <section className="overflow-hidden rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-black/[0.06] bg-[#F5F5F7] text-[11px] font-semibold text-[#6E6E73]">
+            <thead className="border-b border-black/[0.06] bg-[var(--hinthar-navy-light)] text-[11px] font-semibold text-[var(--hinthar-muted)]">
               <tr>
                 <th className="px-4 py-3">Timestamp</th>
                 <th className="px-4 py-3">Action</th>
@@ -118,28 +118,28 @@ export default async function AuditLogPage({
             <tbody className="divide-y divide-black/[0.05]">
               {pagedLogs.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-4 py-8 text-center text-[#6E6E73]">
+                  <td colSpan={4} className="px-4 py-8 text-center text-[var(--hinthar-muted)]">
                     No action logs found.
                   </td>
                 </tr>
               ) : (
                 pagedLogs.map((log) => (
                   <tr key={log.id} className="hover:bg-black/[0.015]">
-                    <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-[#6E6E73]">
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-[var(--hinthar-muted)]">
                       {new Date(log.createdAt).toLocaleString()}
                     </td>
-                    <td className="px-4 py-3 font-mono font-semibold text-[#1D1D1F]">
+                    <td className="px-4 py-3 font-mono font-semibold text-[var(--hinthar-text)]">
                       {log.action}
                     </td>
                     <td className="px-4 py-3">
-                      <div className="font-medium text-[#1D1D1F]">
+                      <div className="font-medium text-[var(--hinthar-text)]">
                         {log.user?.email ?? log.user?.name ?? "System"}
                       </div>
                       {log.user?.role && (
-                        <div className="text-[11px] text-[#6E6E73]">{log.user.role}</div>
+                        <div className="text-[11px] text-[var(--hinthar-muted)]">{log.user.role}</div>
                       )}
                     </td>
-                    <td className="px-4 py-3 font-mono text-[11px] text-[#6E6E73]">
+                    <td className="px-4 py-3 font-mono text-[11px] text-[var(--hinthar-muted)]">
                       {log.targetEntity}
                       {log.targetId ? `:${log.targetId.slice(0, 8)}` : ""}
                     </td>
@@ -150,7 +150,7 @@ export default async function AuditLogPage({
           </table>
         </div>
         {total > pageSize && (
-          <div className="flex items-center justify-between border-t border-black/[0.06] px-4 py-2.5 text-xs text-[#6E6E73]">
+          <div className="flex items-center justify-between border-t border-black/[0.06] px-4 py-2.5 text-xs text-[var(--hinthar-muted)]">
             <span>
               Page {page} · {total} events
             </span>
@@ -158,7 +158,7 @@ export default async function AuditLogPage({
               {page > 1 && (
                 <Link
                   href={`?page=${page - 1}${actionFilter ? `&action=${encodeURIComponent(actionFilter)}` : ""}${entityFilter ? `&entity=${encodeURIComponent(entityFilter)}` : ""}${dateFilter ? `&date=${encodeURIComponent(dateFilter)}` : ""}`}
-                  className="rounded-lg border border-black/[0.1] px-2.5 py-1 text-[11px]"
+                  className="rounded-none border border-black/[0.1] px-2.5 py-1 text-[11px]"
                 >
                   Prev
                 </Link>
@@ -166,7 +166,7 @@ export default async function AuditLogPage({
               {page * pageSize < total && (
                 <Link
                   href={`?page=${page + 1}${actionFilter ? `&action=${encodeURIComponent(actionFilter)}` : ""}${entityFilter ? `&entity=${encodeURIComponent(entityFilter)}` : ""}${dateFilter ? `&date=${encodeURIComponent(dateFilter)}` : ""}`}
-                  className="rounded-lg border border-black/[0.1] px-2.5 py-1 text-[11px]"
+                  className="rounded-none border border-black/[0.1] px-2.5 py-1 text-[11px]"
                 >
                   Next
                 </Link>

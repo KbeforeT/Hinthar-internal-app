@@ -29,14 +29,14 @@ export interface TrendChartData {
 
 export function TrendChartCard({ data }: { data: TrendChartData }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-black/[0.06] bg-white p-4 shadow-sm space-y-3">
+    <div className="min-w-0 rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4 shadow-sm space-y-3">
       <div>
-        <h3 className="text-sm font-semibold text-[#1D1D1F]">{data.title}</h3>
-        <p className="text-[11px] text-[#6E6E73]">{data.subtitle}</p>
+        <h3 className="text-sm font-semibold text-[var(--hinthar-text)]">{data.title}</h3>
+        <p className="text-[11px] text-[var(--hinthar-muted)]">{data.subtitle}</p>
       </div>
 
       {data.points.length === 0 ? (
-        <div className="flex h-44 items-center justify-center text-xs text-[#6E6E73]">
+        <div className="flex h-44 items-center justify-center text-xs text-[var(--hinthar-muted)]">
           No trend data available for this term.
         </div>
       ) : (
@@ -45,8 +45,8 @@ export function TrendChartCard({ data }: { data: TrendChartData }) {
             {data.kind === "area" ? (
               <AreaChart data={data.points} margin={{ top: 6, right: 8, left: -16, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#6E6E73" }} />
-                <YAxis tick={{ fontSize: 11, fill: "#6E6E73" }} />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--hinthar-muted)" }} />
+                <YAxis tick={{ fontSize: 11, fill: "var(--hinthar-muted)" }} />
                 <Tooltip
                   formatter={(v) => [`${v}${data.unit ?? ""}`, data.title]}
                   contentStyle={{ fontSize: 12, borderRadius: 10 }}
@@ -63,8 +63,8 @@ export function TrendChartCard({ data }: { data: TrendChartData }) {
             ) : (
               <BarChart data={data.points} margin={{ top: 6, right: 8, left: -16, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#6E6E73" }} />
-                <YAxis tick={{ fontSize: 11, fill: "#6E6E73" }} />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--hinthar-muted)" }} />
+                <YAxis tick={{ fontSize: 11, fill: "var(--hinthar-muted)" }} />
                 <Tooltip
                   formatter={(v) => [`${v}${data.unit ?? ""}`, data.title]}
                   contentStyle={{ fontSize: 12, borderRadius: 10 }}

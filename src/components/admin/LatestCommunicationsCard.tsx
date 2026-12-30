@@ -34,12 +34,12 @@ function formatShortDate(raw: string | null | undefined): string {
 
 export function LatestCommunicationsCard({ data }: { data: LatestCommunicationsData }) {
   return (
-    <div className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-sm space-y-4">
+    <div className="rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-[#1D1D1F]">Newest Events &amp; Notices</h3>
+        <h3 className="text-sm font-semibold text-[var(--hinthar-text)]">Newest Events &amp; Notices</h3>
         <Link
           href="/student-service/communications"
-          className="text-xs font-medium text-[#2E4777] hover:underline shrink-0"
+          className="text-xs font-medium text-[var(--hinthar-navy)] hover:underline shrink-0"
         >
           View all &rarr;
         </Link>
@@ -47,22 +47,22 @@ export function LatestCommunicationsCard({ data }: { data: LatestCommunicationsD
 
       <div className="grid gap-4 md:grid-cols-2 border-t border-black/[0.05] pt-4">
         <div className="space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--hinthar-muted)]">
             Events &amp; Announcements
           </p>
           {data.announcements.length === 0 ? (
-            <p className="text-xs text-[#6E6E73]">No recent events or announcements.</p>
+            <p className="text-xs text-[var(--hinthar-muted)]">No recent events or announcements.</p>
           ) : (
             <ul className="divide-y divide-black/[0.05]">
               {data.announcements.map((item) => (
                 <li key={item.id} className="flex items-center justify-between gap-2 py-2 text-xs">
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-[#1D1D1F]">{item.title}</p>
-                    <p className="text-[11px] text-[#6E6E73]">
+                    <p className="truncate font-medium text-[var(--hinthar-text)]">{item.title}</p>
+                    <p className="text-[11px] text-[var(--hinthar-muted)]">
                       {item.category} · {item.status}
                     </p>
                   </div>
-                  <span className="shrink-0 font-mono text-[11px] text-[#6E6E73]">
+                  <span className="shrink-0 font-mono text-[11px] text-[var(--hinthar-muted)]">
                     {formatShortDate(item.eventDate || item.createdAt)}
                   </span>
                 </li>
@@ -72,23 +72,23 @@ export function LatestCommunicationsCard({ data }: { data: LatestCommunicationsD
         </div>
 
         <div className="space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--hinthar-muted)]">
             Student Notices
           </p>
           {data.notices.length === 0 ? (
-            <p className="text-xs text-[#6E6E73]">No recent student notices.</p>
+            <p className="text-xs text-[var(--hinthar-muted)]">No recent student notices.</p>
           ) : (
             <ul className="divide-y divide-black/[0.05]">
               {data.notices.map((item) => (
                 <li key={item.id} className="flex items-center justify-between gap-2 py-2 text-xs">
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-[#1D1D1F]">{item.title}</p>
-                    <p className="text-[11px] text-[#6E6E73]">
+                    <p className="truncate font-medium text-[var(--hinthar-text)]">{item.title}</p>
+                    <p className="text-[11px] text-[var(--hinthar-muted)]">
                       {item.studentName ? `${item.studentName} · ` : ""}
                       {item.severity} · {item.status}
                     </p>
                   </div>
-                  <span className="shrink-0 font-mono text-[11px] text-[#6E6E73]">
+                  <span className="shrink-0 font-mono text-[11px] text-[var(--hinthar-muted)]">
                     {formatShortDate(item.createdAt)}
                   </span>
                 </li>

@@ -155,21 +155,21 @@ export default function StudentsPage() {
               href="/"
               aria-label="Back"
               title="Back"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-white text-sm font-semibold text-zinc-900 hover:bg-zinc-100 transition"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-none border border-zinc-300 bg-white text-sm font-semibold text-zinc-900 hover:bg-zinc-100 transition"
             >
               &larr;
             </Link>
             <button
               type="button"
               onClick={() => void loadStudents()}
-              className="rounded-lg bg-zinc-950 px-3.5 py-2 text-xs font-semibold text-white hover:bg-zinc-800"
+              className="rounded-none bg-zinc-950 px-3.5 py-2 text-xs font-semibold text-white hover:bg-zinc-800"
             >
               Refresh
             </button>
           </div>
         </div>
 
-        <div className="inline-flex rounded-xl border border-black/[0.08] bg-white p-1 shadow-2xs">
+        <div className="inline-flex rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-1 shadow-2xs">
           {(
             [
               { key: "ACTIVE", label: "Active", count: activeCount },
@@ -183,11 +183,11 @@ export default function StudentsPage() {
                 key={tab.key}
                 type="button"
                 onClick={() => setStatusFilter(tab.key)}
-                className={`inline-flex items-center gap-2 rounded-lg px-4 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-2 rounded-none px-4 py-1.5 text-xs font-semibold transition ${
                   isSelected
                     ? tab.key === "FROZEN"
                       ? "bg-sky-600 text-white"
-                      : "bg-[#2E4777] text-white"
+                      : "bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] text-white"
                     : "text-zinc-700 hover:bg-zinc-100"
                 }`}
               >
@@ -216,7 +216,7 @@ export default function StudentsPage() {
                 key={tab}
                 type="button"
                 onClick={() => setSelectedYear(tab)}
-                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-2 rounded-none px-4 py-2 text-xs font-semibold transition ${
                   active
                     ? "bg-zinc-950 text-white"
                     : "border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-100"
@@ -241,19 +241,19 @@ export default function StudentsPage() {
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className={`w-full rounded-xl border px-4 py-2.5 text-sm outline-none transition ${
+          className={`w-full rounded-none border px-4 py-2.5 text-sm outline-none transition ${
             "border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-500 focus:border-black"
           }`}
         />
 
         {error && (
-          <div className="rounded-lg border border-zinc-400 bg-zinc-100 px-4 py-3 text-xs text-zinc-900">
+          <div className="rounded-none border border-zinc-400 bg-zinc-100 px-4 py-3 text-xs text-zinc-900">
             {error}
           </div>
         )}
 
         <div
-          className={`overflow-x-auto rounded-xl border ${
+          className={`overflow-x-auto rounded-none border ${
             "border-zinc-300 bg-white text-zinc-900"
           }`}
         >
@@ -311,12 +311,12 @@ export default function StudentsPage() {
                             <div className="flex items-center gap-2 font-medium">
                               <Link
                                 href={`/students/${String(s.id ?? "")}`}
-                                className="hover:text-[#2E4777] hover:underline transition"
+                                className="hover:text-[var(--hinthar-navy)] hover:underline transition"
                               >
                                 {toSafeText(s.name || s.full_name) || "-"}
                               </Link>
                               {frozen && (
-                                <span className="inline-block rounded-md border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[10px] font-mono font-semibold uppercase text-sky-700">
+                                <span className="inline-block rounded-none border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[10px] font-mono font-semibold uppercase text-sky-700">
                                   FROZEN
                                 </span>
                               )}

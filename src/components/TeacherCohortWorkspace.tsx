@@ -1128,13 +1128,13 @@ export function TeacherCohortWorkspace({
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search teacher, class, subject..."
                 aria-label="Search teacher cards"
-                className="h-9 w-64 rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-zinc-900"
+                className="h-9 w-64 rounded-none border border-zinc-300 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-zinc-900"
               />
               <select
                 aria-label="Filter by class"
                 value={cohortFilter}
                 onChange={(e) => setCohortFilter(e.target.value)}
-                className="h-9 rounded-lg border border-zinc-300 bg-white px-2.5 text-xs font-medium text-zinc-800 outline-none focus:border-zinc-900"
+                className="h-9 rounded-none border border-zinc-300 bg-white px-2.5 text-xs font-medium text-zinc-800 outline-none focus:border-zinc-900"
               >
                 <option value="">All Classes</option>
                 {cohortNames.map((c) => (
@@ -1152,7 +1152,7 @@ export function TeacherCohortWorkspace({
                   setLoadingPayroll(true);
                   setScreen("payroll");
                 }}
-                className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-100"
+                className="rounded-none border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-100"
               >
                 All Teachers Hours &amp; Pay Report
               </button>
@@ -1160,23 +1160,23 @@ export function TeacherCohortWorkspace({
           </div>
 
           {loadingCards ? (
-            <div className="rounded-xl border border-zinc-200 bg-white p-8 text-center text-sm text-zinc-500">
+            <div className="rounded-none border border-zinc-200 bg-white p-8 text-center text-sm text-zinc-500">
               Loading teachers…
             </div>
           ) : cardsError ? (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-center space-y-3">
+            <div className="rounded-none border border-amber-200 bg-amber-50 p-6 text-center space-y-3">
               <p className="text-sm font-medium text-amber-900">{cardsError}</p>
               {needsLogin && (
                 <a
                   href="/login"
-                  className="inline-flex items-center rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800"
+                  className="inline-flex items-center rounded-none bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800"
                 >
                   Sign In &rarr;
                 </a>
               )}
             </div>
           ) : filteredCards.length === 0 ? (
-            <div className="rounded-xl border border-zinc-200 bg-white p-8 text-center text-sm text-zinc-500">
+            <div className="rounded-none border border-zinc-200 bg-white p-8 text-center text-sm text-zinc-500">
               No teachers match your search.
             </div>
           ) : (
@@ -1215,7 +1215,7 @@ export function TeacherCohortWorkspace({
                   setScreen("cohorts");
                 }}
                 aria-label="Back to teachers"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-white text-base font-medium text-zinc-800 hover:bg-zinc-100"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-none border border-zinc-300 bg-white text-base font-medium text-zinc-800 hover:bg-zinc-100"
               >
                 &larr;
               </button>
@@ -1227,12 +1227,12 @@ export function TeacherCohortWorkspace({
           </div>
 
           {/* Wireframe Top Control Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white p-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-none border border-zinc-200 bg-white p-3">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setEditMode((v) => !v)}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                className={`rounded-none border px-3 py-1.5 text-xs font-semibold transition ${
                   editMode
                     ? "border-zinc-900 bg-zinc-900 text-white"
                     : "border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100"
@@ -1243,13 +1243,13 @@ export function TeacherCohortWorkspace({
               <button
                 type="button"
                 onClick={openAddCoverModal}
-                className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900 hover:bg-amber-100"
+                className="rounded-none border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900 hover:bg-amber-100"
               >
                 + Cover / Extra Session
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5">
+            <div className="flex flex-wrap items-center gap-2 rounded-none border border-zinc-200 bg-zinc-50 px-3 py-1.5">
               <span className="text-sm font-semibold text-zinc-900">
                 {selectedTeacher.fullName}
               </span>
@@ -1257,7 +1257,7 @@ export function TeacherCohortWorkspace({
                 type="button"
                 onClick={() => void savePendingAttendance()}
                 disabled={savingAttendance}
-                className="rounded-lg bg-[#248A3D] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1f7634] disabled:opacity-50 transition"
+                className="rounded-none bg-[#248A3D] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1f7634] disabled:opacity-50 transition"
               >
                 {savingAttendance
                   ? "Saving…"
@@ -1267,7 +1267,7 @@ export function TeacherCohortWorkspace({
               </button>
             </div>
 
-            <div className="flex items-center overflow-hidden rounded-lg border border-zinc-300 bg-white">
+            <div className="flex items-center overflow-hidden rounded-none border border-zinc-300 bg-white border-t-[3px] border-t-[var(--hinthar-gold)]">
               <div className="flex items-center border-r border-zinc-300 px-2.5 py-1">
                 <span className="mr-1.5 text-xs font-medium text-zinc-500">Month</span>
                 <select
@@ -1324,7 +1324,7 @@ export function TeacherCohortWorkspace({
           </div>
 
           {viewMode === "all" && (
-            <div className="flex items-center justify-between rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900">
+            <div className="flex items-center justify-between rounded-none border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900">
               <span>
                 Showing <strong>all month sessions until today ({todayStr})</strong>.
               </span>
@@ -1348,18 +1348,18 @@ export function TeacherCohortWorkspace({
           )}
 
           {attendanceSyncError && (
-            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 font-medium">
+            <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-3 py-2 text-xs text-red-700 font-medium">
               {attendanceSyncError}
             </div>
           )}
 
           {/* One Table Per Class (with session proof & subtotal in MMK) */}
           {loadingSessions ? (
-            <div className="rounded-xl border border-zinc-200 bg-white px-4 py-10 text-center text-sm text-zinc-500">
+            <div className="rounded-none border border-zinc-200 bg-white px-4 py-10 text-center text-sm text-zinc-500">
               Loading sessions…
             </div>
           ) : classTables.length === 0 ? (
-            <div className="rounded-xl border border-zinc-200 bg-white px-4 py-10 text-center text-sm text-zinc-500">
+            <div className="rounded-none border border-zinc-200 bg-white px-4 py-10 text-center text-sm text-zinc-500">
               No sessions in this period
             </div>
           ) : (
@@ -1369,7 +1369,7 @@ export function TeacherCohortWorkspace({
                 return (
                 <div
                   key={grp.className}
-                  className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xs"
+                  className="overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-xs"
                 >
                   <button
                     type="button"
@@ -1450,7 +1450,7 @@ export function TeacherCohortWorkspace({
                                 {row.campus || "Shwe Padauk"}
                               </td>
                               <td className="px-3 py-3 text-center">
-                                <div className="inline-flex rounded-full border border-black/[0.08] bg-white p-0.5 shadow-2xs">
+                                <div className="inline-flex rounded-full border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-0.5 shadow-2xs">
                                   {(
                                     [
                                       {
@@ -1466,7 +1466,7 @@ export function TeacherCohortWorkspace({
                                       {
                                         value: "ABSENT" as const,
                                         label: "Absent",
-                                        activeCls: "bg-[#FF3B30]/15 text-[#D70015]",
+                                        activeCls: "bg-[var(--hinthar-red)]/15 text-[var(--hinthar-red)]",
                                       },
                                     ]
                                   ).map((opt) => {
@@ -1483,7 +1483,7 @@ export function TeacherCohortWorkspace({
                                             ? "cursor-not-allowed text-zinc-400"
                                             : active
                                               ? opt.activeCls
-                                              : "text-[#86868B] hover:text-[#1D1D1F]"
+                                              : "text-[var(--hinthar-muted)] hover:text-[var(--hinthar-text)]"
                                         }`}
                                       >
                                         {opt.label}
@@ -1531,24 +1531,24 @@ export function TeacherCohortWorkspace({
           )}
 
           {/* Bottom Summary Card (spaced cleanly below the class lists) */}
-          <div className="mt-8 mb-6 rounded-2xl border border-black/[0.07] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)] font-sans tabular-nums">
+          <div className="mt-8 mb-6 rounded-none border border-black/[0.07] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)] font-sans tabular-nums">
             <div className="flex flex-col items-center justify-center gap-4 sm:flex-row sm:justify-between">
               <div className="flex items-center gap-3">
-                <div className="rounded-xl border border-black/[0.06] bg-[#F5F5F7] px-4 py-2 text-center">
-                  <div className="text-xs font-medium text-[#86868B]">Present Count</div>
+                <div className="rounded-none border border-black/[0.06] bg-[var(--hinthar-navy-light)] px-4 py-2 text-center">
+                  <div className="text-xs font-medium text-[var(--hinthar-muted)]">Present Count</div>
                   <div className="text-2xl font-bold text-[#248A3D]">
                     {effectiveSummary?.presentCount ?? 0}
                   </div>
                 </div>
-                <span className="text-2xl font-light text-[#86868B]">/</span>
-                <div className="rounded-xl border border-black/[0.06] bg-[#F5F5F7] px-4 py-2 text-center">
-                  <div className="text-xs font-medium text-[#86868B]">Total Session Count</div>
-                  <div className="text-2xl font-bold text-[#1D1D1F]">
+                <span className="text-2xl font-light text-[var(--hinthar-muted)]">/</span>
+                <div className="rounded-none border border-black/[0.06] bg-[var(--hinthar-navy-light)] px-4 py-2 text-center">
+                  <div className="text-xs font-medium text-[var(--hinthar-muted)]">Total Session Count</div>
+                  <div className="text-2xl font-bold text-[var(--hinthar-text)]">
                     {effectiveSummary?.totalSessionCount ?? 0}
                   </div>
                 </div>
-                <span className="text-xl text-[#86868B]">=</span>
-                <div className="rounded-xl bg-[#2E4777] px-4 py-2 text-center text-white shadow-xs">
+                <span className="text-xl text-[var(--hinthar-muted)]">=</span>
+                <div className="rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-4 py-2 text-center text-white shadow-xs">
                   <div className="text-xs font-medium text-white/80">Attendance Percentage</div>
                   <div className="text-2xl font-bold">
                     {effectiveSummary?.attendancePercentage != null ? `${effectiveSummary.attendancePercentage}%` : "—"}
@@ -1564,20 +1564,20 @@ export function TeacherCohortWorkspace({
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs font-medium text-[#FF3B30]">Absent</div>
-                  <div className="text-sm font-semibold text-[#FF3B30]">
+                  <div className="text-xs font-medium text-[var(--hinthar-red)]">Absent</div>
+                  <div className="text-sm font-semibold text-[var(--hinthar-red)]">
                     {effectiveSummary?.absentCount ?? 0}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-[#86868B]">Unmarked</div>
-                  <div className="text-sm font-semibold text-[#1D1D1F]">
+                  <div className="text-xs text-[var(--hinthar-muted)]">Unmarked</div>
+                  <div className="text-sm font-semibold text-[var(--hinthar-text)]">
                     {effectiveSummary?.unmarkedCount ?? 0}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-[#86868B]">Hours Taught</div>
-                  <div className="text-sm font-semibold text-[#1D1D1F]">
+                  <div className="text-xs text-[var(--hinthar-muted)]">Hours Taught</div>
+                  <div className="text-sm font-semibold text-[var(--hinthar-text)]">
                     {effectiveSummary?.exactHoursLabel ?? "0m"} ({effectiveSummary?.exactHours ?? 0}h)
                   </div>
                 </div>
@@ -1690,7 +1690,7 @@ export function TeacherCohortWorkspace({
                   type="button"
                   onClick={() => setScreen("cohorts")}
                   aria-label="Back to teachers"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-white text-base font-medium text-zinc-800 hover:bg-zinc-100"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-none border border-zinc-300 bg-white text-base font-medium text-zinc-800 hover:bg-zinc-100"
                 >
                   &larr;
                 </button>
@@ -1765,7 +1765,7 @@ export function TeacherCohortWorkspace({
                 return (
                   <div
                     key={cb.campus}
-                    className="rounded-xl border border-zinc-200 bg-white p-4 shadow-xs space-y-2"
+                    className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4 shadow-xs space-y-2"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-bold text-zinc-900">{cb.campus}</span>
@@ -1811,7 +1811,7 @@ export function TeacherCohortWorkspace({
             </div>
           )}
 
-          <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+          <div className="overflow-x-auto rounded-none border border-zinc-200 bg-white">
             <table className="w-full text-sm">
               <thead className="border-b border-zinc-200 bg-zinc-50 text-left text-xs text-zinc-600">
                 <tr>
@@ -1966,7 +1966,7 @@ export function TeacherCohortWorkspace({
           onClick={() => setModalMode("closed")}
         >
           <div
-            className="w-full max-w-xl rounded-xl border border-zinc-200 bg-white p-5 shadow-xl space-y-4"
+            className="w-full max-w-xl rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
@@ -1988,7 +1988,7 @@ export function TeacherCohortWorkspace({
               <button
                 type="button"
                 onClick={() => setAddTab("takeover")}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                className={`rounded-none px-3 py-1.5 text-xs font-semibold ${
                   addTab === "takeover"
                     ? "bg-zinc-900 text-white"
                     : "border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
@@ -1999,7 +1999,7 @@ export function TeacherCohortWorkspace({
               <button
                 type="button"
                 onClick={() => setAddTab("extra")}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                className={`rounded-none px-3 py-1.5 text-xs font-semibold ${
                   addTab === "extra"
                     ? "bg-zinc-900 text-white"
                     : "border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
@@ -2010,7 +2010,7 @@ export function TeacherCohortWorkspace({
             </div>
 
             {modalError && (
-              <div className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-700">
+              <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] p-2.5 text-xs text-red-700">
                 {modalError}
               </div>
             )}
@@ -2051,7 +2051,7 @@ export function TeacherCohortWorkspace({
                   </div>
                 </div>
 
-                <div className="max-h-72 overflow-y-auto rounded-lg border border-zinc-200 divide-y divide-zinc-200">
+                <div className="max-h-72 overflow-y-auto rounded-none border border-zinc-200 divide-y divide-zinc-200">
                   {loadingDateSlots ? (
                     <div className="p-4 text-center text-xs text-zinc-500">Loading class sessions…</div>
                   ) : cohortDateSlots.length === 0 ? (
@@ -2221,14 +2221,14 @@ export function TeacherCohortWorkspace({
                   <button
                     type="button"
                     onClick={() => setModalMode("closed")}
-                    className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                    className="rounded-none border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={modalBusy}
-                    className="rounded-lg bg-zinc-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-50"
+                    className="rounded-none bg-zinc-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-50"
                   >
                     {modalBusy ? "Saving…" : "Add Session"}
                   </button>
@@ -2246,7 +2246,7 @@ export function TeacherCohortWorkspace({
           onClick={() => setModalMode("closed")}
         >
           <div
-            className="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-5 shadow-xl space-y-4"
+            className="w-full max-w-md rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
@@ -2268,7 +2268,7 @@ export function TeacherCohortWorkspace({
             </div>
 
             {modalError && (
-              <div className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-700">
+              <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] p-2.5 text-xs text-red-700">
                 {modalError}
               </div>
             )}
@@ -2364,7 +2364,7 @@ export function TeacherCohortWorkspace({
                   type="button"
                   disabled={modalBusy}
                   onClick={() => void removeOrCancelSession(editingSession)}
-                  className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+                  className="rounded-none border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
                 >
                   {editingSession.studentAttendanceCount > 0 ? "Cancel Session" : "Remove Session"}
                 </button>
@@ -2372,14 +2372,14 @@ export function TeacherCohortWorkspace({
                   <button
                     type="button"
                     onClick={() => setModalMode("closed")}
-                    className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                    className="rounded-none border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
                   >
                     Close
                   </button>
                   <button
                     type="submit"
                     disabled={modalBusy}
-                    className="rounded-lg bg-zinc-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-50"
+                    className="rounded-none bg-zinc-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-50"
                   >
                     {modalBusy ? "Saving…" : "Save Changes"}
                   </button>

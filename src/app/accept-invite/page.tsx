@@ -3,6 +3,7 @@
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { BrandTopBar } from "@/components/BrandTopBar";
 
 function AcceptInviteForm() {
   const router = useRouter();
@@ -52,52 +53,54 @@ function AcceptInviteForm() {
   }
 
   return (
-    <div className="w-full max-w-sm rounded-2xl border border-black/[0.08] bg-white p-6 shadow-sm space-y-5">
+    <div className="hinthar-card w-full max-w-sm p-6 space-y-5">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#2E4777]">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--hinthar-gold-hover)]">
           Hinthar Education
         </p>
-        <h1 className="mt-1 text-xl font-bold tracking-tight">Activate Staff Account</h1>
-        <p className="mt-1 text-xs text-[#6E6E73]">
+        <h1 className="mt-1 text-xl font-bold tracking-tight text-[var(--hinthar-navy)]">
+          Activate Staff Account
+        </h1>
+        <p className="mt-1 text-xs text-[var(--hinthar-muted)]">
           Set your password to activate your organization membership.
         </p>
       </div>
 
       {done ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-800 space-y-2">
-          <p className="font-semibold">Account activated!</p>
+        <div className="border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] p-4 text-xs text-[var(--hinthar-green)] space-y-2">
+          <p className="font-bold">Account activated!</p>
           <p>Redirecting to sign in...</p>
-          <Link href="/login" className="inline-block font-semibold underline">
+          <Link href="/login" className="inline-block font-bold underline">
             Go to Sign In &rarr;
           </Link>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <label className="block space-y-1">
-            <span className="text-xs font-medium text-[#1D1D1F]">New Password (min 10 chars)</span>
+            <span className="text-xs font-bold text-[var(--hinthar-navy)]">New Password (min 10 chars)</span>
             <input
               type="password"
               required
               minLength={10}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-black/[0.12] px-3 py-2 text-sm outline-none focus:border-[#2E4777]"
+              className="w-full border border-[var(--hinthar-border)] bg-white px-3 py-2 text-sm text-[var(--hinthar-text)]"
             />
           </label>
           <label className="block space-y-1">
-            <span className="text-xs font-medium text-[#1D1D1F]">Confirm Password</span>
+            <span className="text-xs font-bold text-[var(--hinthar-navy)]">Confirm Password</span>
             <input
               type="password"
               required
               minLength={8}
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
-              className="w-full rounded-xl border border-black/[0.12] px-3 py-2 text-sm outline-none focus:border-[#2E4777]"
+              className="w-full border border-[var(--hinthar-border)] bg-white px-3 py-2 text-sm text-[var(--hinthar-text)]"
             />
           </label>
 
           {error && (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+            <p className="border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-3 py-2 text-xs font-bold text-[var(--hinthar-red)]">
               {error}
             </p>
           )}
@@ -105,7 +108,7 @@ function AcceptInviteForm() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-xl bg-[#2E4777] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#243960] disabled:opacity-60 transition"
+            className="hinthar-btn-primary w-full px-4 py-2.5 text-sm disabled:opacity-60"
           >
             {submitting ? "Activating..." : "Activate Account"}
           </button>
@@ -117,10 +120,13 @@ function AcceptInviteForm() {
 
 export default function AcceptInvitePage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F5F5F7] p-4 text-[#1D1D1F]">
-      <Suspense fallback={<div className="text-xs text-[#6E6E73]">Loading...</div>}>
-        <AcceptInviteForm />
-      </Suspense>
+    <div className="min-h-screen flex flex-col text-[var(--hinthar-text)]">
+      <BrandTopBar href="/login" />
+      <div className="flex-1 flex items-center justify-center p-4">
+        <Suspense fallback={<div className="text-xs text-[var(--hinthar-muted)]">Loading...</div>}>
+          <AcceptInviteForm />
+        </Suspense>
+      </div>
     </div>
   );
 }

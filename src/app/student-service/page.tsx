@@ -5,7 +5,7 @@ export default function StudentServiceMiniAppPage() {
     <MiniAppLauncher
       appKey="student-service"
       title="Student Service App"
-      accentClass="from-[#1B2B4B] to-[#2E4777]"
+      accentClass="from-[#1B2B4B] to-[var(--hinthar-navy)]"
     />
   );
 }

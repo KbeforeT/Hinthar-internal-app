@@ -198,7 +198,7 @@ export function FrozenStudentsWorkspace() {
 
   if (!canManage) {
     return (
-      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
+      <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] p-6 text-sm text-red-700">
         Only <strong>Student Service Admin</strong>, <strong>Admin</strong>, and{" "}
         <strong>Super Admin</strong> can view or manage frozen students.
       </div>
@@ -221,25 +221,25 @@ export function FrozenStudentsWorkspace() {
           type="button"
           onClick={reload}
           disabled={loading}
-          className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+          className="rounded-none border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
         >
           {loading ? "Refreshing..." : "Refresh"}
         </button>
       </div>
 
       {toast && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
+        <div className="rounded-none border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-4 py-2.5 text-xs font-medium text-emerald-800">
           {toast}
         </div>
       )}
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700">
+        <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-4 py-2.5 text-xs font-medium text-red-700">
           {error}
         </div>
       )}
 
       {/* Filters */}
-      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-sm sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 rounded-none border border-zinc-200/80 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4 shadow-sm sm:grid-cols-3">
         <div>
           <label className="mb-1 block text-[11px] font-medium text-zinc-600">Academic Year</label>
           <select
@@ -248,7 +248,7 @@ export function FrozenStudentsWorkspace() {
               setSelectedYear(e.target.value);
               setSelectedBatch("ALL");
             }}
-            className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-900 focus:border-[#2E4777] focus:bg-white focus:outline-none"
+            className="w-full rounded-none border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-900 focus:border-[var(--hinthar-navy)] focus:bg-white focus:outline-none"
           >
             <option value="ALL">All Academic Years ({students.length})</option>
             {yearOptions.map(([label, count]) => (
@@ -264,7 +264,7 @@ export function FrozenStudentsWorkspace() {
           <select
             value={selectedBatch}
             onChange={(e) => setSelectedBatch(e.target.value)}
-            className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-900 focus:border-[#2E4777] focus:bg-white focus:outline-none"
+            className="w-full rounded-none border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-900 focus:border-[var(--hinthar-navy)] focus:bg-white focus:outline-none"
           >
             <option value="ALL">All Batches</option>
             {batchOptions.map(([label, count]) => (
@@ -282,18 +282,18 @@ export function FrozenStudentsWorkspace() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Code, name, batch, guardian..."
-            className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-900 focus:border-[#2E4777] focus:bg-white focus:outline-none"
+            className="w-full rounded-none border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-900 focus:border-[var(--hinthar-navy)] focus:bg-white focus:outline-none"
           />
         </div>
       </div>
 
       {/* Grouped Results */}
       {loading && students.length === 0 ? (
-        <div className="rounded-2xl border border-zinc-200/80 bg-white p-8 text-center text-xs text-zinc-500">
+        <div className="rounded-none border border-zinc-200/80 bg-white p-8 text-center text-xs text-zinc-500">
           Loading frozen students...
         </div>
       ) : grouped.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-zinc-200 bg-white p-8 text-center text-xs text-zinc-500">
+        <div className="rounded-none border border-dashed border-zinc-200 bg-white p-8 text-center text-xs text-zinc-500">
           No frozen students match the current filter.
         </div>
       ) : (
@@ -311,7 +311,7 @@ export function FrozenStudentsWorkspace() {
                 {yearGroup.batches.map((batch) => (
                   <div
                     key={`${yearGroup.yearLabel}-${batch.batchLabel}`}
-                    className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm"
+                    className="overflow-hidden rounded-none border border-zinc-200/80 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-sm"
                   >
                     <div className="flex items-center justify-between bg-zinc-50 px-4 py-2.5 border-b border-zinc-200/70">
                       <span className="text-xs font-semibold text-zinc-900">
@@ -339,7 +339,7 @@ export function FrozenStudentsWorkspace() {
                                 {s.uniqueCode}
                               </td>
                               <td className="px-4 py-2.5 font-medium text-zinc-900">
-                                <Link href={`/students/${s.id}`} className="hover:text-[#2E4777] hover:underline">
+                                <Link href={`/students/${s.id}`} className="hover:text-[var(--hinthar-navy)] hover:underline">
                                   {s.name}
                                 </Link>
                               </td>
@@ -351,14 +351,14 @@ export function FrozenStudentsWorkspace() {
                               <td className="px-4 py-2.5 text-right space-x-2">
                                 <Link
                                   href={`/students/${s.id}`}
-                                  className="text-xs font-medium text-[#2E4777] hover:underline"
+                                  className="text-xs font-medium text-[var(--hinthar-navy)] hover:underline"
                                 >
                                   Record / PDF
                                 </Link>
                                 <button
                                   type="button"
                                   onClick={() => setUnfreezeTarget(s)}
-                                  className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100"
+                                  className="rounded-none border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-2.5 py-1 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100"
                                 >
                                   Unfreeze
                                 </button>

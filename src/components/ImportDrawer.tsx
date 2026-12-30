@@ -268,7 +268,7 @@ export function ImportDrawer({
             <button
               type="button"
               onClick={handleClose}
-              className="h-9 rounded-xl border border-black/[0.08] bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-black/[0.04]"
+              className="h-9 rounded-none border border-black/[0.08] bg-white px-4 text-xs font-semibold text-[var(--hinthar-text)] hover:bg-black/[0.04]"
             >
               Cancel
             </button>
@@ -276,7 +276,7 @@ export function ImportDrawer({
               type="button"
               disabled={busy === "validate" || (!fileBase64 && !csvText.trim())}
               onClick={() => void runValidate(1)}
-              className="h-9 rounded-xl bg-[#2E4777] px-4 text-xs font-semibold text-white hover:bg-[#243960] disabled:opacity-50"
+              className="h-9 rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-4 text-xs font-semibold text-white hover:bg-[var(--hinthar-navy-hover)] disabled:opacity-50"
             >
               {busy === "validate" ? "Validating..." : "Validate"}
             </button>
@@ -286,7 +286,7 @@ export function ImportDrawer({
             <button
               type="button"
               onClick={() => setStep("upload")}
-              className="h-9 rounded-xl border border-black/[0.08] bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-black/[0.04]"
+              className="h-9 rounded-none border border-black/[0.08] bg-white px-4 text-xs font-semibold text-[var(--hinthar-text)] hover:bg-black/[0.04]"
             >
               Back
             </button>
@@ -294,7 +294,7 @@ export function ImportDrawer({
               type="button"
               disabled={busy === "commit" || !dryRun?.valid}
               onClick={() => void runCommit()}
-              className="h-9 rounded-xl bg-[#2E4777] px-4 text-xs font-semibold text-white hover:bg-[#243960] disabled:opacity-50"
+              className="h-9 rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-4 text-xs font-semibold text-white hover:bg-[var(--hinthar-navy-hover)] disabled:opacity-50"
             >
               {busy === "commit" ? "Importing..." : "Commit Import"}
             </button>
@@ -303,7 +303,7 @@ export function ImportDrawer({
           <button
             type="button"
             onClick={handleClose}
-            className="h-9 rounded-xl bg-[#2E4777] px-4 text-xs font-semibold text-white hover:bg-[#243960]"
+            className="h-9 rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-4 text-xs font-semibold text-white hover:bg-[var(--hinthar-navy-hover)]"
           >
             Done
           </button>
@@ -318,9 +318,9 @@ export function ImportDrawer({
               <span
                 className={`rounded-full px-2.5 py-0.5 ${
                   idx === activeStepIdx
-                    ? "bg-[#2E4777] text-white"
+                    ? "bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] text-white"
                     : idx < activeStepIdx
-                      ? "bg-emerald-50 text-emerald-700"
+                      ? "bg-[var(--hinthar-green-light)] text-[var(--hinthar-green)]"
                       : "bg-zinc-100 text-zinc-500"
                 }`}
               >
@@ -332,16 +332,16 @@ export function ImportDrawer({
         </div>
 
         {errorMsg && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+          <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-3.5 py-2.5 text-xs font-medium text-red-700">
             {errorMsg}
           </div>
         )}
 
         {step === "upload" && (
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/[0.08] bg-[#F5F5F7]/70 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-none border border-black/[0.08] bg-[var(--hinthar-navy-light)]/70 p-3">
               <div className="flex items-center gap-2">
-                <label className="inline-flex h-9 cursor-pointer items-center justify-center rounded-xl bg-[#2E4777] px-3.5 text-xs font-semibold text-white hover:bg-[#243960]">
+                <label className="inline-flex h-9 cursor-pointer items-center justify-center rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-3.5 text-xs font-semibold text-white hover:bg-[var(--hinthar-navy-hover)]">
                   Choose File
                   <input
                     type="file"
@@ -350,12 +350,12 @@ export function ImportDrawer({
                     className="hidden"
                   />
                 </label>
-                <span className="text-xs text-[#6E6E73]">{fileName || "No file chosen"}</span>
+                <span className="text-xs text-[var(--hinthar-muted)]">{fileName || "No file chosen"}</span>
               </div>
               <a
                 href={templateUrl}
                 download
-                className="inline-flex h-9 items-center justify-center rounded-xl border border-black/[0.1] bg-white px-3 text-xs font-semibold text-[#1D1D1F] hover:bg-black/[0.04]"
+                className="inline-flex h-9 items-center justify-center rounded-none border border-black/[0.1] bg-white px-3 text-xs font-semibold text-[var(--hinthar-text)] hover:bg-black/[0.04]"
               >
                 Download Template
               </a>
@@ -363,7 +363,7 @@ export function ImportDrawer({
 
             {kind !== "FULL_WORKBOOK" && (
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#1D1D1F]">Paste CSV</label>
+                <label className="mb-1 block text-xs font-semibold text-[var(--hinthar-text)]">Paste CSV</label>
                 <textarea
                   rows={6}
                   value={csvText}
@@ -372,13 +372,13 @@ export function ImportDrawer({
                     if (e.target.value) setFileBase64("");
                   }}
                   placeholder="Student ID,Full Name,Level,Class..."
-                  className="w-full rounded-xl border border-black/[0.1] bg-white p-3 font-mono text-xs text-[#1D1D1F] outline-none"
+                  className="w-full rounded-none border border-black/[0.1] bg-white p-3 font-mono text-xs text-[var(--hinthar-text)] outline-none"
                 />
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 rounded-xl border border-black/[0.08] bg-white p-3.5">
-              <label className="flex items-center gap-2 text-xs font-medium text-[#1D1D1F]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 rounded-none border border-black/[0.08] bg-white p-3.5">
+              <label className="flex items-center gap-2 text-xs font-medium text-[var(--hinthar-text)]">
                 <input
                   type="checkbox"
                   checked={overwriteBlanks}
@@ -387,7 +387,7 @@ export function ImportDrawer({
                 Overwrite blanks
               </label>
               {(kind === "STUDENTS" || kind === "FULL_WORKBOOK") && (
-                <label className="flex items-center gap-2 text-xs font-medium text-[#1D1D1F]">
+                <label className="flex items-center gap-2 text-xs font-medium text-[var(--hinthar-text)]">
                   <input
                     type="checkbox"
                     checked={syncSubjects}
@@ -396,7 +396,7 @@ export function ImportDrawer({
                   Sync subjects
                 </label>
               )}
-              <label className="flex items-center gap-2 text-xs font-medium text-[#1D1D1F]">
+              <label className="flex items-center gap-2 text-xs font-medium text-[var(--hinthar-text)]">
                 <input
                   type="checkbox"
                   checked={createMissing}
@@ -404,7 +404,7 @@ export function ImportDrawer({
                 />
                 Create missing levels/classes
               </label>
-              <label className="flex items-center gap-2 text-xs font-medium text-[#1D1D1F]">
+              <label className="flex items-center gap-2 text-xs font-medium text-[var(--hinthar-text)]">
                 <input
                   type="checkbox"
                   checked={reimportAsCorrection}
@@ -413,7 +413,7 @@ export function ImportDrawer({
                 Re-import as correction
               </label>
               {isAdmin && (
-                <label className="flex items-center gap-2 text-xs font-medium text-[#1D1D1F]">
+                <label className="flex items-center gap-2 text-xs font-medium text-[var(--hinthar-text)]">
                   <input
                     type="checkbox"
                     checked={historicalMigration}
@@ -437,9 +437,9 @@ export function ImportDrawer({
                 ["Errors", dryRun.summary.error, dryRun.summary.error > 0 ? "red" : "zinc"],
                 ["Warnings", dryRun.summary.warning, dryRun.summary.warning > 0 ? "amber" : "zinc"],
               ].map(([lbl, val, tone]) => (
-                <div key={String(lbl)} className="rounded-xl border border-black/[0.08] bg-[#F5F5F7]/60 p-2.5 text-center">
-                  <div className="text-[10px] font-semibold uppercase text-[#6E6E73]">{lbl}</div>
-                  <div className={`mt-0.5 text-base font-bold ${tone === "red" ? "text-red-600" : tone === "emerald" ? "text-emerald-700" : tone === "amber" ? "text-amber-700" : "text-[#1D1D1F]"}`}>
+                <div key={String(lbl)} className="rounded-none border border-black/[0.08] bg-[var(--hinthar-navy-light)]/60 p-2.5 text-center">
+                  <div className="text-[10px] font-semibold uppercase text-[var(--hinthar-muted)]">{lbl}</div>
+                  <div className={`mt-0.5 text-base font-bold ${tone === "red" ? "text-red-600" : tone === "emerald" ? "text-emerald-700" : tone === "amber" ? "text-amber-700" : "text-[var(--hinthar-text)]"}`}>
                     {val}
                   </div>
                 </div>
@@ -450,7 +450,7 @@ export function ImportDrawer({
               (dryRun.referenceData.missingLevels.length > 0 ||
                 dryRun.referenceData.missingClasses.length > 0 ||
                 dryRun.referenceData.missingMajors.length > 0) && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 space-y-1">
+                <div className="rounded-none border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 space-y-1">
                   <div className="font-semibold">Missing Reference Data</div>
                   {dryRun.referenceData.missingLevels.length > 0 && (
                     <div>Levels: {dryRun.referenceData.missingLevels.join(", ")}</div>
@@ -471,12 +471,12 @@ export function ImportDrawer({
                   <button
                     type="button"
                     onClick={downloadDryRunErrorsCsv}
-                    className="h-7 rounded-lg border border-red-200 bg-red-50 px-2.5 text-[11px] font-semibold text-red-700 hover:bg-red-100"
+                    className="h-7 rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-2.5 text-[11px] font-semibold text-red-700 hover:bg-red-100"
                   >
                     Download errors CSV
                   </button>
                 </div>
-                <div className="max-h-48 overflow-auto rounded-xl border border-red-200 bg-white">
+                <div className="max-h-48 overflow-auto rounded-none border border-red-200 bg-white">
                   <table className="w-full text-left text-xs">
                     <thead className="border-b border-red-100 bg-red-50/70 text-[11px] font-semibold text-red-800">
                       <tr>
@@ -506,7 +506,7 @@ export function ImportDrawer({
             )}
 
             {dryRun.warnings.length > 0 && (
-              <div className="max-h-32 overflow-auto rounded-xl border border-amber-200 bg-amber-50/60 p-3 text-xs text-amber-900 space-y-1">
+              <div className="max-h-32 overflow-auto rounded-none border border-amber-200 bg-amber-50/60 p-3 text-xs text-amber-900 space-y-1">
                 {dryRun.warnings.map((w, i) => (
                   <div key={i}>
                     Row {w.rowNumber} ({w.field}): {w.message}
@@ -516,7 +516,7 @@ export function ImportDrawer({
             )}
 
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#1D1D1F]">
+              <div className="flex items-center justify-between text-xs font-semibold text-[var(--hinthar-text)]">
                 <span>Preview ({dryRun.preview.total} rows)</span>
                 {dryRun.preview.total > dryRun.preview.pageSize && (
                   <div className="flex items-center gap-1.5">
@@ -524,25 +524,25 @@ export function ImportDrawer({
                       type="button"
                       disabled={page <= 1}
                       onClick={() => void runValidate(page - 1)}
-                      className="rounded-lg border border-black/[0.1] px-2 py-1 text-[11px] disabled:opacity-40"
+                      className="rounded-none border border-black/[0.1] px-2 py-1 text-[11px] disabled:opacity-40"
                     >
                       Prev
                     </button>
-                    <span className="text-[11px] text-[#6E6E73]">Page {page}</span>
+                    <span className="text-[11px] text-[var(--hinthar-muted)]">Page {page}</span>
                     <button
                       type="button"
                       disabled={page * dryRun.preview.pageSize >= dryRun.preview.total}
                       onClick={() => void runValidate(page + 1)}
-                      className="rounded-lg border border-black/[0.1] px-2 py-1 text-[11px] disabled:opacity-40"
+                      className="rounded-none border border-black/[0.1] px-2 py-1 text-[11px] disabled:opacity-40"
                     >
                       Next
                     </button>
                   </div>
                 )}
               </div>
-              <div className="max-h-64 overflow-auto rounded-xl border border-black/[0.08]">
+              <div className="max-h-64 overflow-auto rounded-none border border-black/[0.08]">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-black/[0.06] bg-[#F5F5F7] text-[11px] font-semibold text-[#6E6E73]">
+                  <thead className="border-b border-black/[0.06] bg-[var(--hinthar-navy-light)] text-[11px] font-semibold text-[var(--hinthar-muted)]">
                     <tr>
                       <th className="px-3 py-2">Row</th>
                       <th className="px-3 py-2">Action</th>
@@ -563,7 +563,7 @@ export function ImportDrawer({
                             .map(([k, v]) => `${k}: ${v}`)
                             .join(" · ")}
                         </td>
-                        <td className="px-3 py-2 text-[#6E6E73]">
+                        <td className="px-3 py-2 text-[var(--hinthar-muted)]">
                           {r.changedFields.join(", ") || "-"}
                         </td>
                       </tr>
@@ -576,7 +576,7 @@ export function ImportDrawer({
         )}
 
         {step === "result" && commitResult && (
-          <div className="space-y-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
+          <div className="space-y-4 rounded-none border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)]/70 p-4">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-emerald-900">Import Committed</span>
               <span className={getStatusChipClass(commitResult.status)}>{commitResult.status}</span>
@@ -587,7 +587,7 @@ export function ImportDrawer({
             <div className="text-xs text-emerald-900">
               Created: {commitResult.summary.create} · Updated: {commitResult.summary.update} · Skipped: {commitResult.summary.noop}
             </div>
-            <span className="inline-flex h-8 items-center rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-medium text-zinc-500">
+            <span className="inline-flex h-8 items-center rounded-none border border-zinc-200 bg-zinc-50 px-3 text-xs font-medium text-zinc-500">
               Data Imports (Planned)
             </span>
           </div>

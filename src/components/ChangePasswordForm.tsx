@@ -67,7 +67,7 @@ export function ChangePasswordForm() {
             setError(null);
             setSuccess(null);
           }}
-          className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-xs font-semibold hover:bg-zinc-100 transition"
+          className="hinthar-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 text-xs"
         >
           <KeyIcon className="h-4 w-4" />
           <span>Change Password</span>
@@ -79,11 +79,11 @@ export function ChangePasswordForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-xl border border-zinc-200 bg-white p-5 space-y-4"
+      className="hinthar-card p-5 space-y-4"
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 className="text-base font-bold inline-flex items-center gap-2">
+          <h3 className="text-base font-bold inline-flex items-center gap-2 text-[var(--hinthar-navy)]">
             <KeyIcon className="h-4 w-4" />
             <span>Change Password</span>
           </h3>
@@ -94,27 +94,27 @@ export function ChangePasswordForm() {
             setOpen(false);
             setError(null);
           }}
-          className="rounded-lg border border-zinc-300 px-2.5 py-1 text-xs font-medium hover:bg-zinc-100 transition"
+          className="hinthar-btn-secondary px-2.5 py-1 text-xs"
         >
           Cancel
         </button>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-700">
+        <div className="border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-3 py-2 text-xs font-bold text-[var(--hinthar-red)]">
           {error}
         </div>
       )}
 
       {success && (
-        <div className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+        <div className="border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-3 py-2 text-xs font-bold text-[var(--hinthar-green)]">
           {success}
         </div>
       )}
 
       <div className="space-y-3">
         <div>
-          <label className="block text-xs font-medium text-zinc-600 mb-1">
+          <label className="block text-xs font-bold text-[var(--hinthar-navy)] mb-1">
             Current Password
           </label>
           <input
@@ -122,13 +122,13 @@ export function ChangePasswordForm() {
             required
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-900"
+            className="w-full border border-[var(--hinthar-border)] bg-white px-3 py-2 text-sm text-[var(--hinthar-text)]"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-zinc-600 mb-1">
+            <label className="block text-xs font-bold text-[var(--hinthar-navy)] mb-1">
               New Password
             </label>
             <input
@@ -137,11 +137,11 @@ export function ChangePasswordForm() {
               minLength={6}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-900"
+              className="w-full border border-[var(--hinthar-border)] bg-white px-3 py-2 text-sm text-[var(--hinthar-text)]"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-600 mb-1">
+            <label className="block text-xs font-bold text-[var(--hinthar-navy)] mb-1">
               Confirm New Password
             </label>
             <input
@@ -150,7 +150,7 @@ export function ChangePasswordForm() {
               minLength={6}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-900"
+              className="w-full border border-[var(--hinthar-border)] bg-white px-3 py-2 text-sm text-[var(--hinthar-text)]"
             />
           </div>
         </div>
@@ -160,7 +160,7 @@ export function ChangePasswordForm() {
         <button
           type="submit"
           disabled={loading}
-          className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-50 transition"
+          className="hinthar-btn-primary px-4 py-2 text-xs disabled:opacity-50"
         >
           {loading ? "Updating..." : "Update Password"}
         </button>

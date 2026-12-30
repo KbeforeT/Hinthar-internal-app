@@ -247,7 +247,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
 
   if (loading && !sheet) {
     return (
-      <div className="rounded-2xl border border-zinc-200 bg-white p-10 text-center text-xs text-zinc-500">
+      <div className="rounded-none border border-zinc-200 bg-white p-10 text-center text-xs text-zinc-500">
         Loading Student Database Sheet...
       </div>
     );
@@ -255,7 +255,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
 
   if (!sheet) {
     return (
-      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-xs text-red-700">
+      <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] p-6 text-xs text-red-700">
         {error || "Could not load academic year sheet."}
       </div>
     );
@@ -275,19 +275,19 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
         </div>
       ) : (
         sheet.academicYear.dateWarnings.length > 0 && (
-          <div className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+          <div className="rounded-none border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900">
             <strong>Date Check Warning:</strong> {sheet.academicYear.dateWarnings.join(" ")}
           </div>
         )
       )}
 
       {banner && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
+        <div className="rounded-none border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-4 py-2.5 text-xs font-medium text-emerald-800">
           {banner}
         </div>
       )}
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700">
+        <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-4 py-2.5 text-xs font-medium text-red-700">
           {error}
         </div>
       )}
@@ -302,21 +302,21 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
       </div>
 
       {/* Action Toolbar: Search, Status Filter, Import, Export, Close Year */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white p-3.5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-3.5 shadow-xs">
         <div className="flex flex-wrap items-center gap-2">
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search name, HTL code, subject, address, remark..."
-            className="h-9 w-72 rounded-xl border border-zinc-300 bg-white px-3 text-xs text-zinc-900 outline-none focus:border-[#1B365D]"
+            className="h-9 w-72 rounded-none border border-zinc-300 bg-white px-3 text-xs text-zinc-900 outline-none focus:border-[#1B365D]"
           />
           <select
             value={statusFilter}
             onChange={(e) =>
               setStatusFilter(e.target.value as "ALL" | "ACTIVE" | "INACTIVE" | "FROZEN")
             }
-            className="h-9 rounded-xl border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-800 outline-none focus:border-[#1B365D]"
+            className="h-9 rounded-none border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-800 outline-none focus:border-[#1B365D]"
           >
             <option value="ALL">All Statuses ({sheet.dashboard.totalStudents})</option>
             <option value="ACTIVE">Active Only ({sheet.dashboard.activeStudents})</option>
@@ -338,7 +338,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
                     "class-xlsx",
                   )
                 }
-                className="rounded-xl border border-[#1B365D]/30 bg-[#1B365D]/5 px-3 py-2 text-xs font-semibold text-[#1B365D] hover:bg-[#1B365D]/10 disabled:opacity-50"
+                className="rounded-none border border-[#1B365D]/30 bg-[#1B365D]/5 px-3 py-2 text-xs font-semibold text-[#1B365D] hover:bg-[#1B365D]/10 disabled:opacity-50"
               >
                 {downloading === "class-xlsx"
                   ? "Exporting..."
@@ -354,7 +354,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
                     "class-csv",
                   )
                 }
-                className="rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+                className="rounded-none border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
               >
                 {downloading === "class-csv" ? "..." : `${selectedClassObj.title} CSV`}
               </button>
@@ -371,7 +371,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
                 "year-xlsx",
               )
             }
-            className="rounded-xl bg-[#1B365D] px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#152a4a] disabled:opacity-50"
+            className="rounded-none bg-[#1B365D] px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#152a4a] disabled:opacity-50"
           >
             {downloading === "year-xlsx" ? "Generating .xlsx..." : "Export to Excel (.xlsx)"}
           </button>
@@ -380,7 +380,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
             <button
               type="button"
               onClick={() => setShowCloseModal(true)}
-              className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+              className="rounded-none border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100"
             >
               Close Year
             </button>
@@ -424,7 +424,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
       {/* Active Worksheet Content */}
       {activeTab === "DASHBOARD" ? (
         <div className="grid gap-4 lg:grid-cols-2">
-          <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xs">
+          <div className="overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-xs">
             <div className="bg-[#1B365D] px-4 py-2.5 text-xs font-bold text-white">
               Counts by Class — {sheet.academicYear.label}
             </div>
@@ -473,7 +473,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
             </table>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xs">
+          <div className="overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-xs">
             <div className="bg-[#1B365D] px-4 py-2.5 text-xs font-bold text-white">
               Enrollment Counts by Subject
             </div>
@@ -513,7 +513,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
           </div>
         </div>
       ) : activeTab === "SUBJECTS_LOOKUP" ? (
-        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xs">
+        <div className="overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-xs">
           <table className="min-w-full divide-y divide-zinc-200 text-left text-xs">
             <thead className="bg-[#1B365D] text-white">
               <tr>
@@ -538,7 +538,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
           </table>
         </div>
       ) : activeTab === "CLASS_LOOKUP" ? (
-        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xs">
+        <div className="overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-xs">
           <table className="min-w-full divide-y divide-zinc-200 text-left text-xs">
             <thead className="bg-[#1B365D] text-white">
               <tr>
@@ -576,7 +576,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
         </div>
       ) : (
         /* Master "Students" Tab OR Per-Class Tab (L1, L2A, L2B, L3, L4, L Online) */
-        <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-xs">
+        <div className="overflow-x-auto rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-xs">
           <table className="min-w-full divide-y divide-zinc-200 text-left text-xs">
             <thead className="bg-[#1B365D] text-white">
               <tr>
@@ -657,7 +657,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
                             r.subjects.map((subj) => (
                               <span
                                 key={subj.courseId}
-                                className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+                                className={`inline-flex items-center rounded-none border px-2 py-0.5 text-[11px] font-medium ${
                                   isInactive
                                     ? "border-zinc-200 bg-zinc-200/60 text-zinc-500"
                                     : "border-[#1B365D]/20 bg-[#1B365D]/8 text-[#1B365D]"
@@ -716,7 +716,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
                                     seatNo: r.seatNo != null ? String(r.seatNo) : "",
                                   })
                                 }
-                                className="rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-50"
+                                className="rounded-none border border-zinc-300 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-50"
                               >
                                 Edit Row
                               </button>
@@ -730,10 +730,10 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
                                     mode: isInactive ? "reactivate" : "deactivate",
                                   })
                                 }
-                                className={`rounded-lg border px-2 py-1 text-[11px] font-medium ${
+                                className={`rounded-none border px-2 py-1 text-[11px] font-medium ${
                                   isInactive
-                                    ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                                    : "border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                                    ? "border-emerald-200 bg-[var(--hinthar-green-light)] text-[var(--hinthar-green)] hover:bg-emerald-100"
+                                    : "border-red-200 bg-[var(--hinthar-red-light)] text-[var(--hinthar-red)] hover:bg-red-100"
                                 }`}
                               >
                                 {isInactive ? "Reactivate" : "Mark Inactive"}
@@ -773,7 +773,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
           <form
             onSubmit={handleSaveRowEdit}
-            className="w-full max-w-md space-y-4 rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl"
+            className="w-full max-w-md space-y-4 rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 shadow-2xl"
           >
             <div className="flex items-start justify-between border-b border-zinc-200 pb-3">
               <div>
@@ -785,7 +785,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
               <button
                 type="button"
                 onClick={() => setEditingRow(null)}
-                className="rounded-lg border border-zinc-300 px-2.5 py-1 text-xs text-zinc-700 hover:bg-zinc-100"
+                className="rounded-none border border-zinc-300 px-2.5 py-1 text-xs text-zinc-700 hover:bg-zinc-100"
               >
                 ✕
               </button>
@@ -801,7 +801,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
                       prev ? { ...prev, classId: e.target.value } : null,
                     )
                   }
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900"
                 >
                   <option value="">Unassigned</option>
                   {sheet.classes
@@ -827,7 +827,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
                     )
                   }
                   placeholder="Auto"
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900"
                 />
               </div>
             </div>
@@ -843,7 +843,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
                   )
                 }
                 placeholder="e.g. Kamayut Township, Yangon"
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900"
+                className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900"
               />
             </div>
 
@@ -858,7 +858,7 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
                   )
                 }
                 placeholder="Sheet remark / note..."
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900"
+                className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900"
               />
             </div>
 
@@ -866,14 +866,14 @@ export function AcademicYearSheetWorkspace({ academicYearId, onYearChanged }: Pr
               <button
                 type="button"
                 onClick={() => setEditingRow(null)}
-                className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                className="rounded-none border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={savingRow}
-                className="rounded-lg bg-[#1B365D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#152a4a] disabled:opacity-50"
+                className="rounded-none bg-[#1B365D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#152a4a] disabled:opacity-50"
               >
                 {savingRow ? "Saving..." : "Save Row"}
               </button>
@@ -954,14 +954,14 @@ function KpiBox({
 }) {
   const cls =
     tone === "emerald"
-      ? "border-emerald-200 bg-emerald-50/60 text-emerald-900"
+      ? "border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)]/60 text-emerald-900"
       : tone === "amber"
         ? "border-amber-200 bg-amber-50/60 text-amber-900"
         : tone === "zinc"
           ? "border-zinc-200 bg-zinc-100/70 text-zinc-700"
           : "border-zinc-200 bg-white text-zinc-900";
   return (
-    <div className={`rounded-xl border px-3.5 py-2.5 shadow-2xs ${cls}`}>
+    <div className={`rounded-none border px-3.5 py-2.5 shadow-2xs ${cls}`}>
       <div className="text-[11px] font-medium opacity-75">{label}</div>
       <div className="mt-0.5 text-lg font-bold">{value}</div>
     </div>

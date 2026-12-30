@@ -90,7 +90,7 @@ export function CloseYearConfirmModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
       <form
         onSubmit={handleConfirmClose}
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl space-y-4"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 shadow-2xl space-y-4"
       >
         <div className="flex items-start justify-between border-b border-zinc-200 pb-3">
           <div>
@@ -104,7 +104,7 @@ export function CloseYearConfirmModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-zinc-300 px-2.5 py-1 text-xs text-zinc-700 hover:bg-zinc-100"
+            className="rounded-none border border-zinc-300 px-2.5 py-1 text-xs text-zinc-700 hover:bg-zinc-100"
           >
             ✕
           </button>
@@ -117,14 +117,14 @@ export function CloseYearConfirmModal({
         )}
 
         {error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+          <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-3.5 py-2.5 text-xs font-medium text-red-700">
             {error}
           </div>
         )}
 
         {preview && (
           <div className="space-y-4 text-xs">
-            <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 space-y-2">
+            <div className="rounded-none border border-zinc-200 bg-zinc-50 p-3.5 space-y-2">
               <div className="font-semibold text-zinc-900">
                 The following records will be snapshotted and become strictly READ-ONLY forever:
               </div>
@@ -138,7 +138,7 @@ export function CloseYearConfirmModal({
                   <strong>Classes:</strong> {preview.willLock.classes.join(", ")}
                 </div>
               )}
-              <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-900">
+              <div className="rounded-none border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-900">
                 No edits can be made to this archived year by anyone after closing (enforced in
                 the UI, API, and PostgreSQL database triggers). Later changes to a student in
                 future batches will never alter this closed year.
@@ -146,7 +146,7 @@ export function CloseYearConfirmModal({
             </div>
 
             {preview.dateWarnings.length > 0 && (
-              <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-900 space-y-1">
+              <div className="rounded-none border border-amber-300 bg-amber-50 p-3 text-amber-900 space-y-1">
                 <div className="font-bold">Date Sanity Notice</div>
                 {preview.dateWarnings.map((w) => (
                   <p key={w}>{w}</p>
@@ -155,14 +155,14 @@ export function CloseYearConfirmModal({
             )}
 
             {preview.cannotCloseBeforeStart && (
-              <div className="rounded-xl border border-red-300 bg-red-50 p-3 font-medium text-red-800">
+              <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] p-3 font-medium text-red-800">
                 Cannot close this academic year because today ({preview.today}) is before its
                 start date ({preview.academicYear.startDate}).
               </div>
             )}
 
             {preview.isEarlyClose && (
-              <div className="rounded-xl border border-amber-300 bg-amber-50 p-3.5 space-y-2.5 text-amber-950">
+              <div className="rounded-none border border-amber-300 bg-amber-50 p-3.5 space-y-2.5 text-amber-950">
                 <div className="font-bold text-amber-900">
                   Early Close Warning ({preview.daysBeforeEnd} day(s) before end date)
                 </div>
@@ -191,7 +191,7 @@ export function CloseYearConfirmModal({
                     value={closeReason}
                     onChange={(e) => setCloseReason(e.target.value)}
                     placeholder="e.g. Final exams completed ahead of schedule"
-                    className="w-full rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs text-zinc-900"
+                    className="w-full rounded-none border border-amber-300 bg-white px-3 py-1.5 text-xs text-zinc-900"
                   />
                 </div>
               </div>
@@ -207,7 +207,7 @@ export function CloseYearConfirmModal({
                   value={closeReason}
                   onChange={(e) => setCloseReason(e.target.value)}
                   placeholder="e.g. Official end-of-batch close"
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-900"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-900"
                 />
               </div>
             )}
@@ -218,14 +218,14 @@ export function CloseYearConfirmModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+            className="rounded-none border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading || submitting || !preview || blockedByStart || earlyCloseNeedsConfirm}
-            className="rounded-lg bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
+            className="rounded-none bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
           >
             {submitting ? "Snapshotting & Closing..." : "Close Year Permanently"}
           </button>

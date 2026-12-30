@@ -1,11 +1,11 @@
 export type SemanticTone = "emerald" | "amber" | "sky" | "zinc" | "red";
 
 const TONE_CLASSES: Record<SemanticTone, string> = {
-  emerald: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  amber: "bg-amber-50 text-amber-800 border-amber-200",
-  sky: "bg-sky-50 text-sky-700 border-sky-200",
-  zinc: "bg-zinc-100 text-zinc-700 border-zinc-200",
-  red: "bg-red-50 text-red-700 border-red-200",
+  emerald: "bg-[var(--hinthar-green-light)] text-[var(--hinthar-green)] border-[var(--hinthar-green)]",
+  amber: "bg-[var(--hinthar-gold-light)] text-[var(--hinthar-navy)] border-[var(--hinthar-gold)]",
+  sky: "bg-[var(--hinthar-navy-light)] text-[var(--hinthar-navy)] border-[var(--hinthar-navy)]/30",
+  zinc: "bg-[var(--hinthar-navy-light)]/60 text-[var(--hinthar-muted)] border-[var(--hinthar-border)]",
+  red: "bg-[var(--hinthar-red-light)] text-[var(--hinthar-red)] border-[var(--hinthar-red)]",
 };
 
 export function getStatusTone(raw?: string | null): SemanticTone {
@@ -23,5 +23,5 @@ export function getStatusTone(raw?: string | null): SemanticTone {
 }
 
 export function getStatusChipClass(raw?: string | null): string {
-  return `inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${TONE_CLASSES[getStatusTone(raw)]}`;
+  return `inline-flex items-center border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${TONE_CLASSES[getStatusTone(raw)]}`;
 }

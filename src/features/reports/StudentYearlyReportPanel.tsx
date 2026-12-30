@@ -219,7 +219,7 @@ export function StudentYearlyReportPanel({
   const payments = record?.finance?.payments ?? [];
 
   return (
-    <section className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm">
+    <section className="rounded-none border border-zinc-200/80 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm">
       <div className="border-b border-zinc-100 pb-3">
         <h3 className="text-sm font-semibold text-zinc-900">
           Yearly Academic Record
@@ -232,7 +232,7 @@ export function StudentYearlyReportPanel({
           <select
             value={yearId}
             onChange={(e) => setYearId(e.target.value)}
-            className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-900 focus:border-[#2E4777] focus:bg-white focus:outline-none"
+            className="w-full rounded-none border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-900 focus:border-[var(--hinthar-navy)] focus:bg-white focus:outline-none"
           >
             <option value="">Select year...</option>
             {years.map((y) => (
@@ -249,7 +249,7 @@ export function StudentYearlyReportPanel({
           <select
             value={classId}
             onChange={(e) => setClassId(e.target.value)}
-            className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-900 focus:border-[#2E4777] focus:bg-white focus:outline-none"
+            className="w-full rounded-none border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-900 focus:border-[var(--hinthar-navy)] focus:bg-white focus:outline-none"
           >
             <option value="">Select class...</option>
             {filteredClasses.map((c) => (
@@ -265,7 +265,7 @@ export function StudentYearlyReportPanel({
             type="button"
             onClick={handlePreview}
             disabled={loading || !yearId || !classId}
-            className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-50"
+            className="w-full rounded-none border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-50"
           >
             {loading ? "Loading..." : "Preview Detail"}
           </button>
@@ -276,7 +276,7 @@ export function StudentYearlyReportPanel({
             type="button"
             onClick={() => handleDownload("student")}
             disabled={Boolean(exporting) || !yearId || !classId}
-            className="flex-1 rounded-lg bg-[#2E4777] px-3 py-2 text-xs font-medium text-white hover:bg-[#243960] disabled:opacity-50"
+            className="flex-1 rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-3 py-2 text-xs font-medium text-white hover:bg-[var(--hinthar-navy-hover)] disabled:opacity-50"
           >
             {exporting === "student" ? "..." : "PDF"}
           </button>
@@ -285,7 +285,7 @@ export function StudentYearlyReportPanel({
             onClick={() => handleDownload("csv")}
             disabled={Boolean(exporting) || !yearId || !classId}
             title="Download Excel-friendly UTF-8 CSV attendance log"
-            className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50"
+            className="rounded-none border border-zinc-200 bg-zinc-50 px-2.5 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50"
           >
             {exporting === "csv" ? "..." : "CSV"}
           </button>
@@ -294,7 +294,7 @@ export function StudentYearlyReportPanel({
             onClick={() => handleDownload("class")}
             disabled={Boolean(exporting) || !yearId || !classId}
             title="Download full class roster PDF"
-            className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50"
+            className="rounded-none border border-zinc-200 bg-zinc-50 px-2.5 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50"
           >
             {exporting === "class" ? "..." : "Class"}
           </button>
@@ -302,13 +302,13 @@ export function StudentYearlyReportPanel({
       </div>
 
       {error && (
-        <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+        <div className="mt-3 rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-3 py-2 text-xs text-red-700">
           {error}
         </div>
       )}
 
       {record && (
-        <div className="mt-4 space-y-3 rounded-xl border border-zinc-100 bg-zinc-50/60 p-4 text-xs">
+        <div className="mt-4 space-y-3 rounded-none border border-zinc-100 bg-zinc-50/60 p-4 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500">
             <span>Snapshot: {record.snapshot.generatedAt} · By {record.snapshot.generatedBy}</span>
             <span className="rounded-full bg-white px-2 py-0.5 font-medium text-zinc-700 ring-1 ring-zinc-200">
@@ -317,7 +317,7 @@ export function StudentYearlyReportPanel({
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-lg bg-white p-2.5 ring-1 ring-zinc-200/70">
+            <div className="rounded-none bg-white p-2.5 ring-1 ring-zinc-200/70">
               <p className="text-[11px] text-zinc-500">Attendance</p>
               <p className="font-semibold text-zinc-900">
                 {record.attendance.attendanceRatePct !== null
@@ -326,18 +326,18 @@ export function StudentYearlyReportPanel({
               </p>
               <p className="text-[10px] text-zinc-400">{record.attendance.totalSessions} sessions</p>
             </div>
-            <div className="rounded-lg bg-white p-2.5 ring-1 ring-zinc-200/70">
+            <div className="rounded-none bg-white p-2.5 ring-1 ring-zinc-200/70">
               <p className="text-[11px] text-zinc-500">Subjects</p>
               <p className="font-semibold text-zinc-900">{record.subjects.length}</p>
               <p className="text-[10px] text-zinc-400">Enrolled courses</p>
             </div>
-            <div className="rounded-lg bg-white p-2.5 ring-1 ring-zinc-200/70">
+            <div className="rounded-none bg-white p-2.5 ring-1 ring-zinc-200/70">
               <p className="text-[11px] text-zinc-500">Exam Results</p>
               <p className="font-semibold text-zinc-900">{record.examResults.length}</p>
               <p className="text-[10px] text-zinc-400">Recorded marks</p>
             </div>
             {record.finance && (
-              <div className="rounded-lg bg-white p-2.5 ring-1 ring-emerald-200/70">
+              <div className="rounded-none bg-white p-2.5 ring-1 ring-emerald-200/70">
                 <p className="text-[11px] text-emerald-700">Fee Balance</p>
                 <p className="font-semibold text-zinc-900">
                   {Math.round(record.finance.outstandingMmk).toLocaleString("en-US")} MMK
@@ -366,7 +366,7 @@ export function StudentYearlyReportPanel({
                 onClick={() => setTab(key)}
                 className={`rounded-t-lg px-3 py-1.5 text-[11px] font-medium ${
                   tab === key
-                    ? "bg-white text-[#2E4777] ring-1 ring-b-0 ring-zinc-200"
+                    ? "bg-white text-[var(--hinthar-navy)] ring-1 ring-b-0 ring-zinc-200"
                     : "text-zinc-500 hover:text-zinc-800"
                 }`}
               >
@@ -375,7 +375,7 @@ export function StudentYearlyReportPanel({
             ))}
           </div>
 
-          <div className="max-h-64 overflow-auto rounded-lg bg-white ring-1 ring-zinc-200/70">
+          <div className="max-h-64 overflow-auto rounded-none bg-white ring-1 ring-zinc-200/70">
             {tab === "attendance" && (
               <table className="min-w-full divide-y divide-zinc-100 text-left text-[11px]">
                 <thead className="sticky top-0 bg-zinc-50 text-zinc-600">

@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { BrandTopBar } from "@/components/BrandTopBar";
 import { useScheduleStore } from "@/components/ScheduleStoreProvider";
 import { useAttendanceStore } from "@/components/AttendanceStoreProvider";
 import { useBrowserSyncStore } from "@/components/BrowserSyncStoreProvider";
@@ -257,278 +257,259 @@ export function AdminShell({
   }, []);
 
   return (
-    <div className="min-h-screen flex bg-[#F5F5F7] print:bg-white text-[#1D1D1F] transition-colors duration-200">
-      {sidebarOpen && (
-        <aside className="print:hidden fixed inset-y-0 left-0 z-40 w-64 shrink-0 bg-[#EBEBF0]/85 backdrop-blur-2xl text-[#1D1D1F] p-4 flex flex-col justify-between border-r border-black/[0.08] overflow-y-auto md:sticky md:top-0 md:h-screen">
-          <div className="space-y-6">
-            <div className="flex items-center justify-between gap-2 px-1">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="relative h-9 w-9 shrink-0 flex items-center justify-center">
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -inset-1 rounded-full bg-[radial-gradient(circle,rgba(201,162,39,0.28)_0%,rgba(30,58,138,0.14)_58%,transparent_78%)] blur-xs"
-                  />
-                  <Image
-                    src="/hinthar-logo.webp"
-                    alt="Hinthar Logo"
-                    width={36}
-                    height={36}
-                    priority
-                    className="relative h-9 w-9 object-contain select-none"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <h2
-                    style={{ fontFamily: "var(--font-cinzel), Georgia, serif" }}
-                    className="text-[13px] font-bold leading-tight tracking-[0.12em] uppercase bg-gradient-to-r from-[#13295B] via-[#1E3A8A] to-[#B8922E] bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(30,58,138,0.22)] select-none"
-                  >
-                    Hinthar Education
-                  </h2>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSidebarOpen(false)}
-                title="Hide sidebar"
-                aria-label="Hide sidebar"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-black/[0.08] bg-white/70 text-[#1D1D1F] hover:bg-white transition shadow-2xs"
-              >
-                <SidebarToggleIcon />
-              </button>
+    <div className="min-h-screen flex flex-col print:bg-white text-[var(--hinthar-text)]">
+      <BrandTopBar
+        leftSlot={
+          <button
+            type="button"
+            onClick={() => setSidebarOpen((v) => !v)}
+            title={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
+            aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-none border border-[var(--hinthar-gold)] bg-[var(--hinthar-navy-hover)] text-white hover:bg-[var(--hinthar-gold)] hover:text-[var(--hinthar-navy)] transition"
+          >
+            <SidebarToggleIcon />
+          </button>
+        }
+        rightSlot={
+          user?.email ? (
+            <div className="hidden sm:flex items-center gap-2 text-xs">
+              <span className="border border-[var(--hinthar-gold)]/70 bg-[var(--hinthar-navy-hover)] px-2.5 py-1 text-[11px] font-bold text-[var(--hinthar-gold-light)]">
+                {role || "STAFF"}
+              </span>
+              <span className="text-white/90 font-normal truncate max-w-[200px]">{user.email}</span>
             </div>
+          ) : null
+        }
+      />
 
-            <nav className="space-y-1.5">
-              {groupedModules.map((group) => {
-                const groupIcons: Record<AppGroupKey, NavIconName> = {
-                  overview: "hub",
-                  "student-service": "directory",
-                  academic: "schedule",
-                  finance: "payroll",
-                  governance: "shield",
-                };
+      <div className="flex flex-1 min-h-0">
+        {sidebarOpen && (
+          <aside className="print:hidden fixed inset-y-0 top-[59px] left-0 z-40 w-64 shrink-0 bg-white text-[var(--hinthar-text)] p-4 flex flex-col justify-between border-r-2 border-[var(--hinthar-gold)]/60 shadow-[4px_0_18px_rgba(20,40,90,0.06)] overflow-y-auto md:sticky md:top-[59px] md:h-[calc(100dvh-59px)]">
+            <div className="space-y-5">
+              <nav className="space-y-1.5">
+                {groupedModules.map((group) => {
+                  const groupIcons: Record<AppGroupKey, NavIconName> = {
+                    overview: "hub",
+                    "student-service": "directory",
+                    academic: "schedule",
+                    finance: "payroll",
+                    governance: "shield",
+                  };
 
-                const isCheckInPath = ["/student-service/check-in", "/check-in", "/terminal", "/pending"].includes(pathname);
-                const navigateWithFlush = async (e: React.MouseEvent, targetHref: string) => {
-                  if (typeof window !== "undefined" && window.innerWidth < 768) {
-                    setSidebarOpen(false);
-                  }
-                  if (targetHref !== pathname) {
-                    e.preventDefault();
-                    await Promise.all([
-                      flushSchedule(),
-                      flushAttendance("all"),
-                      flushQueue(),
-                    ]);
-                    router.push(targetHref);
-                  }
-                };
-
-                if (!group.hubHref) {
-                  return (
-                    <div key={group.key} className="space-y-1 pt-2">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B] px-2.5">
-                        {group.label}
-                      </p>
-                      {group.items.map((item) => {
-                        const isActive = pathname === item.href;
-                        return (
-                          <Link
-                            key={item.href}
-                            href={item.href}
-                            onClick={(e) => void navigateWithFlush(e, item.href)}
-                            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13.5px] transition ${
-                              isActive
-                                ? "bg-gradient-to-r from-[#1E3A8A] via-[#2E4777] to-[#243960] text-white font-semibold border border-[#C9A227]/50 shadow-[0_2px_10px_rgba(201,162,39,0.22)]"
-                                : "text-[#1D1D1F]/85 hover:bg-black/[0.05] font-medium"
-                            }`}
-                          >
-                            <NavIcon name={item.icon} className={`h-4 w-4 shrink-0 ${isActive ? "text-[#E6C96A]" : "text-[#86868B]"}`} />
-                            <span>{item.label}</span>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  );
-                }
-
-                const isGroupActive =
-                  pathname === group.hubHref ||
-                  (group.key === "student-service" &&
-                    !isCheckInPath &&
-                    (pathname.startsWith("/student-service/") ||
-                      [
-                        "/academic-setup",
-                        "/levels",
-                        "/courses",
-                        "/majors",
-                        "/classes",
-                        "/students",
-                        "/attendance",
-                        "/teacher-attendance",
-                        "/guide-attendance",
-                        "/teaching-hours",
-                        "/frozen-students",
-                        "/communications",
-                      ].some((p) => pathname === p || pathname.startsWith(`${p}/`)))) ||
-                  (group.key === "academic" &&
-                    (pathname.startsWith("/academic/") ||
-                      ["/academic-year", "/schedule", "/teacher-timetable", "/teachers", "/grading"].includes(
-                        pathname
-                      ))) ||
-                  (group.key === "finance" &&
-                    (pathname.startsWith("/finance/") || pathname === "/payroll"));
-
-                const appHref = group.hubHref;
-                return (
-                  <Link
-                    key={group.key}
-                    href={appHref}
-                    onClick={(e) => void navigateWithFlush(e, appHref)}
-                    className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] transition ${
-                      isGroupActive
-                        ? "bg-gradient-to-r from-[#1E3A8A] via-[#2E4777] to-[#243960] text-white font-semibold border border-[#C9A227]/50 shadow-[0_2px_10px_rgba(201,162,39,0.22)]"
-                        : "text-[#1D1D1F]/85 hover:bg-black/[0.05] font-medium"
-                    }`}
-                  >
-                    <NavIcon
-                      name={groupIcons[group.key]}
-                      className={`h-4 w-4 shrink-0 ${isGroupActive ? "text-[#E6C96A]" : "text-[#86868B]"}`}
-                    />
-                    <span>{group.label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
-
-            {canAccessCheckIn && (
-              <div className="space-y-1.5 pt-4 border-t border-black/[0.08]">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B] px-2.5">
-                  Pinned · Daily
-                </p>
-                <Link
-                  href="/student-service/check-in"
-                  onClick={() => {
+                  const isCheckInPath = ["/student-service/check-in", "/check-in", "/terminal", "/pending"].includes(pathname);
+                  const navigateWithFlush = async (e: React.MouseEvent, targetHref: string) => {
                     if (typeof window !== "undefined" && window.innerWidth < 768) {
                       setSidebarOpen(false);
                     }
-                  }}
-                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold border transition ${
-                    ["/student-service/check-in", "/check-in"].includes(pathname)
-                      ? "bg-[#2E4777] text-white border-[#2E4777] shadow-xs"
-                      : "bg-white/80 text-[#1D1D1F] border-black/[0.08] shadow-2xs hover:bg-white"
-                  }`}
-                >
-                  <span className="flex items-center gap-2">
-                    <NavIcon
-                      name="qr"
-                      className={`h-4 w-4 ${
-                        ["/student-service/check-in", "/check-in"].includes(pathname)
-                          ? "text-white"
-                          : "text-[#2E4777]"
+                    if (targetHref !== pathname) {
+                      e.preventDefault();
+                      await Promise.all([
+                        flushSchedule(),
+                        flushAttendance("all"),
+                        flushQueue(),
+                      ]);
+                      router.push(targetHref);
+                    }
+                  };
+
+                  if (!group.hubHref) {
+                    return (
+                      <div key={group.key} className="space-y-1 pt-2 first:pt-0">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--hinthar-muted)] px-2.5 pb-0.5">
+                          {group.label}
+                        </p>
+                        {group.items.map((item) => {
+                          const isActive = pathname === item.href;
+                          return (
+                            <Link
+                              key={item.href}
+                              href={item.href}
+                              onClick={(e) => void navigateWithFlush(e, item.href)}
+                              className={`flex items-center gap-2.5 px-3 py-2 rounded-none text-[13px] transition border ${
+                                isActive
+                                  ? "bg-[var(--hinthar-navy)] text-white font-bold border-[var(--hinthar-gold)] shadow-xs"
+                                  : "border-transparent text-[var(--hinthar-navy)] hover:bg-[var(--hinthar-navy-light)] font-normal"
+                              }`}
+                            >
+                              <NavIcon name={item.icon} className={`h-4 w-4 shrink-0 ${isActive ? "text-[var(--hinthar-gold)]" : "text-[var(--hinthar-navy)]/70"}`} />
+                              <span>{item.label}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    );
+                  }
+
+                  const isGroupActive =
+                    pathname === group.hubHref ||
+                    (group.key === "student-service" &&
+                      !isCheckInPath &&
+                      (pathname.startsWith("/student-service/") ||
+                        [
+                          "/academic-setup",
+                          "/levels",
+                          "/courses",
+                          "/majors",
+                          "/classes",
+                          "/students",
+                          "/attendance",
+                          "/teacher-attendance",
+                          "/guide-attendance",
+                          "/teaching-hours",
+                          "/frozen-students",
+                          "/communications",
+                        ].some((p) => pathname === p || pathname.startsWith(`${p}/`)))) ||
+                    (group.key === "academic" &&
+                      (pathname.startsWith("/academic/") ||
+                        ["/academic-year", "/schedule", "/teacher-timetable", "/teachers", "/grading"].includes(
+                          pathname
+                        ))) ||
+                    (group.key === "finance" &&
+                      (pathname.startsWith("/finance/") || pathname === "/payroll"));
+
+                  const appHref = group.hubHref;
+                  return (
+                    <Link
+                      key={group.key}
+                      href={appHref}
+                      onClick={(e) => void navigateWithFlush(e, appHref)}
+                      className={`flex items-center gap-2.5 px-3 py-2.5 rounded-none text-[13px] transition border ${
+                        isGroupActive
+                          ? "bg-[var(--hinthar-navy)] text-white font-bold border-[var(--hinthar-gold)] shadow-xs"
+                          : "border-transparent text-[var(--hinthar-navy)] hover:bg-[var(--hinthar-navy-light)] font-normal"
                       }`}
-                    />
-                    <span>Gate Check-In</span>
-                  </span>
-                  <span
-                    className={`text-xs ${
+                    >
+                      <NavIcon
+                        name={groupIcons[group.key]}
+                        className={`h-4 w-4 shrink-0 ${isGroupActive ? "text-[var(--hinthar-gold)]" : "text-[var(--hinthar-navy)]/70"}`}
+                      />
+                      <span>{group.label}</span>
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              {canAccessCheckIn && (
+                <div className="space-y-2 pt-4 border-t border-[var(--hinthar-border)]">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--hinthar-muted)] px-1">
+                    Pinned · Daily
+                  </p>
+                  <Link
+                    href="/student-service/check-in"
+                    onClick={() => {
+                      if (typeof window !== "undefined" && window.innerWidth < 768) {
+                        setSidebarOpen(false);
+                      }
+                    }}
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-none text-[13px] font-bold border transition ${
                       ["/student-service/check-in", "/check-in"].includes(pathname)
-                        ? "text-white"
-                        : "text-[#2E4777]"
+                        ? "bg-[var(--hinthar-navy)] text-white border-[var(--hinthar-gold)]"
+                        : "bg-[var(--hinthar-gold-light)] text-[var(--hinthar-navy)] border-[var(--hinthar-gold)] hover:bg-[var(--hinthar-navy-light)]"
                     }`}
                   >
-                    &rarr;
-                  </span>
-                </Link>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {CHECKIN_SUBMODULES.map((sub) => {
-                    const subActive = pathname === sub.href;
-                    const iconName: NavIconName = sub.href === "/terminal" ? "scan" : "pending";
-                    return (
-                      <Link
-                        key={sub.href}
-                        href={sub.href}
-                        className={`inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-xl border text-xs font-medium transition ${
-                          subActive
-                            ? "bg-[#2E4777] text-white border-[#2E4777]"
-                            : "bg-white/70 border-black/[0.06] hover:bg-white text-[#1D1D1F]"
+                    <span className="flex items-center gap-2">
+                      <NavIcon
+                        name="qr"
+                        className={`h-4 w-4 ${
+                          ["/student-service/check-in", "/check-in"].includes(pathname)
+                            ? "text-[var(--hinthar-gold)]"
+                            : "text-[var(--hinthar-navy)]"
                         }`}
-                      >
-                        <NavIcon name={iconName} className={`h-3.5 w-3.5 ${subActive ? "text-white" : "text-[#86868B]"}`} />
-                        <span>{sub.label}</span>
-                      </Link>
-                    );
-                  })}
+                      />
+                      <span>Gate Check-In</span>
+                    </span>
+                    <span
+                      className={`text-xs ${
+                        ["/student-service/check-in", "/check-in"].includes(pathname)
+                          ? "text-[var(--hinthar-gold)]"
+                          : "text-[var(--hinthar-navy)]"
+                      }`}
+                    >
+                      &rarr;
+                    </span>
+                  </Link>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {CHECKIN_SUBMODULES.map((sub) => {
+                      const subActive = pathname === sub.href;
+                      const iconName: NavIconName = sub.href === "/terminal" ? "scan" : "pending";
+                      return (
+                        <Link
+                          key={sub.href}
+                          href={sub.href}
+                          className={`inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-none border text-xs font-bold transition ${
+                            subActive
+                              ? "bg-[var(--hinthar-navy)] text-white border-[var(--hinthar-gold)]"
+                              : "bg-white border-[var(--hinthar-navy)] text-[var(--hinthar-navy)] hover:bg-[var(--hinthar-navy-light)]"
+                          }`}
+                        >
+                          <NavIcon name={iconName} className={`h-3.5 w-3.5 ${subActive ? "text-[var(--hinthar-gold)]" : "text-[var(--hinthar-navy)]"}`} />
+                          <span>{sub.label}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-1.5 pt-3 border-t border-[var(--hinthar-border)]">
+              <Link
+                href="/profile"
+                onClick={() => {
+                  if (typeof window !== "undefined" && window.innerWidth < 768) {
+                    setSidebarOpen(false);
+                  }
+                }}
+                className={`flex items-center gap-2.5 px-3 py-2 rounded-none text-xs font-bold border transition ${
+                  pathname === "/profile"
+                    ? "bg-[var(--hinthar-navy)] text-white border-[var(--hinthar-gold)]"
+                    : "border-transparent text-[var(--hinthar-navy)] hover:bg-[var(--hinthar-navy-light)]"
+                }`}
+              >
+                <NavIcon name="profile" className={`h-4 w-4 ${pathname === "/profile" ? "text-[var(--hinthar-gold)]" : "text-[var(--hinthar-navy)]/75"}`} />
+                <span>Admin Profile</span>
+              </Link>
+              <form action="/api/auth/logout" method="POST">
+                <button
+                  type="submit"
+                  className="flex w-full items-center gap-2.5 text-left px-3 py-2 rounded-none text-xs font-bold text-[var(--hinthar-red)] border border-transparent hover:border-[var(--hinthar-red)] hover:bg-[var(--hinthar-red-light)] transition"
+                >
+                  <NavIcon name="logout" className="h-4 w-4 text-[var(--hinthar-red)]" />
+                  <span>Log out</span>
+                </button>
+              </form>
+            </div>
+          </aside>
+        )}
+
+        <main className="flex-1 min-w-0 p-4 sm:p-7 pb-16 print:p-0 print:pb-0 overflow-y-auto">
+          <div className="max-w-7xl mx-auto space-y-6">
+            {(parentAppBack || !hidePageTitle) && (
+              <div className="print:hidden flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--hinthar-gold)]/70 pb-3.5">
+                <div className="flex items-center gap-3 min-w-0">
+                  {parentAppBack && (
+                    <Link
+                      href={parentAppBack.href}
+                      aria-label={`Back to ${parentAppBack.label}`}
+                      title={`Back to ${parentAppBack.label}`}
+                      className="hinthar-btn-secondary inline-flex items-center gap-1.5 shrink-0 px-3 py-1.5 text-xs"
+                    >
+                      <span>&larr;</span>
+                      <span className="hidden sm:inline">{parentAppBack.label}</span>
+                    </Link>
+                  )}
+                  {!hidePageTitle && (
+                    <h1 className="text-xl sm:text-2xl font-bold tracking-tight truncate text-[var(--hinthar-navy)]">
+                      {title}
+                    </h1>
+                  )}
                 </div>
               </div>
             )}
+            {children}
           </div>
-
-          <div className="space-y-1.5 pt-3 border-t border-black/[0.08]">
-            <Link
-              href="/profile"
-              onClick={() => {
-                if (typeof window !== "undefined" && window.innerWidth < 768) {
-                  setSidebarOpen(false);
-                }
-              }}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition ${
-                pathname === "/profile"
-                  ? "bg-[#2E4777] text-white font-semibold shadow-xs"
-                  : "text-[#1D1D1F]/80 hover:bg-black/[0.05]"
-              }`}
-            >
-              <NavIcon name="profile" className={`h-4 w-4 ${pathname === "/profile" ? "text-white" : "text-[#86868B]"}`} />
-              <span>Admin Profile</span>
-            </Link>
-            <form action="/api/auth/logout" method="POST">
-              <button
-                type="submit"
-                className="flex w-full items-center gap-2.5 text-left px-3 py-2 rounded-xl text-xs font-medium text-[#FF3B30] hover:bg-[#FF3B30]/10 transition"
-              >
-                <NavIcon name="logout" className="h-4 w-4 text-[#FF3B30]" />
-                <span>Log out</span>
-              </button>
-            </form>
-          </div>
-        </aside>
-      )}
-
-      <main className="flex-1 min-w-0 p-4 sm:p-7 pb-24 sm:pb-24 print:p-0 print:pb-0 overflow-x-auto">
-        <div className="max-w-7xl mx-auto space-y-6">
-          <div className="print:hidden flex items-center justify-between gap-3 border-b border-black/[0.08] pb-3.5 text-[#1D1D1F]">
-            <div className="flex items-center gap-3 min-w-0">
-              {!sidebarOpen && (
-                <button
-                  type="button"
-                  onClick={() => setSidebarOpen(true)}
-                  title="Show sidebar"
-                  aria-label="Show sidebar"
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-black/[0.08] bg-white text-[#1D1D1F] shadow-2xs hover:bg-white/80 transition"
-                >
-                  <SidebarToggleIcon />
-                </button>
-              )}
-              {parentAppBack && (
-                <Link
-                  href={parentAppBack.href}
-                  aria-label={`Back to ${parentAppBack.label}`}
-                  title={`Back to ${parentAppBack.label}`}
-                  className="inline-flex items-center gap-1.5 shrink-0 rounded-xl border border-black/[0.08] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1D1D1F] shadow-2xs hover:bg-black/[0.04] transition"
-                >
-                  <span>&larr;</span>
-                  <span className="hidden sm:inline">{parentAppBack.label}</span>
-                </Link>
-              )}
-              {!hidePageTitle && (
-                <h1 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] truncate text-[#1D1D1F]">
-                  {title}
-                </h1>
-              )}
-            </div>
-          </div>
-          {children}
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

@@ -13,9 +13,9 @@ import {
 } from "@/core/people/actions";
 
 const STATUS_BADGE: Record<string, string> = {
-  ACTIVE: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  ACTIVE: "border-emerald-200 bg-[var(--hinthar-green-light)] text-[var(--hinthar-green)]",
   INVITED: "border-amber-200 bg-amber-50 text-amber-700",
-  SUSPENDED: "border-red-200 bg-red-50 text-red-700",
+  SUSPENDED: "border-red-200 bg-[var(--hinthar-red-light)] text-[var(--hinthar-red)]",
 };
 
 export function StaffManagementClient({
@@ -83,10 +83,10 @@ export function StaffManagementClient({
     <div className="space-y-6">
       {feedback && (
         <div
-          className={`rounded-xl border px-4 py-3 text-xs font-medium ${
+          className={`rounded-none border px-4 py-3 text-xs font-medium ${
             feedback.type === "ok"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-red-200 bg-red-50 text-red-700"
+              ? "border-emerald-200 bg-[var(--hinthar-green-light)] text-[var(--hinthar-green)]"
+              : "border-red-200 bg-[var(--hinthar-red-light)] text-[var(--hinthar-red)]"
           }`}
         >
           <p>{feedback.text}</p>
@@ -99,8 +99,8 @@ export function StaffManagementClient({
       )}
 
       {canInvite && (
-        <section className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-semibold text-[#1D1D1F]">Invite Staff Member</h2>
+        <section className="rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm">
+          <h2 className="text-sm font-semibold text-[var(--hinthar-text)]">Invite Staff Member</h2>
           <form onSubmit={handleInvite} className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <input
               type="text"
@@ -108,7 +108,7 @@ export function StaffManagementClient({
               placeholder="Full name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="rounded-xl border border-black/[0.1] px-3 py-2 text-xs outline-none focus:border-[#2E4777]"
+              className="rounded-none border border-black/[0.1] px-3 py-2 text-xs outline-none focus:border-[var(--hinthar-navy)]"
             />
             <input
               type="email"
@@ -116,13 +116,13 @@ export function StaffManagementClient({
               placeholder="Email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="rounded-xl border border-black/[0.1] px-3 py-2 text-xs outline-none focus:border-[#2E4777]"
+              className="rounded-none border border-black/[0.1] px-3 py-2 text-xs outline-none focus:border-[var(--hinthar-navy)]"
             />
             <select
               aria-label="Role"
               value={roleId}
               onChange={(e) => setRoleId(e.target.value)}
-              className="rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[#2E4777]"
+              className="rounded-none border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[var(--hinthar-navy)]"
             >
               {roles.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -134,7 +134,7 @@ export function StaffManagementClient({
               aria-label="Campus Scope"
               value={campusId}
               onChange={(e) => setCampusId(e.target.value)}
-              className="rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[#2E4777]"
+              className="rounded-none border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[var(--hinthar-navy)]"
             >
               {hasOrgWideAccess && <option value="">All Campuses (Org-wide)</option>}
               {campuses.map((c) => (
@@ -146,7 +146,7 @@ export function StaffManagementClient({
             <button
               type="submit"
               disabled={isPending || !roleId}
-              className="rounded-xl bg-[#2E4777] px-4 py-2 text-xs font-semibold text-white hover:bg-[#243960] disabled:opacity-60 transition"
+              className="rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--hinthar-navy-hover)] disabled:opacity-60 transition"
             >
               {isPending ? "Sending..." : "Send Invite"}
             </button>
@@ -154,10 +154,10 @@ export function StaffManagementClient({
         </section>
       )}
 
-      <section className="overflow-hidden rounded-2xl border border-black/[0.06] bg-white shadow-sm">
+      <section className="overflow-hidden rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-black/[0.06] bg-[#F5F5F7] text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+            <thead className="border-b border-black/[0.06] bg-[var(--hinthar-navy-light)] text-[11px] font-semibold uppercase tracking-wider text-[var(--hinthar-muted)]">
               <tr>
                 <th className="px-4 py-3">Staff</th>
                 <th className="px-4 py-3">Status</th>
@@ -168,7 +168,7 @@ export function StaffManagementClient({
             <tbody className="divide-y divide-black/[0.05]">
               {staff.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-4 py-8 text-center text-[#6E6E73]">
+                  <td colSpan={4} className="px-4 py-8 text-center text-[var(--hinthar-muted)]">
                     No staff members found.
                   </td>
                 </tr>
@@ -178,8 +178,8 @@ export function StaffManagementClient({
                   return (
                     <tr key={member.id} className="hover:bg-black/[0.015]">
                       <td className="px-4 py-3">
-                        <div className="font-semibold text-[#1D1D1F]">{member.name}</div>
-                        <div className="text-[11px] text-[#6E6E73]">{member.email}</div>
+                        <div className="font-semibold text-[var(--hinthar-text)]">{member.name}</div>
+                        <div className="text-[11px] text-[var(--hinthar-muted)]">{member.email}</div>
                       </td>
                       <td className="px-4 py-3">
                         <span
@@ -208,7 +208,7 @@ export function StaffManagementClient({
                                   `Updated role for ${member.name}.`,
                                 )
                               }
-                              className="rounded-lg border border-black/[0.1] bg-white px-2 py-1 text-xs"
+                              className="rounded-none border border-black/[0.1] bg-white px-2 py-1 text-xs"
                             >
                               {roles.map((r) => (
                                 <option key={r.id} value={r.id}>
@@ -216,7 +216,7 @@ export function StaffManagementClient({
                                 </option>
                               ))}
                             </select>
-                            <span className="text-[11px] text-[#6E6E73]">
+                            <span className="text-[11px] text-[var(--hinthar-muted)]">
                               {primary.campusName ?? "All Campuses"}
                             </span>
                           </div>
@@ -238,7 +238,7 @@ export function StaffManagementClient({
                                   `Reactivated ${member.name}.`,
                                 )
                               }
-                              className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100"
+                              className="rounded-none border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-2.5 py-1 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100"
                             >
                               Reactivate
                             </button>
@@ -252,7 +252,7 @@ export function StaffManagementClient({
                                   `Suspended ${member.name}.`,
                                 )
                               }
-                              className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 hover:bg-amber-100"
+                              className="rounded-none border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 hover:bg-amber-100"
                             >
                               Suspend
                             </button>
@@ -266,7 +266,7 @@ export function StaffManagementClient({
                                 `Removed ${member.name}.`,
                               )
                             }
-                            className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-100"
+                            className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-100"
                           >
                             Remove
                           </button>

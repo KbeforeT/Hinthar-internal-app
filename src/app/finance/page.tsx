@@ -393,7 +393,7 @@ export default function FinancePage() {
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 max-w-2xl">
-            <div className="flex flex-col justify-between rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 p-4 text-left min-h-[128px]">
+            <div className="flex flex-col justify-between rounded-none border border-dashed border-zinc-300 bg-zinc-50 p-4 text-left min-h-[128px]">
               <div>
                 <div className="flex items-center gap-2">
                   <p className="text-sm font-bold text-zinc-700">Invoices &amp; Expenses</p>
@@ -413,7 +413,7 @@ export default function FinancePage() {
                 setActiveApp("payment");
                 setTab("invoices");
               }}
-              className="group flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-zinc-900 hover:shadow-md min-h-[128px]"
+              className="group flex flex-col justify-between rounded-none border border-zinc-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-zinc-900 hover:shadow-md min-h-[128px]"
             >
               <div>
                 <p className="text-sm font-bold text-zinc-900">Payment</p>
@@ -421,14 +421,14 @@ export default function FinancePage() {
                   Student payment records &amp; verification.
                 </p>
               </div>
-              <span className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-[#2E4777] group-hover:underline">
+              <span className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-[var(--hinthar-navy)] group-hover:underline">
                 Open &rarr;
               </span>
             </button>
 
             <Link
               href="/payroll"
-              className="group flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-zinc-900 hover:shadow-md min-h-[128px]"
+              className="group flex flex-col justify-between rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-zinc-900 hover:shadow-md min-h-[128px]"
             >
               <div>
                 <p className="text-sm font-bold text-zinc-900">Payroll</p>
@@ -436,7 +436,7 @@ export default function FinancePage() {
                   Teacher hours, monthly lock &amp; MMK pay.
                 </p>
               </div>
-              <span className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-[#2E4777] group-hover:underline">
+              <span className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-[var(--hinthar-navy)] group-hover:underline">
                 Open &rarr;
               </span>
             </Link>
@@ -449,7 +449,7 @@ export default function FinancePage() {
             <button
               type="button"
               onClick={() => setActiveApp("hub")}
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-100"
+              className="rounded-none border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-100"
             >
               &larr; Back
             </button>
@@ -468,7 +468,7 @@ export default function FinancePage() {
             <select
               value={month}
               onChange={(e) => setMonth(e.target.value)}
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 font-semibold text-zinc-900"
+              className="rounded-none border border-zinc-300 bg-white px-3 py-1.5 font-semibold text-zinc-900"
             >
               {monthOptions.map((m) => (
                 <option key={m.value} value={m.value}>
@@ -479,7 +479,7 @@ export default function FinancePage() {
             <select
               value={campusId}
               onChange={(e) => setCampusId(e.target.value)}
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 font-medium text-zinc-800"
+              className="rounded-none border border-zinc-300 bg-white px-3 py-1.5 font-medium text-zinc-800"
             >
               <option value="">All Campuses</option>
               {campuses.map((c) => (
@@ -492,42 +492,42 @@ export default function FinancePage() {
         </div>
 
         {error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-4 py-3 text-sm text-red-700">
             {error}
           </div>
         )}
         {banner && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+          <div className="rounded-none border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-4 py-3 text-sm text-emerald-700">
             {banner}
           </div>
         )}
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          <div className="rounded-xl border border-zinc-200 bg-white p-4">
+          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
             <p className="text-[11px] font-semibold uppercase text-emerald-600">Collected ({month})</p>
             <p className="mt-1 text-xl font-bold text-emerald-700">
               {(summary?.totalCollectedMmk ?? 0).toLocaleString()} MMK
             </p>
           </div>
-          <div className="rounded-xl border border-zinc-200 bg-white p-4">
+          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
             <p className="text-[11px] font-semibold uppercase text-amber-600">Outstanding</p>
             <p className="mt-1 text-xl font-bold text-amber-700">
               {(summary?.outstandingMmk ?? 0).toLocaleString()} MMK
             </p>
           </div>
-          <div className="rounded-xl border border-zinc-200 bg-white p-4">
+          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
             <p className="text-[11px] font-semibold uppercase text-red-600">Expenses</p>
             <p className="mt-1 text-xl font-bold text-red-700">
               {(summary?.totalExpensesMmk ?? 0).toLocaleString()} MMK
             </p>
           </div>
-          <div className="rounded-xl border border-zinc-200 bg-white p-4">
+          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
             <p className="text-[11px] font-semibold uppercase text-zinc-500">Locked Payroll</p>
             <p className="mt-1 text-xl font-bold text-zinc-900">
               {(summary?.lockedPayrollMmk ?? 0).toLocaleString()} MMK
             </p>
           </div>
-          <div className="rounded-xl border border-zinc-200 bg-white p-4">
+          <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4">
             <p className="text-[11px] font-semibold uppercase text-zinc-500">Net Balance</p>
             <p className="mt-1 text-xl font-bold text-zinc-900">
               {(summary?.netMmk ?? 0).toLocaleString()} MMK
@@ -542,7 +542,7 @@ export default function FinancePage() {
                 key={t}
                 type="button"
                 onClick={() => setTab(t)}
-                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
+                className={`rounded-none px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
                   tab === t
                     ? "bg-zinc-900 text-white"
                     : "border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
@@ -558,7 +558,7 @@ export default function FinancePage() {
           <div className="space-y-4">
             <form
               onSubmit={handleCreateV2Payment}
-              className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-5 sm:grid-cols-6 sm:items-end"
+              className="grid gap-3 rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 sm:grid-cols-6 sm:items-end"
             >
               <div>
                 <label className="mb-1 block text-xs font-medium text-zinc-600">Student *</label>
@@ -571,7 +571,7 @@ export default function FinancePage() {
                     const firstEnr = stu?.enrollments?.[0]?.id ?? "";
                     setNewPaymentForm((p) => ({ ...p, studentId: sid, enrollmentId: firstEnr }));
                   }}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm"
                 >
                   <option value="">-- Select Student --</option>
                   {students.map((s) => (
@@ -587,7 +587,7 @@ export default function FinancePage() {
                   required
                   value={newPaymentForm.enrollmentId}
                   onChange={(e) => setNewPaymentForm((p) => ({ ...p, enrollmentId: e.target.value }))}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm"
                 >
                   <option value="">-- Enrollment --</option>
                   {(students.find((s) => s.id === newPaymentForm.studentId)?.enrollments || []).map((enr) => (
@@ -606,7 +606,7 @@ export default function FinancePage() {
                   step="0.01"
                   value={newPaymentForm.amount}
                   onChange={(e) => setNewPaymentForm((p) => ({ ...p, amount: e.target.value }))}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -616,7 +616,7 @@ export default function FinancePage() {
                   required
                   value={newPaymentForm.paymentDate}
                   onChange={(e) => setNewPaymentForm((p) => ({ ...p, paymentDate: e.target.value }))}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -626,7 +626,7 @@ export default function FinancePage() {
                   onChange={(e) =>
                     setNewPaymentForm((p) => ({ ...p, status: e.target.value as PaymentStatusValue }))
                   }
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm"
                 >
                   <option value="PENDING">PENDING</option>
                   <option value="PAID">PAID</option>
@@ -636,7 +636,7 @@ export default function FinancePage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
+                className="rounded-none bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
               >
                 + Record Payment
               </button>
@@ -648,7 +648,7 @@ export default function FinancePage() {
                   key={st || "ALL"}
                   type="button"
                   onClick={() => setPaymentStatusFilter(st)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`rounded-none px-3 py-1.5 text-xs font-semibold transition ${
                     paymentStatusFilter === st
                       ? "bg-zinc-900 text-white"
                       : "border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
@@ -659,7 +659,7 @@ export default function FinancePage() {
               ))}
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+            <div className="overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)]">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase text-zinc-500">
                   <tr>
@@ -711,7 +711,7 @@ export default function FinancePage() {
                               type="button"
                               disabled={busy}
                               onClick={() => void handleUpdatePaymentStatus(p.id, "PAID")}
-                              className="rounded border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
+                              className="rounded border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
                             >
                               Mark Paid
                             </button>
@@ -721,7 +721,7 @@ export default function FinancePage() {
                               type="button"
                               disabled={busy}
                               onClick={() => void handleUpdatePaymentStatus(p.id, "OVERDUE")}
-                              className="rounded border border-red-300 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50"
+                              className="rounded border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50"
                             >
                               Overdue
                             </button>
@@ -750,7 +750,7 @@ export default function FinancePage() {
           <div className="space-y-4">
             <form
               onSubmit={handleCreateInvoice}
-              className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-5 sm:grid-cols-5 sm:items-end"
+              className="grid gap-3 rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 sm:grid-cols-5 sm:items-end"
             >
               <div>
                 <label className="mb-1 block text-xs font-medium text-zinc-600">Student *</label>
@@ -758,7 +758,7 @@ export default function FinancePage() {
                   required
                   value={invForm.studentId}
                   onChange={(e) => setInvForm({ ...invForm, studentId: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm"
                 >
                   <option value="">-- Select Student --</option>
                   {students.map((s) => (
@@ -774,7 +774,7 @@ export default function FinancePage() {
                   required
                   value={invForm.title}
                   onChange={(e) => setInvForm({ ...invForm, title: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -785,7 +785,7 @@ export default function FinancePage() {
                   min={1}
                   value={invForm.totalMmk}
                   onChange={(e) => setInvForm({ ...invForm, totalMmk: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -794,19 +794,19 @@ export default function FinancePage() {
                   type="date"
                   value={invForm.dueDate}
                   onChange={(e) => setInvForm({ ...invForm, dueDate: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm"
                 />
               </div>
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
+                className="rounded-none bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
               >
                 + Issue Invoice
               </button>
             </form>
 
-            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+            <div className="overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)]">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase text-zinc-500">
                   <tr>
@@ -883,7 +883,7 @@ export default function FinancePage() {
           <div className="space-y-4">
             <form
               onSubmit={handleCreateExpense}
-              className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-5 sm:grid-cols-5 sm:items-end"
+              className="grid gap-3 rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 sm:grid-cols-5 sm:items-end"
             >
               <div>
                 <label className="mb-1 block text-xs font-medium text-zinc-600">Title *</label>
@@ -891,7 +891,7 @@ export default function FinancePage() {
                   required
                   value={expForm.title}
                   onChange={(e) => setExpForm({ ...expForm, title: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -899,7 +899,7 @@ export default function FinancePage() {
                 <input
                   value={expForm.category}
                   onChange={(e) => setExpForm({ ...expForm, category: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -910,7 +910,7 @@ export default function FinancePage() {
                   min={1}
                   value={expForm.amountMmk}
                   onChange={(e) => setExpForm({ ...expForm, amountMmk: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -918,7 +918,7 @@ export default function FinancePage() {
                 <select
                   value={expForm.campusId}
                   onChange={(e) => setExpForm({ ...expForm, campusId: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm"
                 >
                   <option value="">All / Shared</option>
                   {campuses.map((c) => (
@@ -931,13 +931,13 @@ export default function FinancePage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
+                className="rounded-none bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
               >
                 + Add Expense
               </button>
             </form>
 
-            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+            <div className="overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)]">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase text-zinc-500">
                   <tr>
@@ -978,7 +978,7 @@ export default function FinancePage() {
           <div className="space-y-4">
             <form
               onSubmit={handleCreateFee}
-              className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-5 sm:grid-cols-4 sm:items-end"
+              className="grid gap-3 rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 sm:grid-cols-4 sm:items-end"
             >
               <div>
                 <label className="mb-1 block text-xs font-medium text-zinc-600">Fee Title *</label>
@@ -987,7 +987,7 @@ export default function FinancePage() {
                   placeholder="e.g. IGCSE Monthly Tuition"
                   value={feeForm.title}
                   onChange={(e) => setFeeForm({ ...feeForm, title: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -998,7 +998,7 @@ export default function FinancePage() {
                   min={1}
                   value={feeForm.amountMmk}
                   onChange={(e) => setFeeForm({ ...feeForm, amountMmk: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -1006,7 +1006,7 @@ export default function FinancePage() {
                 <select
                   value={feeForm.frequency}
                   onChange={(e) => setFeeForm({ ...feeForm, frequency: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm"
                 >
                   <option value="MONTHLY">Monthly</option>
                   <option value="TERM">Per Term</option>
@@ -1016,13 +1016,13 @@ export default function FinancePage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
+                className="rounded-none bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
               >
                 + Save Fee Structure
               </button>
             </form>
 
-            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+            <div className="overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)]">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase text-zinc-500">
                   <tr>
@@ -1059,7 +1059,7 @@ export default function FinancePage() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
             <form
               onSubmit={handleRecordPayment}
-              className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl space-y-4"
+              className="w-full max-w-md rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 shadow-2xl space-y-4"
             >
               <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
                 <div>
@@ -1083,7 +1083,7 @@ export default function FinancePage() {
                   required
                   value={payForm.amountMmk}
                   onChange={(e) => setPayForm({ ...payForm, amountMmk: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+                  className="w-full rounded-none border border-zinc-300 px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -1091,7 +1091,7 @@ export default function FinancePage() {
                 <select
                   value={payForm.method}
                   onChange={(e) => setPayForm({ ...payForm, method: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+                  className="w-full rounded-none border border-zinc-300 px-3 py-2 text-sm"
                 >
                   <option value="CASH">Cash</option>
                   <option value="BANK">Bank Transfer</option>
@@ -1106,21 +1106,21 @@ export default function FinancePage() {
                   value={payForm.reference}
                   onChange={(e) => setPayForm({ ...payForm, reference: e.target.value })}
                   placeholder="Receipt # or transaction ref"
-                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+                  className="w-full rounded-none border border-zinc-300 px-3 py-2 text-sm"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setPayModal(null)}
-                  className="rounded-lg border border-zinc-300 px-4 py-2 text-xs font-medium"
+                  className="rounded-none border border-zinc-300 px-4 py-2 text-xs font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black"
+                  className="rounded-none bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black"
                 >
                   {busy ? "Saving..." : "Save Payment"}
                 </button>

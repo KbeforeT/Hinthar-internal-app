@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, ArrowLeft, CheckCircle2, Loader2, Lock, QrCode } from "lucide-react";
+import { BrandTopBar } from "@/components/BrandTopBar";
 import { QrScanner, type QrScannerHandle } from "@/components/qr-scanner";
 import { useAuth } from "@/components/AuthProvider";
 import { toLocalDateString } from "@/lib/date-utils";
@@ -157,35 +158,31 @@ export default function TerminalPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F]">
-      <header className="sticky top-0 z-40 border-b border-black/[0.08] bg-white/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-12 max-w-7xl items-center justify-between gap-2 px-3 sm:px-4">
-          <div className="flex items-center gap-2 min-w-0">
-            <button
-              type="button"
-              onClick={() => {
-                setUnlockError("");
-                setUnlockPassword("");
-                setUnlockAction({ type: "route", href: "/check-in" });
-              }}
-              aria-label="Back to Gate Check-In"
-              title="Back to Gate Check-In (Password required)"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-black/[0.1] bg-[#F5F5F7] text-[#1D1D1F] hover:bg-black/[0.06]"
-            >
-              <ArrowLeft className="size-3.5" />
-            </button>
-            <div className="flex items-center gap-1.5 text-xs font-semibold tracking-tight truncate">
-              <QrCode className="size-4 shrink-0 text-[#2E4777]" />
-              <span className="truncate">GATE SCANNER</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-1.5 shrink-0">
+    <div className="min-h-screen flex flex-col text-[var(--hinthar-text)]">
+      <BrandTopBar
+        leftSlot={
+          <button
+            type="button"
+            onClick={() => {
+              setUnlockError("");
+              setUnlockPassword("");
+              setUnlockAction({ type: "route", href: "/check-in" });
+            }}
+            aria-label="Back to Gate Check-In"
+            title="Back to Gate Check-In (Password required)"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center border border-[var(--hinthar-gold)] bg-[var(--hinthar-navy-hover)] text-white hover:bg-[var(--hinthar-gold)] hover:text-[var(--hinthar-navy)]"
+          >
+            <ArrowLeft className="size-3.5" />
+          </button>
+        }
+        rightSlot={
+          <div className="flex items-center gap-2 shrink-0">
             {campuses.length > 0 && (
               <select
                 value={campusId}
                 onChange={(e) => setCampusId(e.target.value)}
                 aria-label="Campus"
-                className="h-7 rounded-lg border border-black/[0.1] bg-white px-2 text-xs text-zinc-700"
+                className="h-8 border border-[var(--hinthar-gold)] bg-white px-2.5 text-xs font-bold text-[var(--hinthar-navy)]"
               >
                 {campuses.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -201,54 +198,57 @@ export default function TerminalPage() {
                 setUnlockPassword("");
                 setUnlockAction({ type: "route", href: "/pending" });
               }}
-              className="inline-flex items-center gap-1 rounded-lg border border-black/[0.1] bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+              className="hinthar-btn-secondary inline-flex h-8 items-center gap-1 px-2.5 text-xs"
             >
               <Lock className="size-3" />
               Pending
             </button>
           </div>
-        </div>
-      </header>
+        }
+      />
 
       {unlockAction && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--hinthar-navy)]/50 p-4">
           <form
             onSubmit={handleConfirmUnlock}
-            className="w-full max-w-xs rounded-2xl border border-zinc-200 bg-white p-5 shadow-xl space-y-3"
+            className="hinthar-card w-full max-w-xs p-5 space-y-3"
           >
-            <div className="flex items-center gap-2 text-[#2E4777]">
+            <div className="flex items-center gap-2 text-[var(--hinthar-navy)]">
               <Lock className="size-4" />
-              <h2 className="text-sm font-bold text-zinc-900">Enter Password to Leave Scanner</h2>
+              <h2 className="text-sm font-bold text-[var(--hinthar-navy)]">Enter Password to Leave Scanner</h2>
             </div>
-            <p className="text-xs text-zinc-500">
-              Verify password for <span className="font-medium text-zinc-800">{user?.email}</span>
+            <p className="text-xs text-[var(--hinthar-muted)]">
+              Verify password for <span className="font-bold text-[var(--hinthar-navy)]">{user?.email}</span>
             </p>
             {unlockError && (
-              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs text-red-700">
+              <p className="border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-3 py-1.5 text-xs font-bold text-[var(--hinthar-red)]">
                 {unlockError}
               </p>
             )}
-            <input
-              type="password"
-              required
-              autoFocus
-              placeholder="Account password"
-              value={unlockPassword}
-              onChange={(e) => setUnlockPassword(e.target.value)}
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#2E4777]"
-            />
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-[var(--hinthar-navy)]">Password</span>
+              <input
+                type="password"
+                required
+                autoFocus
+                placeholder="Account password"
+                value={unlockPassword}
+                onChange={(e) => setUnlockPassword(e.target.value)}
+                className="w-full border border-[var(--hinthar-border)] bg-white px-3 py-2 text-sm text-[var(--hinthar-text)]"
+              />
+            </label>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setUnlockAction(null)}
-                className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-100"
+                className="hinthar-btn-secondary px-3 py-1.5 text-xs"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={unlocking}
-                className="rounded-lg bg-[#2E4777] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#243960] disabled:opacity-50"
+                className="hinthar-btn-primary px-3.5 py-1.5 text-xs disabled:opacity-50"
               >
                 {unlocking ? "Checking..." : "Unlock"}
               </button>
@@ -257,7 +257,7 @@ export default function TerminalPage() {
         </div>
       )}
 
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 p-4 sm:p-6">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 sm:p-6">
         <div className="flex flex-col gap-6 lg:flex-row">
           <div className="flex min-w-0 flex-1 flex-col">
             <QrScanner ref={scannerRef} onScan={(token) => void lookup(token)} />
@@ -265,66 +265,68 @@ export default function TerminalPage() {
 
           <div className="flex w-full shrink-0 flex-col gap-5 lg:w-[26rem]">
             <div>
-              <h2 className="mb-2 font-mono text-xs font-semibold text-zinc-500 uppercase">
+              <h2 className="mb-2 text-xs font-bold text-[var(--hinthar-navy)] uppercase">
                 Queue Status
               </h2>
 
               {looking ? (
-                <div className="flex min-h-52 flex-col items-center justify-center rounded-xl border border-zinc-200 bg-white p-6 text-center">
-                  <Loader2 className="mb-2 size-7 animate-spin text-emerald-500" />
-                  <p className="text-sm font-semibold">Recording scan...</p>
+                <div className="hinthar-card flex min-h-52 flex-col items-center justify-center p-6 text-center">
+                  <Loader2 className="mb-2 size-7 animate-spin text-[var(--hinthar-green)]" />
+                  <p className="text-sm font-bold text-[var(--hinthar-navy)]">Recording scan...</p>
                 </div>
               ) : queueNoti ? (
                 <div
-                  className={`flex min-h-52 flex-col justify-between rounded-xl border-2 p-6 transition-all ${
+                  className={`flex min-h-52 flex-col justify-between border-2 p-6 transition-all ${
                     queueNoti.status === "success"
-                      ? "border-emerald-500 bg-emerald-500/10 text-emerald-950"
-                      : "border-red-500 bg-red-500/10 text-red-950"
+                      ? "border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] text-[var(--hinthar-green)]"
+                      : "border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] text-[var(--hinthar-red)]"
                   }`}
                 >
                   <div className="flex items-start gap-3">
                     {queueNoti.status === "success" ? (
-                      <CheckCircle2 className="mt-0.5 size-7 shrink-0 text-emerald-600" />
+                      <CheckCircle2 className="mt-0.5 size-7 shrink-0 text-[var(--hinthar-green)]" />
                     ) : (
-                      <AlertTriangle className="mt-0.5 size-7 shrink-0 text-red-600" />
+                      <AlertTriangle className="mt-0.5 size-7 shrink-0 text-[var(--hinthar-red)]" />
                     )}
                     <div className="space-y-1">
                       <span
-                        className={`inline-block rounded-full px-2.5 py-0.5 font-mono text-xs font-bold uppercase ${
+                        className={`inline-block px-2.5 py-0.5 text-xs font-bold uppercase ${
                           queueNoti.status === "success"
-                            ? "bg-emerald-500/20 text-emerald-700"
-                            : "bg-red-500/20 text-red-700"
+                            ? "bg-[var(--hinthar-green)] text-white"
+                            : "bg-[var(--hinthar-red)] text-white"
                         }`}
                       >
                         {queueNoti.title}
                       </span>
 
                       {queueNoti.studentName && (
-                        <p className="pt-1 text-xl font-bold">{queueNoti.studentName}</p>
+                        <p className="pt-1 text-xl font-bold text-[var(--hinthar-navy)]">{queueNoti.studentName}</p>
                       )}
 
                       {queueNoti.studentCode && (
-                        <p className="font-mono text-xs opacity-75">{queueNoti.studentCode}</p>
+                        <p className="text-xs opacity-85">{queueNoti.studentCode}</p>
                       )}
 
                       <p className="pt-1 text-xs opacity-90">{queueNoti.message}</p>
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-current/10 pt-3 font-mono text-[11px] opacity-75">
+                  <div className="mt-4 flex items-center justify-between border-t border-current/20 pt-3 text-[11px] opacity-80">
                     <span>{queueNoti.time}</span>
                   </div>
                 </div>
               ) : (
-                <div className="flex min-h-52 flex-col items-center justify-center rounded-xl border-2 border-dashed border-emerald-500/50 bg-emerald-500/5 p-6 text-center">
-                  <QrCode className="mb-2 size-8 text-emerald-600" />
-                  <p className="text-lg font-bold text-zinc-900">Scan Here</p>
+                <div className="hinthar-card flex min-h-52 flex-col items-center justify-center p-6 text-center">
+                  <QrCode className="mb-2 size-8 text-[var(--hinthar-navy)]" />
+                  <p className="text-lg font-bold text-[var(--hinthar-navy)]">Scan Here</p>
                 </div>
               )}
             </div>
 
-            <div className="space-y-2 rounded-xl border border-zinc-200 bg-white p-4">
-              <p className="font-mono text-xs text-zinc-500 uppercase">Manual Lookup</p>
+            <div className="hinthar-card space-y-2 p-4">
+              <label className="block text-xs font-bold text-[var(--hinthar-navy)] uppercase">
+                Manual Lookup
+              </label>
               <div className="flex gap-2">
                 <input
                   type="text"
@@ -335,13 +337,14 @@ export default function TerminalPage() {
                       void lookup(manualCode.trim());
                     }
                   }}
-                  className="h-9 flex-1 rounded-md border border-zinc-300 bg-transparent px-3 font-mono text-xs"
+                  placeholder="Enter student code"
+                  className="h-9 flex-1 border border-[var(--hinthar-border)] bg-white px-3 text-xs text-[var(--hinthar-text)]"
                 />
                 <button
                   type="button"
                   disabled={looking || !manualCode.trim()}
                   onClick={() => void lookup(manualCode.trim())}
-                  className="h-9 rounded-md border border-zinc-300 px-3 font-mono text-xs uppercase"
+                  className="hinthar-btn-primary h-9 px-3 text-xs uppercase disabled:opacity-50"
                 >
                   Look Up
                 </button>

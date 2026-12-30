@@ -19,7 +19,7 @@ export function GuidesTable({
   onDelete,
 }: GuidesTableProps) {
   return (
-    <div className={`rounded-xl border overflow-x-auto ${surfaceClass}`}>
+    <div className={`rounded-none border overflow-x-auto ${surfaceClass}`}>
       <table className="w-full text-left text-[13px] font-sans tabular-nums">
         <thead className={`border-b text-[11px] font-medium tracking-[0.06em] uppercase ${mutedTextClass}`}>
           <tr>

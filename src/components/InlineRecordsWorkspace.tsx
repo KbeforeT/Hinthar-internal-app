@@ -214,10 +214,10 @@ export function InlineRecordsWorkspace({
     }
   }
 
-  const cardClass = "border rounded-xl p-5 space-y-4 bg-white border-zinc-200 text-zinc-900";
+  const cardClass = "border rounded-none p-5 space-y-4 bg-white border-zinc-200 text-zinc-900";
 
   const inputClass =
-    "w-full border border-zinc-300 rounded-md px-3 py-2 text-sm text-zinc-900 bg-white";
+    "w-full border border-zinc-300 rounded-none px-3 py-2 text-sm text-zinc-900 bg-white";
 
   if (activeForm === "none" && !error && !message) {
     return null;
@@ -231,7 +231,7 @@ export function InlineRecordsWorkspace({
           <button
             type="button"
             onClick={() => setActiveForm("none")}
-            className="px-3 py-2 rounded-md border border-zinc-300 bg-white text-zinc-900 text-xs font-medium hover:bg-zinc-100"
+            className="px-3 py-2 rounded-none border border-zinc-300 bg-white text-zinc-900 text-xs font-medium hover:bg-zinc-100"
           >
             Hide Form
           </button>
@@ -349,7 +349,7 @@ export function InlineRecordsWorkspace({
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-md bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 disabled:opacity-50"
+              className="px-5 py-2 rounded-none bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 disabled:opacity-50"
             >
               {saving ? "Saving..." : "+ Save Student"}
             </button>
@@ -425,7 +425,7 @@ export function InlineRecordsWorkspace({
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-md bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 disabled:opacity-50"
+              className="px-5 py-2 rounded-none bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 disabled:opacity-50"
             >
               {saving ? "Saving..." : "+ Save Class"}
             </button>
@@ -513,7 +513,7 @@ export function InlineRecordsWorkspace({
                 type="button"
                 onClick={addStudentToParent}
                 disabled={!selectedStudentId}
-                className="px-3.5 py-2 rounded-md border border-zinc-300 bg-white text-zinc-900 text-xs font-semibold hover:bg-zinc-100 disabled:opacity-40"
+                className="px-3.5 py-2 rounded-none border border-zinc-300 bg-white text-zinc-900 text-xs font-semibold hover:bg-zinc-100 disabled:opacity-40"
               >
                 + Add
               </button>
@@ -545,7 +545,7 @@ export function InlineRecordsWorkspace({
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-md bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 disabled:opacity-50"
+              className="px-5 py-2 rounded-none bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 disabled:opacity-50"
             >
               {saving ? "Saving..." : "+ Save Parent"}
             </button>

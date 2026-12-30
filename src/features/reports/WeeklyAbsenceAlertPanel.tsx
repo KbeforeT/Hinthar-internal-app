@@ -52,7 +52,7 @@ export function WeeklyAbsenceAlertPanel() {
   if (loading) return null;
   if (error) {
     return (
-      <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
+      <div className="mb-4 rounded-none border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
         Weekly Absence Alert: {error}
       </div>
     );
@@ -65,10 +65,10 @@ export function WeeklyAbsenceAlertPanel() {
 
   return (
     <section
-      className={`mb-5 rounded-2xl border p-4 shadow-sm ${
+      className={`mb-5 rounded-none border p-4 shadow-sm ${
         count > 0
-          ? "border-red-200 bg-red-50/40"
-          : "border-emerald-200 bg-emerald-50/30"
+          ? "border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)]/40"
+          : "border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)]/30"
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -84,7 +84,7 @@ export function WeeklyAbsenceAlertPanel() {
       </div>
 
       {count > 0 && (
-        <div className="mt-3 overflow-x-auto rounded-xl border border-red-200/70 bg-white">
+        <div className="mt-3 overflow-x-auto rounded-none border border-red-200/70 bg-white">
           <table className="min-w-full divide-y divide-zinc-200 text-left text-xs">
             <thead className="bg-red-50/60 text-zinc-700">
               <tr>
@@ -114,7 +114,7 @@ export function WeeklyAbsenceAlertPanel() {
                   <td className="px-3 py-2 text-right">
                     <Link
                       href={`/students/${a.studentId}`}
-                      className="font-medium text-[#2E4777] hover:underline"
+                      className="font-medium text-[var(--hinthar-navy)] hover:underline"
                     >
                       Send Notice →
                     </Link>

@@ -194,7 +194,7 @@ export default function DataImportsPage() {
                   setPage(1);
                 }}
                 aria-label="Filter by import kind"
-                className="h-9 rounded-xl border border-black/[0.1] bg-white px-3 text-xs font-medium text-[#1D1D1F]"
+                className="h-9 rounded-none border border-black/[0.1] bg-white px-3 text-xs font-medium text-[var(--hinthar-text)]"
               >
                 <option value="">All Kinds</option>
                 <option value="STUDENTS">Students</option>
@@ -215,7 +215,7 @@ export default function DataImportsPage() {
                 setPage(1);
               }}
               aria-label="Filter by status"
-              className="h-9 rounded-xl border border-black/[0.1] bg-white px-3 text-xs font-medium text-[#1D1D1F]"
+              className="h-9 rounded-none border border-black/[0.1] bg-white px-3 text-xs font-medium text-[var(--hinthar-text)]"
             >
               <option value="">All Statuses</option>
               <option value="COMMITTED">Committed</option>
@@ -236,7 +236,7 @@ export default function DataImportsPage() {
                     title: "Import Students",
                   })
                 }
-                className="h-9 rounded-xl bg-[#2E4777] px-3.5 text-xs font-semibold text-white hover:bg-[#243960]"
+                className="h-9 rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-3.5 text-xs font-semibold text-white hover:bg-[var(--hinthar-navy-hover)]"
               >
                 Import Students
               </button>
@@ -245,7 +245,7 @@ export default function DataImportsPage() {
                 <a
                   href="/api/academics/import/templates/full-workbook.xlsx"
                   download
-                  className="inline-flex h-9 items-center rounded-xl border border-black/[0.1] bg-white px-3 text-xs font-semibold text-[#1D1D1F] hover:bg-black/[0.04]"
+                  className="inline-flex h-9 items-center rounded-none border border-black/[0.1] bg-white px-3 text-xs font-semibold text-[var(--hinthar-text)] hover:bg-black/[0.04]"
                 >
                   Workbook Template
                 </a>
@@ -258,7 +258,7 @@ export default function DataImportsPage() {
                       title: "Full School Data (Workbook)",
                     })
                   }
-                  className="h-9 rounded-xl border border-[#C9A227]/60 bg-gradient-to-r from-[#13295B] to-[#2E4777] px-3.5 text-xs font-semibold text-[#E6C96A] hover:brightness-110"
+                  className="h-9 rounded-none border border-[var(--hinthar-gold)]/60 bg-gradient-to-r from-[var(--hinthar-navy)] to-[var(--hinthar-navy)] px-3.5 text-xs font-semibold text-[var(--hinthar-gold-light)] hover:brightness-110"
                 >
                   Import Workbook (.xlsx)
                 </button>
@@ -285,7 +285,7 @@ export default function DataImportsPage() {
                 key={k}
                 type="button"
                 onClick={() => setImportTarget({ kind: k, endpoint: ep, title: `Import ${lbl}` })}
-                className="h-9 rounded-xl border border-black/[0.08] bg-white px-2.5 text-xs font-semibold text-[#1D1D1F] hover:border-[#2E4777]/50 hover:bg-[#2E4777]/5 transition"
+                className="h-9 rounded-none border border-black/[0.08] bg-white px-2.5 text-xs font-semibold text-[var(--hinthar-text)] hover:border-[var(--hinthar-navy)]/50 hover:bg-[var(--hinthar-navy)]/5 transition"
               >
                 + {lbl}
               </button>
@@ -294,20 +294,20 @@ export default function DataImportsPage() {
         )}
 
         {banner && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
+          <div className="rounded-none border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-4 py-2.5 text-xs font-medium text-emerald-800">
             {banner}
           </div>
         )}
         {errorMsg && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700">
+          <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-4 py-2.5 text-xs font-medium text-red-700">
             {errorMsg}
           </div>
         )}
 
-        <div className="overflow-hidden rounded-2xl border border-black/[0.08] bg-white shadow-2xs">
+        <div className="overflow-hidden rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-2xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-black/[0.06] bg-[#F5F5F7] text-[11px] font-semibold text-[#6E6E73]">
+              <thead className="border-b border-black/[0.06] bg-[var(--hinthar-navy-light)] text-[11px] font-semibold text-[var(--hinthar-muted)]">
                 <tr>
                   <th className="px-4 py-3">Date</th>
                   <th className="px-4 py-3">Kind</th>
@@ -321,25 +321,25 @@ export default function DataImportsPage() {
               <tbody className="divide-y divide-black/[0.05]">
                 {loading && batches.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-8 text-center text-[#6E6E73]">
+                    <td colSpan={7} className="px-4 py-8 text-center text-[var(--hinthar-muted)]">
                       Loading import batches...
                     </td>
                   </tr>
                 ) : batches.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-8 text-center text-[#6E6E73]">
+                    <td colSpan={7} className="px-4 py-8 text-center text-[var(--hinthar-muted)]">
                       No import batches found.
                     </td>
                   </tr>
                 ) : (
                   batches.map((b) => (
                     <tr key={b.id} className="hover:bg-black/[0.015]">
-                      <td className="whitespace-nowrap px-4 py-3 text-[#6E6E73]">
+                      <td className="whitespace-nowrap px-4 py-3 text-[var(--hinthar-muted)]">
                         {new Date(b.createdAt).toLocaleString()}
                       </td>
-                      <td className="px-4 py-3 font-medium text-[#1D1D1F]">{b.kind}</td>
-                      <td className="px-4 py-3 text-[#1D1D1F]">{b.fileName || "-"}</td>
-                      <td className="px-4 py-3 text-[#6E6E73]">{b.importedByEmail || b.importedBy || "-"}</td>
+                      <td className="px-4 py-3 font-medium text-[var(--hinthar-text)]">{b.kind}</td>
+                      <td className="px-4 py-3 text-[var(--hinthar-text)]">{b.fileName || "-"}</td>
+                      <td className="px-4 py-3 text-[var(--hinthar-muted)]">{b.importedByEmail || b.importedBy || "-"}</td>
                       <td className="px-4 py-3 font-mono text-[11px]">
                         {b.rowCount} (+{b.createdCount} / ~{b.updatedCount} / !{b.errorCount})
                       </td>
@@ -350,7 +350,7 @@ export default function DataImportsPage() {
                         <button
                           type="button"
                           onClick={() => void loadBatchDetail(b.id, 1, "")}
-                          className="rounded-lg border border-black/[0.1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1D1D1F] hover:bg-black/[0.04]"
+                          className="rounded-none border border-black/[0.1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[var(--hinthar-text)] hover:bg-black/[0.04]"
                         >
                           Inspect
                         </button>
@@ -362,7 +362,7 @@ export default function DataImportsPage() {
             </table>
           </div>
           {total > 20 && (
-            <div className="flex items-center justify-between border-t border-black/[0.06] px-4 py-2.5 text-xs text-[#6E6E73]">
+            <div className="flex items-center justify-between border-t border-black/[0.06] px-4 py-2.5 text-xs text-[var(--hinthar-muted)]">
               <span>
                 Page {page} · {total} batches
               </span>
@@ -371,7 +371,7 @@ export default function DataImportsPage() {
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => p - 1)}
-                  className="rounded-lg border border-black/[0.1] px-2.5 py-1 text-[11px] disabled:opacity-40"
+                  className="rounded-none border border-black/[0.1] px-2.5 py-1 text-[11px] disabled:opacity-40"
                 >
                   Prev
                 </button>
@@ -379,7 +379,7 @@ export default function DataImportsPage() {
                   type="button"
                   disabled={page * 20 >= total}
                   onClick={() => setPage((p) => p + 1)}
-                  className="rounded-lg border border-black/[0.1] px-2.5 py-1 text-[11px] disabled:opacity-40"
+                  className="rounded-none border border-black/[0.1] px-2.5 py-1 text-[11px] disabled:opacity-40"
                 >
                   Next
                 </button>
@@ -402,7 +402,7 @@ export default function DataImportsPage() {
               <a
                 href={`/api/academics/import-batches/${encodeURIComponent(selectedBatch.id)}/errors.csv`}
                 download
-                className="inline-flex h-9 items-center rounded-xl border border-black/[0.1] bg-white px-3 text-xs font-semibold text-[#1D1D1F] hover:bg-black/[0.04]"
+                className="inline-flex h-9 items-center rounded-none border border-black/[0.1] bg-white px-3 text-xs font-semibold text-[var(--hinthar-text)] hover:bg-black/[0.04]"
               >
                 Download errors CSV
               </a>
@@ -411,7 +411,7 @@ export default function DataImportsPage() {
                   <button
                     type="button"
                     onClick={() => setRevertConfirmOpen(true)}
-                    className="h-9 rounded-xl border border-red-300 bg-red-50 px-3.5 text-xs font-semibold text-red-700 hover:bg-red-100"
+                    className="h-9 rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-3.5 text-xs font-semibold text-red-700 hover:bg-red-100"
                   >
                     Revert Batch
                   </button>
@@ -419,7 +419,7 @@ export default function DataImportsPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedBatch(null)}
-                  className="h-9 rounded-xl bg-[#2E4777] px-4 text-xs font-semibold text-white hover:bg-[#243960]"
+                  className="h-9 rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-4 text-xs font-semibold text-white hover:bg-[var(--hinthar-navy-hover)]"
                 >
                   Close
                 </button>
@@ -431,34 +431,34 @@ export default function DataImportsPage() {
         {selectedBatch && (
           <div className="space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-              <div className="rounded-xl border border-black/[0.06] bg-[#F5F5F7]/70 p-2.5">
-                <div className="text-[10px] font-semibold uppercase text-[#6E6E73]">Created</div>
+              <div className="rounded-none border border-black/[0.06] bg-[var(--hinthar-navy-light)]/70 p-2.5">
+                <div className="text-[10px] font-semibold uppercase text-[var(--hinthar-muted)]">Created</div>
                 <div className="mt-0.5 font-bold text-emerald-700">{selectedBatch.createdCount}</div>
               </div>
-              <div className="rounded-xl border border-black/[0.06] bg-[#F5F5F7]/70 p-2.5">
-                <div className="text-[10px] font-semibold uppercase text-[#6E6E73]">Updated</div>
+              <div className="rounded-none border border-black/[0.06] bg-[var(--hinthar-navy-light)]/70 p-2.5">
+                <div className="text-[10px] font-semibold uppercase text-[var(--hinthar-muted)]">Updated</div>
                 <div className="mt-0.5 font-bold text-sky-700">{selectedBatch.updatedCount}</div>
               </div>
-              <div className="rounded-xl border border-black/[0.06] bg-[#F5F5F7]/70 p-2.5">
-                <div className="text-[10px] font-semibold uppercase text-[#6E6E73]">Skipped</div>
-                <div className="mt-0.5 font-bold text-[#1D1D1F]">{selectedBatch.skippedCount}</div>
+              <div className="rounded-none border border-black/[0.06] bg-[var(--hinthar-navy-light)]/70 p-2.5">
+                <div className="text-[10px] font-semibold uppercase text-[var(--hinthar-muted)]">Skipped</div>
+                <div className="mt-0.5 font-bold text-[var(--hinthar-text)]">{selectedBatch.skippedCount}</div>
               </div>
-              <div className="rounded-xl border border-black/[0.06] bg-[#F5F5F7]/70 p-2.5">
-                <div className="text-[10px] font-semibold uppercase text-[#6E6E73]">Errors</div>
+              <div className="rounded-none border border-black/[0.06] bg-[var(--hinthar-navy-light)]/70 p-2.5">
+                <div className="text-[10px] font-semibold uppercase text-[var(--hinthar-muted)]">Errors</div>
                 <div className="mt-0.5 font-bold text-red-600">{selectedBatch.errorCount}</div>
               </div>
             </div>
 
             {selectedBatch.childBatches && selectedBatch.childBatches.length > 0 && (
               <div className="space-y-1.5">
-                <div className="text-xs font-semibold text-[#1D1D1F]">Workbook Sheets</div>
+                <div className="text-xs font-semibold text-[var(--hinthar-text)]">Workbook Sheets</div>
                 <div className="flex flex-wrap gap-1.5">
                   {selectedBatch.childBatches.map((cb) => (
                     <button
                       key={cb.id}
                       type="button"
                       onClick={() => void loadBatchDetail(cb.id, 1, "")}
-                      className="rounded-lg border border-black/[0.1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1D1D1F] hover:bg-black/[0.04]"
+                      className="rounded-none border border-black/[0.1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[var(--hinthar-text)] hover:bg-black/[0.04]"
                     >
                       {cb.kind} ({cb.rowCount})
                     </button>
@@ -476,7 +476,7 @@ export default function DataImportsPage() {
                   void loadBatchDetail(selectedBatch.id, 1, s);
                 }}
                 aria-label="Filter batch rows"
-                className="h-8 rounded-xl border border-black/[0.1] bg-white px-2.5 text-xs"
+                className="h-8 rounded-none border border-black/[0.1] bg-white px-2.5 text-xs"
               >
                 <option value="">All Rows</option>
                 <option value="COMMITTED">Committed</option>
@@ -484,12 +484,12 @@ export default function DataImportsPage() {
                 <option value="SKIPPED">Skipped</option>
                 <option value="REVERTED">Reverted</option>
               </select>
-              <span className="text-[11px] text-[#6E6E73]">{rowsTotal} row(s)</span>
+              <span className="text-[11px] text-[var(--hinthar-muted)]">{rowsTotal} row(s)</span>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-black/[0.08]">
+            <div className="overflow-x-auto rounded-none border border-black/[0.08]">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-black/[0.06] bg-[#F5F5F7] text-[11px] font-semibold text-[#6E6E73]">
+                <thead className="border-b border-black/[0.06] bg-[var(--hinthar-navy-light)] text-[11px] font-semibold text-[var(--hinthar-muted)]">
                   <tr>
                     <th className="px-3 py-2">Row</th>
                     <th className="px-3 py-2">Action</th>
@@ -500,13 +500,13 @@ export default function DataImportsPage() {
                 <tbody className="divide-y divide-black/[0.05]">
                   {rowsLoading ? (
                     <tr>
-                      <td colSpan={4} className="px-3 py-6 text-center text-[#6E6E73]">
+                      <td colSpan={4} className="px-3 py-6 text-center text-[var(--hinthar-muted)]">
                         Loading rows...
                       </td>
                     </tr>
                   ) : rows.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="px-3 py-6 text-center text-[#6E6E73]">
+                      <td colSpan={4} className="px-3 py-6 text-center text-[var(--hinthar-muted)]">
                         No rows found.
                       </td>
                     </tr>
@@ -518,7 +518,7 @@ export default function DataImportsPage() {
                         <td className="px-3 py-2">
                           <span className={getStatusChipClass(r.status)}>{r.status}</span>
                         </td>
-                        <td className="px-3 py-2 text-[#1D1D1F]">{formatDiff(r)}</td>
+                        <td className="px-3 py-2 text-[var(--hinthar-text)]">{formatDiff(r)}</td>
                       </tr>
                     ))
                   )}
@@ -532,16 +532,16 @@ export default function DataImportsPage() {
                   type="button"
                   disabled={rowPage <= 1}
                   onClick={() => void loadBatchDetail(selectedBatch.id, rowPage - 1, rowStatusFilter)}
-                  className="rounded-lg border border-black/[0.1] px-2.5 py-1 text-[11px] disabled:opacity-40"
+                  className="rounded-none border border-black/[0.1] px-2.5 py-1 text-[11px] disabled:opacity-40"
                 >
                   Prev
                 </button>
-                <span className="text-[11px] text-[#6E6E73]">Page {rowPage}</span>
+                <span className="text-[11px] text-[var(--hinthar-muted)]">Page {rowPage}</span>
                 <button
                   type="button"
                   disabled={rowPage * 25 >= rowsTotal}
                   onClick={() => void loadBatchDetail(selectedBatch.id, rowPage + 1, rowStatusFilter)}
-                  className="rounded-lg border border-black/[0.1] px-2.5 py-1 text-[11px] disabled:opacity-40"
+                  className="rounded-none border border-black/[0.1] px-2.5 py-1 text-[11px] disabled:opacity-40"
                 >
                   Next
                 </button>

@@ -119,25 +119,25 @@ export function Drawer({
           aria-label={title}
           tabIndex={-1}
           onClick={(e) => e.stopPropagation()}
-          className={`flex h-full w-full ${widthClass} flex-col border-l border-black/[0.08] bg-white shadow-2xl outline-none`}
+          className={`flex h-full w-full ${widthClass} flex-col border-l-2 border-[var(--hinthar-gold)] bg-white shadow-2xl outline-none rounded-none`}
         >
-          <div className="flex items-start justify-between gap-3 border-b border-black/[0.08] px-5 py-4">
+          <div className="flex items-start justify-between gap-3 border-b-2 border-[var(--hinthar-gold)] bg-[var(--hinthar-navy)] text-white px-5 py-4">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-semibold tracking-[-0.01em] text-[#1D1D1F] truncate">
+                <h2 className="text-base font-bold text-white truncate">
                   {title}
                 </h2>
                 {badge}
               </div>
               {subtitle && (
-                <p className="mt-0.5 text-xs text-[#6E6E73] truncate">{subtitle}</p>
+                <p className="mt-0.5 text-xs text-[var(--hinthar-gold-light)] truncate">{subtitle}</p>
               )}
             </div>
             <button
               type="button"
               onClick={attemptClose}
               aria-label="Close drawer"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-black/[0.08] bg-white text-sm font-semibold text-[#6E6E73] hover:bg-black/[0.04] transition"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-none border border-[var(--hinthar-gold)] bg-[var(--hinthar-navy-hover)] text-sm font-bold text-white hover:bg-[var(--hinthar-gold)] hover:text-[var(--hinthar-navy)] transition"
             >
               &times;
             </button>
@@ -146,7 +146,7 @@ export function Drawer({
           <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
 
           {footer && (
-            <div className="border-t border-black/[0.08] bg-[#F5F5F7]/70 px-5 py-3 flex items-center justify-end gap-2">
+            <div className="sticky bottom-0 border-t border-[var(--hinthar-border)] bg-[var(--hinthar-navy-light)] px-5 py-3 flex items-center justify-end gap-2">
               {footer}
             </div>
           )}

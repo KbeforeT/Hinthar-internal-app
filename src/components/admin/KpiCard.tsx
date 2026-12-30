@@ -20,20 +20,20 @@ export function KpiCard({ data }: { data: KpiMetric }) {
   return (
     <Link
       href={data.href}
-      className="group flex flex-col justify-between rounded-2xl border border-black/[0.06] bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-[#2E4777]/40 hover:shadow-md"
+      className="group flex flex-col justify-between rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--hinthar-navy)]/40 hover:shadow-md"
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--hinthar-muted)]">
           {data.label}
         </span>
-        <span className="text-[11px] text-[#86868B] group-hover:text-[#2E4777]">&rarr;</span>
+        <span className="text-[11px] text-[var(--hinthar-muted)] group-hover:text-[var(--hinthar-navy)]">&rarr;</span>
       </div>
 
       {data.emptyReason ? (
-        <p className="mt-3 text-xs text-[#6E6E73]">{data.emptyReason}</p>
+        <p className="mt-3 text-xs text-[var(--hinthar-muted)]">{data.emptyReason}</p>
       ) : (
         <>
-          <div className="mt-2 text-2xl font-bold tracking-tight text-[#1D1D1F]">
+          <div className="mt-2 text-2xl font-bold tracking-tight text-[var(--hinthar-text)]">
             {data.value}
           </div>
           <div className="mt-2.5 flex items-center gap-1.5">

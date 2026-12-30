@@ -3,6 +3,7 @@
 import React, { Suspense, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { BrandTopBar } from "@/components/BrandTopBar";
 
 function AdminLoginForm() {
   const router = useRouter();
@@ -38,20 +39,22 @@ function AdminLoginForm() {
   }
 
   return (
-    <div className="w-full max-w-sm rounded-2xl border border-black/[0.08] bg-white p-6 shadow-sm space-y-5">
+    <div className="hinthar-card w-full max-w-sm p-6 space-y-5">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#2E4777]">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--hinthar-gold-hover)]">
           Hinthar Education
         </p>
-        <h1 className="mt-1 text-xl font-bold tracking-tight">Founder &amp; Admin Sign In</h1>
-        <p className="mt-1 text-xs text-[#6E6E73]">
+        <h1 className="mt-1 text-xl font-bold tracking-tight text-[var(--hinthar-navy)]">
+          Founder &amp; Admin Sign In
+        </h1>
+        <p className="mt-1 text-xs text-[var(--hinthar-muted)]">
           Sign in with your organization credentials.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-3.5">
         <label className="block space-y-1">
-          <span className="text-xs font-medium text-[#1D1D1F]">Email</span>
+          <span className="text-xs font-bold text-[var(--hinthar-navy)]">Email</span>
           <input
             type="email"
             required
@@ -59,23 +62,23 @@ function AdminLoginForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="founder@hinthar.edu.mm"
-            className="w-full rounded-xl border border-black/[0.12] px-3 py-2 text-sm outline-none focus:border-[#2E4777]"
+            className="w-full border border-[var(--hinthar-border)] bg-white px-3 py-2 text-sm text-[var(--hinthar-text)]"
           />
         </label>
         <label className="block space-y-1">
-          <span className="text-xs font-medium text-[#1D1D1F]">Password</span>
+          <span className="text-xs font-bold text-[var(--hinthar-navy)]">Password</span>
           <input
             type="password"
             required
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-xl border border-black/[0.12] px-3 py-2 text-sm outline-none focus:border-[#2E4777]"
+            className="w-full border border-[var(--hinthar-border)] bg-white px-3 py-2 text-sm text-[var(--hinthar-text)]"
           />
         </label>
 
         {error && (
-          <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          <p className="border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-3 py-2 text-xs font-bold text-[var(--hinthar-red)]">
             {error}
           </p>
         )}
@@ -83,7 +86,7 @@ function AdminLoginForm() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-xl bg-[#2E4777] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#243960] disabled:opacity-60 transition"
+          className="hinthar-btn-primary w-full px-4 py-2.5 text-sm disabled:opacity-60"
         >
           {submitting ? "Signing in..." : "Sign In"}
         </button>
@@ -94,10 +97,13 @@ function AdminLoginForm() {
 
 export default function AdminLoginPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F5F5F7] p-4 text-[#1D1D1F]">
-      <Suspense fallback={<div className="text-xs text-[#6E6E73]">Loading...</div>}>
-        <AdminLoginForm />
-      </Suspense>
+    <div className="min-h-screen flex flex-col text-[var(--hinthar-text)]">
+      <BrandTopBar href="/admin-login" />
+      <div className="flex-1 flex items-center justify-center p-4">
+        <Suspense fallback={<div className="text-xs text-[var(--hinthar-muted)]">Loading...</div>}>
+          <AdminLoginForm />
+        </Suspense>
+      </div>
     </div>
   );
 }

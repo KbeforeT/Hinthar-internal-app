@@ -23,12 +23,12 @@ export function ConfirmModal({
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-md border border-zinc-200 bg-white p-5 shadow-xl">
-        <h3 className="font-mono text-sm font-bold tracking-wider uppercase text-zinc-900">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--hinthar-navy)]/50 p-4 backdrop-blur-xs">
+      <div className="hinthar-card w-full max-w-md p-6">
+        <h3 className="text-base font-bold text-[var(--hinthar-navy)]">
           {title}
         </h3>
-        <p className="mt-2 text-xs leading-relaxed text-zinc-600">
+        <p className="mt-2 text-xs leading-relaxed text-[var(--hinthar-muted)]">
           {description}
         </p>
         <div className="mt-5 flex justify-end gap-2">
@@ -36,7 +36,7 @@ export function ConfirmModal({
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="h-8 rounded-sm border border-zinc-300 px-3 font-mono text-xs uppercase hover:bg-zinc-100 disabled:opacity-50"
+            className="hinthar-btn-secondary h-9 px-4 text-xs disabled:opacity-50"
           >
             Cancel
           </button>
@@ -44,7 +44,7 @@ export function ConfirmModal({
             type="button"
             disabled={loading}
             onClick={() => void onConfirm()}
-            className="inline-flex h-8 items-center gap-1.5 rounded-sm bg-red-600 px-3 font-mono text-xs font-semibold text-white uppercase hover:bg-red-700 disabled:opacity-50"
+            className="hinthar-btn-danger inline-flex h-9 items-center gap-1.5 px-4 text-xs disabled:opacity-50"
           >
             {loading && <Loader2 className="size-3.5 animate-spin" />}
             {confirmLabel}

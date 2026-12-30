@@ -63,23 +63,23 @@ export default function TeacherStudentsPage() {
   return (
     <AdminShell title="My Students">
       <div className="mx-auto max-w-5xl space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-black/[0.07] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)]">
+        <div className="flex flex-wrap items-end justify-between gap-3 rounded-none border border-black/[0.07] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)]">
           <div>
-            <h1 className="text-lg font-bold tracking-tight text-[#1D1D1F]">My Students</h1>
-            <p className="text-xs text-[#86868B]">
+            <h1 className="text-lg font-bold tracking-tight text-[var(--hinthar-text)]">My Students</h1>
+            <p className="text-xs text-[var(--hinthar-muted)]">
               Students in subjects you are scheduled to teach. Filter by Subject first, then Level.
             </p>
           </div>
           <div className="flex flex-wrap items-end gap-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#6E6E73]">Subject</label>
+              <label className="mb-1 block text-xs font-medium text-[var(--hinthar-muted)]">Subject</label>
               <select
                 value={subjectId}
                 onChange={(e) => {
                   setSubjectId(e.target.value);
                   setLevelId("");
                 }}
-                className="min-w-44 rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-xs text-[#1D1D1F]"
+                className="min-w-44 rounded-none border border-black/[0.1] bg-white px-3 py-2 text-xs text-[var(--hinthar-text)]"
               >
                 <option value="">All Subjects</option>
                 {subjects.map((s) => (
@@ -90,12 +90,12 @@ export default function TeacherStudentsPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#6E6E73]">Level</label>
+              <label className="mb-1 block text-xs font-medium text-[var(--hinthar-muted)]">Level</label>
               <select
                 value={levelId}
                 onChange={(e) => setLevelId(e.target.value)}
                 disabled={!subjectId && levels.length === 0}
-                className="min-w-40 rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-xs text-[#1D1D1F] disabled:opacity-50"
+                className="min-w-40 rounded-none border border-black/[0.1] bg-white px-3 py-2 text-xs text-[var(--hinthar-text)] disabled:opacity-50"
               >
                 <option value="">All Levels</option>
                 {levels.map((l) => (
@@ -109,14 +109,14 @@ export default function TeacherStudentsPage() {
         </div>
 
         {error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
+          <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-4 py-3 text-xs text-red-700">
             {error}
           </div>
         )}
 
-        <div className="overflow-hidden rounded-2xl border border-black/[0.07] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)]">
+        <div className="overflow-hidden rounded-none border border-black/[0.07] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)]">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-black/[0.06] bg-[#F5F5F7] text-[11px] font-semibold uppercase text-[#6E6E73]">
+            <thead className="border-b border-black/[0.06] bg-[var(--hinthar-navy-light)] text-[11px] font-semibold uppercase text-[var(--hinthar-muted)]">
               <tr>
                 <th className="px-4 py-3">Student Code</th>
                 <th className="px-4 py-3">Name</th>
@@ -128,26 +128,26 @@ export default function TeacherStudentsPage() {
             <tbody className="divide-y divide-black/[0.05]">
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-[#86868B]">
+                  <td colSpan={5} className="px-4 py-8 text-center text-[var(--hinthar-muted)]">
                     Loading students…
                   </td>
                 </tr>
               ) : students.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-[#86868B]">
+                  <td colSpan={5} className="px-4 py-8 text-center text-[var(--hinthar-muted)]">
                     No students found for the selected subject and level.
                   </td>
                 </tr>
               ) : (
                 students.map((st) => (
                   <tr key={st.id} className="hover:bg-black/[0.015]">
-                    <td className="px-4 py-3 font-mono text-[#2E4777]">{st.studentCode}</td>
-                    <td className="px-4 py-3 font-medium text-[#1D1D1F]">
+                    <td className="px-4 py-3 font-mono text-[var(--hinthar-navy)]">{st.studentCode}</td>
+                    <td className="px-4 py-3 font-medium text-[var(--hinthar-text)]">
                       {st.user?.name || "—"}
                     </td>
-                    <td className="px-4 py-3 text-[#6E6E73]">{st.user?.email || "—"}</td>
-                    <td className="px-4 py-3 text-[#6E6E73]">{st.user?.phoneNumber || "—"}</td>
-                    <td className="px-4 py-3 text-[#6E6E73]">
+                    <td className="px-4 py-3 text-[var(--hinthar-muted)]">{st.user?.email || "—"}</td>
+                    <td className="px-4 py-3 text-[var(--hinthar-muted)]">{st.user?.phoneNumber || "—"}</td>
+                    <td className="px-4 py-3 text-[var(--hinthar-muted)]">
                       {(st.enrollments || [])
                         .map(
                           (enr) =>

@@ -48,20 +48,20 @@ export function StudentImportHistoryPanel({ studentId }: { studentId: number }) 
   }, [studentId]);
 
   return (
-    <section className="rounded-2xl border border-black/[0.08] bg-white p-5 shadow-2xs space-y-3">
+    <section className="rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-2xs space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-[#1D1D1F]">Import &amp; Change History</h3>
-        <span className="text-[11px] text-[#6E6E73]">{items.length} record(s)</span>
+        <h3 className="text-sm font-semibold text-[var(--hinthar-text)]">Import &amp; Change History</h3>
+        <span className="text-[11px] text-[var(--hinthar-muted)]">{items.length} record(s)</span>
       </div>
 
       {loading ? (
-        <p className="text-xs text-[#6E6E73]">Loading import history...</p>
+        <p className="text-xs text-[var(--hinthar-muted)]">Loading import history...</p>
       ) : items.length === 0 ? (
-        <p className="text-xs text-[#6E6E73]">No import history for this student.</p>
+        <p className="text-xs text-[var(--hinthar-muted)]">No import history for this student.</p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-black/[0.06]">
+        <div className="overflow-x-auto rounded-none border border-black/[0.06]">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-black/[0.06] bg-[#F5F5F7] text-[11px] font-semibold text-[#6E6E73]">
+            <thead className="border-b border-black/[0.06] bg-[var(--hinthar-navy-light)] text-[11px] font-semibold text-[var(--hinthar-muted)]">
               <tr>
                 <th className="px-3 py-2">Date</th>
                 <th className="px-3 py-2">Actor</th>
@@ -77,7 +77,7 @@ export function StudentImportHistoryPanel({ studentId }: { studentId: number }) 
                   : item.action;
                 return (
                   <tr key={item.id}>
-                    <td className="whitespace-nowrap px-3 py-2 text-[#6E6E73]">
+                    <td className="whitespace-nowrap px-3 py-2 text-[var(--hinthar-muted)]">
                       {new Date(item.batch.committedAt || item.createdAt).toLocaleString()}
                     </td>
                     <td className="px-3 py-2">{item.batch.importedByEmail || "-"}</td>
@@ -88,7 +88,7 @@ export function StudentImportHistoryPanel({ studentId }: { studentId: number }) 
                     <td className="px-3 py-2">
                       <Link
                         href={`/data-imports?batchId=${encodeURIComponent(item.batch.id)}`}
-                        className="inline-flex items-center gap-1.5 text-[#2E4777] hover:underline"
+                        className="inline-flex items-center gap-1.5 text-[var(--hinthar-navy)] hover:underline"
                       >
                         <span className={getStatusChipClass(item.batch.status)}>{item.batch.status}</span>
                       </Link>

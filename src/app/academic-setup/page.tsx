@@ -1474,8 +1474,8 @@ export default function AcademicSetupPage() {
 
   const surfaceClass = "bg-white text-zinc-900 border-zinc-200";
   const mutedTextClass = "text-zinc-600";
-  const inputClass = "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-zinc-900";
-  const primaryBtnClass = "rounded-md bg-zinc-900 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white hover:bg-zinc-800 disabled:opacity-50";
+  const inputClass = "w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-zinc-900";
+  const primaryBtnClass = "rounded-none bg-zinc-900 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white hover:bg-zinc-800 disabled:opacity-50";
 
   const tabs: { key: TabKey; label: string; count: number }[] = [
  { key: "students", label: "Student", count: students.length },
@@ -1579,7 +1579,7 @@ export default function AcademicSetupPage() {
          {setupHubView ? (
           <div className="space-y-4">
             {error && (
-              <div className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 max-w-6xl mx-auto">
+              <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-4 py-3 text-sm text-red-700 max-w-6xl mx-auto">
                 {error}
               </div>
             )}
@@ -1622,7 +1622,7 @@ export default function AcademicSetupPage() {
                   }}
                   aria-label="Back"
                   title="Back"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-white text-sm font-semibold text-zinc-900 hover:border-black hover:bg-zinc-100 transition"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-none border border-zinc-300 bg-white text-sm font-semibold text-zinc-900 hover:border-black hover:bg-zinc-100 transition"
                 >
                   &larr;
                 </button>
@@ -1639,7 +1639,7 @@ export default function AcademicSetupPage() {
                     key={t.key}
                     type="button"
                     onClick={(e) => openCreateDrawerFor(t.key, e)}
-                    className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition"
+                    className="rounded-none bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition"
                   >
                     + Add {t.label}
                   </button>
@@ -1660,19 +1660,19 @@ export default function AcademicSetupPage() {
                     });
                     setPromoteOpen(true);
                   }}
-                  className="rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 transition"
+                  className="rounded-none border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 transition"
                 >
                   Promote Students
                 </button>
               )}
             </div>
  {error && (
- <div className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
+ <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-4 py-3 text-sm text-red-700">
  {error}
  </div>
  )}
  {banner && (
- <div className="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+ <div className="rounded-none border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-4 py-3 text-sm text-emerald-800">
  {banner}
  </div>
  )}
@@ -1684,7 +1684,7 @@ export default function AcademicSetupPage() {
         <button
           type="button"
           onClick={() => setSelectedYearFilter("ALL")}
-          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+          className={`rounded-none px-3 py-1.5 text-xs font-semibold transition ${
             selectedYearFilter === "ALL"
               ? "bg-zinc-900 text-white"
               : "border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
@@ -1697,7 +1697,7 @@ export default function AcademicSetupPage() {
             key={yr}
             type="button"
             onClick={() => setSelectedYearFilter(yr)}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+            className={`rounded-none px-3 py-1.5 text-xs font-semibold transition ${
               selectedYearFilter === yr
                 ? "bg-zinc-900 text-white"
                 : "border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
@@ -1709,7 +1709,7 @@ export default function AcademicSetupPage() {
       </div>
     )}
 
-    <div className="w-full overflow-hidden rounded-xl border border-zinc-200 bg-white">
+    <div className="w-full overflow-hidden rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)]">
       <div className="flex items-center justify-between border-b border-zinc-200 bg-zinc-50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
         <span>Education Levels / Year Filter</span>
         <span>{activeTab === "students" ? "Students" : "Guardians"}</span>
@@ -1863,7 +1863,7 @@ export default function AcademicSetupPage() {
  <div
  role="dialog"
  aria-modal="true"
- className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-zinc-200 bg-white p-6 text-zinc-900 shadow-2xl space-y-4"
+ className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 text-zinc-900 shadow-2xl space-y-4"
  >
  <div className="flex items-center justify-between border-b border-zinc-200/60 pb-3">
  <div>
@@ -1878,7 +1878,7 @@ export default function AcademicSetupPage() {
  type="button"
  onClick={() => setDrawerOpen(false)}
  aria-label="Close modal"
- className="h-8 w-8 flex items-center justify-center rounded-md border border-zinc-300 bg-white text-sm font-medium text-zinc-700 hover:bg-zinc-100"
+ className="h-8 w-8 flex items-center justify-center rounded-none border border-zinc-300 bg-white text-sm font-medium text-zinc-700 hover:bg-zinc-100"
  >
  &times;
  </button>

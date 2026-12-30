@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
+import { ConfirmModal } from "@/components/confirm-modal";
 
 type QuestionItem = {
   id: string;
@@ -48,6 +49,7 @@ export default function AcademicAdmissionsPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [banner, setBanner] = useState("");
+  const [rejectTarget, setRejectTarget] = useState<PlacementTestItem | null>(null);
 
   const [qForm, setQForm] = useState({
     quizTitle: "",
@@ -149,8 +151,8 @@ export default function AcademicAdmissionsPage() {
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold text-[#1D1D1F]">Admissions &amp; Placement Tests</h1>
-            <p className="text-xs text-[#6E6E73]">
+            <h1 className="text-xl font-bold text-[var(--hinthar-navy)]">Admissions &amp; Placement Tests</h1>
+            <p className="text-xs text-[var(--hinthar-muted)]">
               Manage placement test questions and review submitted tests.
             </p>
           </div>
@@ -160,10 +162,8 @@ export default function AcademicAdmissionsPage() {
                 key={t}
                 type="button"
                 onClick={() => setTab(t)}
-                className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-                  tab === t
-                    ? "bg-[#2E4777] text-white"
-                    : "border border-black/[0.1] bg-white text-[#1D1D1F] hover:bg-black/[0.04]"
+                className={`px-3.5 py-1.5 text-xs ${
+                  tab === t ? "hinthar-btn-primary" : "hinthar-btn-secondary"
                 }`}
               >
                 {t === "tests" ? "Test Reviews" : "Placement Test Questions"}
@@ -173,12 +173,12 @@ export default function AcademicAdmissionsPage() {
         </div>
 
         {error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
+          <div className="border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-4 py-3 text-xs font-bold text-[var(--hinthar-red)]">
             {error}
           </div>
         )}
         {banner && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-700">
+          <div className="border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-4 py-3 text-xs font-bold text-[var(--hinthar-green)]">
             {banner}
           </div>
         )}
@@ -191,10 +191,8 @@ export default function AcademicAdmissionsPage() {
                   key={st || "ALL"}
                   type="button"
                   onClick={() => setStatusFilter(st)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                    statusFilter === st
-                      ? "bg-zinc-900 text-white"
-                      : "border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100"
+                  className={`px-3 py-1.5 text-xs ${
+                    statusFilter === st ? "hinthar-btn-primary" : "hinthar-btn-secondary"
                   }`}
                 >
                   {st || "ALL"}
@@ -202,9 +200,9 @@ export default function AcademicAdmissionsPage() {
               ))}
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-black/[0.07] bg-white shadow-sm">
+            <div className="hinthar-card overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-black/[0.06] bg-[#F5F5F7] text-[11px] font-semibold uppercase text-[#6E6E73]">
+                <thead className="border-b border-[var(--hinthar-border)] bg-[var(--hinthar-navy-light)] text-[11px] font-bold uppercase text-[var(--hinthar-navy)]">
                   <tr>
                     <th className="px-4 py-3">Applicant</th>
                     <th className="px-4 py-3">Quiz</th>
@@ -214,10 +212,10 @@ export default function AcademicAdmissionsPage() {
                     <th className="px-4 py-3 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-black/[0.05]">
+                <tbody className="divide-y divide-[var(--hinthar-border)]/70">
                   {tests.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-4 py-8 text-center text-[#86868B]">
+                      <td colSpan={6} className="px-4 py-8 text-center text-[var(--hinthar-muted)]">
                         No placement tests found.
                       </td>
                     </tr>
@@ -225,21 +223,21 @@ export default function AcademicAdmissionsPage() {
                     tests.map((t) => (
                       <tr key={t.id}>
                         <td className="px-4 py-3">
-                          <div className="font-medium text-[#1D1D1F]">{t.applicantName}</div>
-                          <div className="text-[11px] text-[#6E6E73]">{t.email}</div>
+                          <div className="font-bold text-[var(--hinthar-navy)]">{t.applicantName}</div>
+                          <div className="text-[11px] text-[var(--hinthar-muted)]">{t.email}</div>
                         </td>
                         <td className="px-4 py-3">{t.quizTitle}</td>
-                        <td className="px-4 py-3 font-mono">
+                        <td className="px-4 py-3 font-bold">
                           {t.totalScore} / {t.maxScore}
                         </td>
                         <td className="px-4 py-3">
                           <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                            className={`border px-2 py-0.5 text-[10px] font-bold ${
                               t.approvalStatus === "APPROVED"
-                                ? "bg-emerald-100 text-emerald-700"
+                                ? "border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] text-[var(--hinthar-green)]"
                                 : t.approvalStatus === "REJECTED"
-                                  ? "bg-red-100 text-red-700"
-                                  : "bg-amber-100 text-amber-700"
+                                  ? "border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] text-[var(--hinthar-red)]"
+                                  : "border-[var(--hinthar-gold)] bg-[var(--hinthar-gold-light)] text-[var(--hinthar-navy)]"
                             }`}
                           >
                             {t.approvalStatus}
@@ -250,13 +248,13 @@ export default function AcademicAdmissionsPage() {
                             type="date"
                             value={releaseDates[t.id] ?? (t.resultReleaseDate?.slice(0, 10) || "")}
                             onChange={(e) => setReleaseDates((p) => ({ ...p, [t.id]: e.target.value }))}
-                            className="w-full rounded-lg border border-zinc-200 px-2 py-1 text-[11px]"
+                            className="w-full border border-[var(--hinthar-border)] bg-white px-2 py-1 text-[11px]"
                           />
                           <input
                             placeholder="Review note"
                             value={notes[t.id] ?? (t.reviewNote || "")}
                             onChange={(e) => setNotes((p) => ({ ...p, [t.id]: e.target.value }))}
-                            className="w-full rounded-lg border border-zinc-200 px-2 py-1 text-[11px]"
+                            className="w-full border border-[var(--hinthar-border)] bg-white px-2 py-1 text-[11px]"
                           />
                         </td>
                         <td className="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
@@ -264,15 +262,15 @@ export default function AcademicAdmissionsPage() {
                             type="button"
                             disabled={busy}
                             onClick={() => void handleReviewTest(t.id, "APPROVED")}
-                            className="rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
+                            className="border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-2.5 py-1 text-xs font-bold text-[var(--hinthar-green)] hover:bg-[var(--hinthar-green)] hover:text-white disabled:opacity-50"
                           >
                             Approve
                           </button>
                           <button
                             type="button"
                             disabled={busy}
-                            onClick={() => void handleReviewTest(t.id, "REJECTED")}
-                            className="rounded-lg border border-red-300 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50"
+                            onClick={() => setRejectTarget(t)}
+                            className="border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-2.5 py-1 text-xs font-bold text-[var(--hinthar-red)] hover:bg-[var(--hinthar-red)] hover:text-white disabled:opacity-50"
                           >
                             Reject
                           </button>
@@ -290,26 +288,26 @@ export default function AcademicAdmissionsPage() {
           <div className="space-y-4">
             <form
               onSubmit={handleCreateQuestion}
-              className="grid gap-3 rounded-2xl border border-black/[0.07] bg-white p-5 shadow-sm sm:grid-cols-4"
+              className="hinthar-card grid gap-3 p-5 sm:grid-cols-4"
             >
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-medium text-[#6E6E73]">Quiz Title *</label>
+                <label className="mb-1 block text-xs font-bold text-[var(--hinthar-navy)]">Quiz Title *</label>
                 <input
                   required
                   placeholder="e.g. IGCSE English Placement"
                   value={qForm.quizTitle}
                   onChange={(e) => setQForm((p) => ({ ...p, quizTitle: e.target.value }))}
-                  className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs"
+                  className="w-full border border-[var(--hinthar-border)] bg-white px-3 py-2 text-xs"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#6E6E73]">Correct Option *</label>
+                <label className="mb-1 block text-xs font-bold text-[var(--hinthar-navy)]">Correct Option *</label>
                 <select
                   value={qForm.correctOption}
                   onChange={(e) =>
                     setQForm((p) => ({ ...p, correctOption: e.target.value as "A" | "B" | "C" | "D" }))
                   }
-                  className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs"
+                  className="w-full border border-[var(--hinthar-border)] bg-white px-3 py-2 text-xs"
                 >
                   <option value="A">A</option>
                   <option value="B">B</option>
@@ -318,34 +316,34 @@ export default function AcademicAdmissionsPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#6E6E73]">Points</label>
+                <label className="mb-1 block text-xs font-bold text-[var(--hinthar-navy)]">Points</label>
                 <input
                   type="number"
                   min={1}
                   value={qForm.points}
                   onChange={(e) => setQForm((p) => ({ ...p, points: e.target.value }))}
-                  className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs"
+                  className="w-full border border-[var(--hinthar-border)] bg-white px-3 py-2 text-xs"
                 />
               </div>
               <div className="sm:col-span-4">
-                <label className="mb-1 block text-xs font-medium text-[#6E6E73]">Question *</label>
+                <label className="mb-1 block text-xs font-bold text-[var(--hinthar-navy)]">Question *</label>
                 <input
                   required
                   value={qForm.questionText}
                   onChange={(e) => setQForm((p) => ({ ...p, questionText: e.target.value }))}
-                  className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs"
+                  className="w-full border border-[var(--hinthar-border)] bg-white px-3 py-2 text-xs"
                 />
               </div>
               {(["A", "B", "C", "D"] as const).map((opt) => {
                 const key = `option${opt}` as "optionA" | "optionB" | "optionC" | "optionD";
                 return (
                   <div key={opt}>
-                    <label className="mb-1 block text-xs font-medium text-[#6E6E73]">Option {opt} *</label>
+                    <label className="mb-1 block text-xs font-bold text-[var(--hinthar-navy)]">Option {opt} *</label>
                     <input
                       required
                       value={qForm[key]}
                       onChange={(e) => setQForm((p) => ({ ...p, [key]: e.target.value }))}
-                      className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs"
+                      className="w-full border border-[var(--hinthar-border)] bg-white px-3 py-2 text-xs"
                     />
                   </div>
                 );
@@ -353,7 +351,7 @@ export default function AcademicAdmissionsPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="sm:col-span-4 rounded-xl bg-[#2E4777] px-4 py-2 text-xs font-semibold text-white hover:bg-[#243960] disabled:opacity-50"
+                className="hinthar-btn-primary sm:col-span-4 px-4 py-2 text-xs disabled:opacity-50"
               >
                 + Add Quiz Question
               </button>
@@ -363,8 +361,8 @@ export default function AcademicAdmissionsPage() {
               <button
                 type="button"
                 onClick={() => setQuizFilter("")}
-                className={`rounded-lg px-3 py-1 text-xs font-semibold ${
-                  !quizFilter ? "bg-zinc-900 text-white" : "border border-zinc-200 bg-white text-zinc-700"
+                className={`px-3 py-1 text-xs ${
+                  !quizFilter ? "hinthar-btn-primary" : "hinthar-btn-secondary"
                 }`}
               >
                 All Quizzes ({quizzes.length})
@@ -374,8 +372,8 @@ export default function AcademicAdmissionsPage() {
                   key={qz}
                   type="button"
                   onClick={() => setQuizFilter(qz)}
-                  className={`rounded-lg px-3 py-1 text-xs font-semibold ${
-                    quizFilter === qz ? "bg-zinc-900 text-white" : "border border-zinc-200 bg-white text-zinc-700"
+                  className={`px-3 py-1 text-xs ${
+                    quizFilter === qz ? "hinthar-btn-primary" : "hinthar-btn-secondary"
                   }`}
                 >
                   {qz}
@@ -383,9 +381,9 @@ export default function AcademicAdmissionsPage() {
               ))}
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-black/[0.07] bg-white shadow-sm">
+            <div className="hinthar-card overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-black/[0.06] bg-[#F5F5F7] text-[11px] font-semibold uppercase text-[#6E6E73]">
+                <thead className="border-b border-[var(--hinthar-border)] bg-[var(--hinthar-navy-light)] text-[11px] font-bold uppercase text-[var(--hinthar-navy)]">
                   <tr>
                     <th className="px-4 py-3">Quiz</th>
                     <th className="px-4 py-3">Question</th>
@@ -393,22 +391,22 @@ export default function AcademicAdmissionsPage() {
                     <th className="px-4 py-3 text-right">Pts</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-black/[0.05]">
+                <tbody className="divide-y divide-[var(--hinthar-border)]/70">
                   {questions.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="px-4 py-8 text-center text-[#86868B]">
+                      <td colSpan={4} className="px-4 py-8 text-center text-[var(--hinthar-muted)]">
                         No quiz questions created yet.
                       </td>
                     </tr>
                   ) : (
                     questions.map((q) => (
                       <tr key={q.id}>
-                        <td className="px-4 py-3 font-medium text-[#2E4777]">{q.quizTitle}</td>
-                        <td className="px-4 py-3 font-medium text-[#1D1D1F]">{q.questionText}</td>
-                        <td className="px-4 py-3 text-[#6E6E73]">
+                        <td className="px-4 py-3 font-bold text-[var(--hinthar-navy)]">{q.quizTitle}</td>
+                        <td className="px-4 py-3 font-bold text-[var(--hinthar-text)]">{q.questionText}</td>
+                        <td className="px-4 py-3 text-[var(--hinthar-muted)]">
                           A: {q.optionA} · B: {q.optionB} · C: {q.optionC} · D: {q.optionD}
                         </td>
-                        <td className="px-4 py-3 text-right font-mono">{q.points}</td>
+                        <td className="px-4 py-3 text-right font-bold">{q.points}</td>
                       </tr>
                     ))
                   )}
@@ -418,6 +416,21 @@ export default function AcademicAdmissionsPage() {
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        open={Boolean(rejectTarget)}
+        title="Reject placement test?"
+        description={`Rejecting ${rejectTarget?.applicantName || "this applicant"}'s placement test prevents enrollment progression.`}
+        confirmLabel="Confirm Reject"
+        loading={busy}
+        onCancel={() => setRejectTarget(null)}
+        onConfirm={async () => {
+          const target = rejectTarget;
+          setRejectTarget(null);
+          if (!target) return;
+          await handleReviewTest(target.id, "REJECTED");
+        }}
+      />
     </AdminShell>
   );
 }

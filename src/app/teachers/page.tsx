@@ -214,7 +214,7 @@ export default function TeachersPage() {
   }
 
   const inputClass =
-    "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-zinc-900";
+    "w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-zinc-900";
 
   return (
     <AdminShell title="Teachers">
@@ -226,13 +226,13 @@ export default function TeachersPage() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search teachers..."
             aria-label="Search teachers"
-            className="h-9 w-64 rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-zinc-900"
+            className="h-9 w-64 rounded-none border border-zinc-300 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-zinc-900"
           />
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={openCreateModal}
-              className="rounded-lg bg-[#2E4777] px-4 py-2 text-xs font-semibold text-white hover:bg-[#243960] transition"
+              className="rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--hinthar-navy-hover)] transition"
             >
               + Create Teacher
             </button>
@@ -240,17 +240,17 @@ export default function TeachersPage() {
         </div>
 
         {error && (
-          <div className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-4 py-3 text-sm text-red-700">
             {error}
           </div>
         )}
         {banner && (
-          <div className="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          <div className="rounded-none border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-4 py-3 text-sm text-emerald-800">
             {banner}
           </div>
         )}
 
-        <div className="rounded-xl border border-zinc-200 bg-white text-zinc-900 overflow-x-auto">
+        <div className="rounded-none border border-zinc-200 bg-white text-zinc-900 overflow-x-auto">
           <table className="w-full text-left text-[13px] font-sans tabular-nums">
             <thead className="border-b border-zinc-200 text-[11px] font-medium tracking-[0.06em] uppercase text-zinc-600">
               <tr>
@@ -337,7 +337,7 @@ export default function TeachersPage() {
             <div
               role="dialog"
               aria-modal="true"
-              className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-zinc-200 bg-white p-6 text-zinc-900 shadow-2xl space-y-4"
+              className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 text-zinc-900 shadow-2xl space-y-4"
             >
               <div className="flex items-center justify-between border-b border-zinc-200/60 pb-3">
                 <div>
@@ -350,7 +350,7 @@ export default function TeachersPage() {
                   type="button"
                   onClick={() => setModalOpen(false)}
                   aria-label="Close modal"
-                  className="h-8 w-8 flex items-center justify-center rounded-md border border-zinc-300 bg-white text-sm font-medium text-zinc-700 hover:bg-zinc-100"
+                  className="h-8 w-8 flex items-center justify-center rounded-none border border-zinc-300 bg-white text-sm font-medium text-zinc-700 hover:bg-zinc-100"
                 >
                   &times;
                 </button>
@@ -427,14 +427,14 @@ export default function TeachersPage() {
                   <button
                     type="button"
                     onClick={() => setModalOpen(false)}
-                    className="rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm text-zinc-900 hover:bg-zinc-100"
+                    className="rounded-none border border-zinc-300 bg-white px-4 py-2 text-sm text-zinc-900 hover:bg-zinc-100"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="rounded-md bg-zinc-900 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white hover:bg-zinc-800 disabled:opacity-50"
+                    className="rounded-none bg-zinc-900 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white hover:bg-zinc-800 disabled:opacity-50"
                   >
                     {saving ? "Saving..." : editingId !== null ? "Save Teacher" : "+ Create Teacher"}
                   </button>

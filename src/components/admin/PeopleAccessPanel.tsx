@@ -16,31 +16,31 @@ export interface PeopleAccessPanelData {
 
 export function PeopleAccessPanel({ data }: { data: PeopleAccessPanelData }) {
   return (
-    <div className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-sm space-y-4">
+    <div className="rounded-none border border-black/[0.06] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-[#1D1D1F]">People &amp; Access</h3>
-          <p className="text-xs text-[#6E6E73]">
+          <h3 className="text-sm font-semibold text-[var(--hinthar-text)]">People &amp; Access</h3>
+          <p className="text-xs text-[var(--hinthar-muted)]">
             {data.activeStaff} active · {data.invitedStaff} invited · {data.rolesCount} roles
           </p>
         </div>
         <div className="flex items-center gap-2">
           <Link
             href="/people/roles"
-            className="rounded-xl border border-black/[0.08] bg-[#F5F5F7] px-3 py-1.5 text-xs font-medium text-[#1D1D1F] hover:bg-black/[0.06]"
+            className="rounded-none border border-black/[0.08] bg-[var(--hinthar-navy-light)] px-3 py-1.5 text-xs font-medium text-[var(--hinthar-text)] hover:bg-black/[0.06]"
           >
             Roles
           </Link>
           <Link
             href="/people/audit-log"
-            className="rounded-xl border border-black/[0.08] bg-[#F5F5F7] px-3 py-1.5 text-xs font-medium text-[#1D1D1F] hover:bg-black/[0.06]"
+            className="rounded-none border border-black/[0.08] bg-[var(--hinthar-navy-light)] px-3 py-1.5 text-xs font-medium text-[var(--hinthar-text)] hover:bg-black/[0.06]"
           >
             Audit Log
           </Link>
           {data.canInvite && (
             <Link
               href="/people/staff"
-              className="rounded-xl bg-[#2E4777] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#243960]"
+              className="rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--hinthar-navy-hover)]"
             >
               Invite Staff
             </Link>
@@ -49,17 +49,17 @@ export function PeopleAccessPanel({ data }: { data: PeopleAccessPanelData }) {
       </div>
 
       <div className="border-t border-black/[0.05] pt-3">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--hinthar-muted)]">
           Recent Audit Activity
         </p>
         {data.recentLogs.length === 0 ? (
-          <p className="mt-2 text-xs text-[#6E6E73]">No recent security events.</p>
+          <p className="mt-2 text-xs text-[var(--hinthar-muted)]">No recent security events.</p>
         ) : (
           <ul className="mt-2 divide-y divide-black/[0.04] text-xs">
             {data.recentLogs.map((log) => (
               <li key={log.id} className="flex items-center justify-between gap-3 py-2">
-                <span className="font-mono font-semibold text-[#1D1D1F]">{log.action}</span>
-                <span className="text-[#6E6E73]">
+                <span className="font-mono font-semibold text-[var(--hinthar-text)]">{log.action}</span>
+                <span className="text-[var(--hinthar-muted)]">
                   {log.actorEmail ?? "System"} · {log.createdAt}
                 </span>
               </li>

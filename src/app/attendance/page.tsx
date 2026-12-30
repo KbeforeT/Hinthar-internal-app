@@ -77,10 +77,10 @@ const MONTH_NAMES = [
 ];
 
 function pctClass(pct: number | null) {
-  if (pct === null) return { text: "text-[#86868B]", bar: "bg-zinc-300" };
+  if (pct === null) return { text: "text-[var(--hinthar-muted)]", bar: "bg-zinc-300" };
   if (pct >= 0.9) return { text: "text-[#248A3D]", bar: "bg-[#34C759]" };
   if (pct >= 0.75) return { text: "text-[#B26A00]", bar: "bg-[#FF9500]" };
-  return { text: "text-[#D70015]", bar: "bg-[#FF3B30]" };
+  return { text: "text-[var(--hinthar-red)]", bar: "bg-[var(--hinthar-red)]" };
 }
 
 export default function AttendancePage() {
@@ -274,17 +274,17 @@ export default function AttendancePage() {
         {!selectedBatch && !selectedCohort && (
           <div className="space-y-4">
             <div>
-              <h2 className="text-base font-semibold text-[#1D1D1F]">Select Batch</h2>
+              <h2 className="text-base font-semibold text-[var(--hinthar-text)]">Select Batch</h2>
             </div>
 
             {loadingCohorts && years.length === 0 ? (
-              <p className="py-8 text-center font-mono text-xs text-[#86868B]">Loading batches…</p>
+              <p className="py-8 text-center font-mono text-xs text-[var(--hinthar-muted)]">Loading batches…</p>
             ) : years.length === 0 ? (
-              <div className="rounded-2xl border border-black/[0.07] bg-white p-6 text-center text-sm text-[#86868B]">
+              <div className="rounded-none border border-black/[0.07] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 text-center text-sm text-[var(--hinthar-muted)]">
                 No batches found.
               </div>
             ) : (
-              <div className="overflow-hidden rounded-2xl border border-black/[0.07] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)] divide-y divide-black/[0.06]">
+              <div className="overflow-hidden rounded-none border border-black/[0.07] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)] divide-y divide-black/[0.06]">
                 {years.map((y) => (
                   <button
                     key={y.id}
@@ -298,9 +298,9 @@ export default function AttendancePage() {
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[15px] font-semibold text-[#1D1D1F]">{y.label}</span>
+                        <span className="text-[15px] font-semibold text-[var(--hinthar-text)]">{y.label}</span>
                         {y.batchSeries && (
-                          <span className="rounded-full bg-[#2E4777]/10 px-2.5 py-0.5 text-xs font-medium text-[#2E4777]">
+                          <span className="rounded-full bg-[var(--hinthar-navy)]/10 px-2.5 py-0.5 text-xs font-medium text-[var(--hinthar-navy)]">
                             {y.batchSeries}
                           </span>
                         )}
@@ -311,12 +311,12 @@ export default function AttendancePage() {
                         )}
                       </div>
                       {y.startDate && y.endDate && (
-                        <p className="mt-0.5 text-xs text-[#86868B]">
+                        <p className="mt-0.5 text-xs text-[var(--hinthar-muted)]">
                           {y.startDate} &rarr; {y.endDate}
                         </p>
                       )}
                     </div>
-                    <span className="text-lg text-[#86868B]">&rsaquo;</span>
+                    <span className="text-lg text-[var(--hinthar-muted)]">&rsaquo;</span>
                   </button>
                 ))}
               </div>
@@ -335,15 +335,15 @@ export default function AttendancePage() {
                   setSelectedBatch(null);
                   setSelectedYearId("");
                 }}
-                className="flex h-8 w-8 items-center justify-center rounded-xl border border-black/[0.08] bg-white text-sm text-[#1D1D1F] shadow-2xs hover:bg-black/[0.04]"
+                className="flex h-8 w-8 items-center justify-center rounded-none border border-black/[0.08] bg-white text-sm text-[var(--hinthar-text)] shadow-2xs hover:bg-black/[0.04]"
               >
                 &larr;
               </button>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-base font-semibold text-[#1D1D1F]">{selectedBatch.label}</h2>
+                  <h2 className="text-base font-semibold text-[var(--hinthar-text)]">{selectedBatch.label}</h2>
                   {selectedBatch.batchSeries && (
-                    <span className="rounded-full bg-[#2E4777]/10 px-2.5 py-0.5 text-xs font-medium text-[#2E4777]">
+                    <span className="rounded-full bg-[var(--hinthar-navy)]/10 px-2.5 py-0.5 text-xs font-medium text-[var(--hinthar-navy)]">
                       {selectedBatch.batchSeries}
                     </span>
                   )}
@@ -352,9 +352,9 @@ export default function AttendancePage() {
             </div>
 
             {loadingCohorts ? (
-              <p className="py-8 text-center font-mono text-xs text-[#86868B]">Loading classes…</p>
+              <p className="py-8 text-center font-mono text-xs text-[var(--hinthar-muted)]">Loading classes…</p>
             ) : cohorts.length === 0 ? (
-              <div className="rounded-2xl border border-black/[0.07] bg-white p-6 text-center text-sm text-[#86868B]">
+              <div className="rounded-none border border-black/[0.07] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-6 text-center text-sm text-[var(--hinthar-muted)]">
                 No classes found.
               </div>
             ) : (
@@ -392,15 +392,15 @@ export default function AttendancePage() {
                     setMonthDays([]);
                     setLiveData(null);
                   }}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-black/[0.08] bg-white text-sm text-[#1D1D1F] shadow-2xs hover:bg-black/[0.04]"
+                  className="flex h-8 w-8 items-center justify-center rounded-none border border-black/[0.08] bg-white text-sm text-[var(--hinthar-text)] shadow-2xs hover:bg-black/[0.04]"
                 >
                   &larr;
                 </button>
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-base font-semibold text-[#1D1D1F]">Class {selectedCohort.title}</h2>
+                    <h2 className="text-base font-semibold text-[var(--hinthar-text)]">Class {selectedCohort.title}</h2>
                     {selectedCohort.level && (
-                      <span className="rounded-full bg-black/[0.05] px-2.5 py-0.5 text-xs font-medium text-[#1D1D1F]">
+                      <span className="rounded-full bg-black/[0.05] px-2.5 py-0.5 text-xs font-medium text-[var(--hinthar-text)]">
                         {selectedCohort.level.title}
                       </span>
                     )}
@@ -408,17 +408,17 @@ export default function AttendancePage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 rounded-xl bg-black/[0.05] p-1">
+              <div className="flex items-center gap-1.5 rounded-none bg-black/[0.05] p-1">
                 <button
                   type="button"
                   onClick={() => {
                     setCohortTab("month");
                     if (monthValue) void loadMonthSessions(selectedCohort.id, monthValue);
                   }}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`rounded-none px-3 py-1.5 text-xs font-semibold transition ${
                     cohortTab === "month"
-                      ? "bg-white text-[#1D1D1F] shadow-2xs"
-                      : "text-[#86868B] hover:text-[#1D1D1F]"
+                      ? "bg-white text-[var(--hinthar-text)] shadow-2xs"
+                      : "text-[var(--hinthar-muted)] hover:text-[var(--hinthar-text)]"
                   }`}
                 >
                   Month Entry
@@ -429,10 +429,10 @@ export default function AttendancePage() {
                     setCohortTab("live");
                     void loadLiveAttendance(selectedCohort.id, liveMonth);
                   }}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`rounded-none px-3 py-1.5 text-xs font-semibold transition ${
                     cohortTab === "live"
-                      ? "bg-white text-[#1D1D1F] shadow-2xs"
-                      : "text-[#86868B] hover:text-[#1D1D1F]"
+                      ? "bg-white text-[var(--hinthar-text)] shadow-2xs"
+                      : "text-[var(--hinthar-muted)] hover:text-[var(--hinthar-text)]"
                   }`}
                 >
                   Current Attendance
@@ -441,10 +441,10 @@ export default function AttendancePage() {
             </div>
 
             {cohortTab === "month" && (
-              <div className="rounded-2xl border border-black/[0.07] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)] space-y-4">
+              <div className="rounded-none border border-black/[0.07] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#86868B] mb-1">
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--hinthar-muted)] mb-1">
                       Target Month
                     </label>
                     <select
@@ -453,7 +453,7 @@ export default function AttendancePage() {
                         setMonthValue(e.target.value);
                         void loadMonthSessions(selectedCohort.id, e.target.value);
                       }}
-                      className="rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#1D1D1F]"
+                      className="rounded-none border border-black/[0.1] bg-white px-3 py-2 text-sm text-[var(--hinthar-text)]"
                     >
                       {monthOptions.map((m) => (
                         <option key={m.value} value={m.value}>
@@ -463,7 +463,7 @@ export default function AttendancePage() {
                     </select>
                   </div>
 
-                  <div className="rounded-xl bg-[#F5F5F7] px-4 py-2.5 text-xs font-semibold text-[#1D1D1F] tabular-nums">
+                  <div className="rounded-none bg-[var(--hinthar-navy-light)] px-4 py-2.5 text-xs font-semibold text-[var(--hinthar-text)] tabular-nums">
                     {monthLoading
                       ? "Loading…"
                       : `${monthStats.sessions} sessions · ${monthStats.absences} absences · ${monthStats.cancelled} cancelled`}
@@ -471,7 +471,7 @@ export default function AttendancePage() {
                 </div>
 
                 {!monthLoading && monthDays.length === 0 && (
-                  <p className="py-6 text-center text-xs text-[#86868B]">
+                  <p className="py-6 text-center text-xs text-[var(--hinthar-muted)]">
                     No sessions found for Class {selectedCohort.title} in this month.
                   </p>
                 )}
@@ -480,8 +480,8 @@ export default function AttendancePage() {
                   {monthDays.map((day, dIdx) => {
                     const allSkipped = day.sessions.every((s) => s.skip);
                     return (
-                      <div key={day.date} className="overflow-hidden rounded-2xl border border-black/[0.08]">
-                        <div className="flex items-center justify-between bg-[#F5F5F7] px-4 py-2.5 text-xs font-semibold text-[#1D1D1F]">
+                      <div key={day.date} className="overflow-hidden rounded-none border border-black/[0.08]">
+                        <div className="flex items-center justify-between bg-[var(--hinthar-navy-light)] px-4 py-2.5 text-xs font-semibold text-[var(--hinthar-text)]">
                           <span>
                             {day.weekday.slice(0, 3)}, {day.date.slice(8)}/{day.date.slice(5, 7)}
                           </span>
@@ -496,7 +496,7 @@ export default function AttendancePage() {
                                 )
                               );
                             }}
-                            className="text-xs font-semibold text-[#2E4777] hover:underline"
+                            className="text-xs font-semibold text-[var(--hinthar-navy)] hover:underline"
                           >
                             {allSkipped ? "Restore day" : "No class today"}
                           </button>
@@ -517,12 +517,12 @@ export default function AttendancePage() {
                                   <div>
                                     <div
                                       className={`text-sm font-semibold ${
-                                        s.skip ? "line-through text-[#86868B]" : "text-[#1D1D1F]"
+                                        s.skip ? "line-through text-[var(--hinthar-muted)]" : "text-[var(--hinthar-text)]"
                                       }`}
                                     >
                                       {s.startTime} — {s.subject} {s.combined ? "(Combined)" : ""}
                                     </div>
-                                    <div className="text-[11px] text-[#86868B]">
+                                    <div className="text-[11px] text-[var(--hinthar-muted)]">
                                       {s.combined ? `${s.majorsKey} · ` : ""}
                                       {s.roster.length} students
                                     </div>
@@ -535,7 +535,7 @@ export default function AttendancePage() {
                                     ) : (
                                       <>
                                         {s.wasEntered && (
-                                          <span className="rounded-full bg-[#2E4777]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#2E4777]">
+                                          <span className="rounded-full bg-[var(--hinthar-navy)]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--hinthar-navy)]">
                                             Entered
                                           </span>
                                         )}
@@ -547,7 +547,7 @@ export default function AttendancePage() {
                                         <span
                                           className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                                             ab > 0
-                                              ? "bg-[#FF3B30]/15 text-[#D70015]"
+                                              ? "bg-[var(--hinthar-red)]/15 text-[var(--hinthar-red)]"
                                               : lv > 0
                                                 ? "bg-[#FF9500]/15 text-[#B25000]"
                                                 : "bg-[#34C759]/20 text-[#248A3D]"
@@ -561,10 +561,10 @@ export default function AttendancePage() {
                                 </div>
 
                                 {isOpen && (
-                                  <div className="bg-[#F5F5F7]/50 px-4 pb-3 pt-1.5 space-y-1.5">
+                                  <div className="bg-[var(--hinthar-navy-light)]/50 px-4 pb-3 pt-1.5 space-y-1.5">
                                     {!s.skip &&
                                       (s.roster.length === 0 ? (
-                                        <p className="text-xs text-[#86868B]">
+                                        <p className="text-xs text-[var(--hinthar-muted)]">
                                           No active students take this subject.
                                         </p>
                                       ) : (
@@ -574,18 +574,18 @@ export default function AttendancePage() {
                                             className="flex items-center justify-between py-1"
                                           >
                                             <div>
-                                              <span className="text-xs font-medium text-[#1D1D1F]">
+                                              <span className="text-xs font-medium text-[var(--hinthar-text)]">
                                                 {r.name}
                                               </span>
                                               {r.className && (
-                                                <span className="ml-2 text-[11px] text-[#86868B]">
+                                                <span className="ml-2 text-[11px] text-[var(--hinthar-muted)]">
                                                   {r.className}
                                                 </span>
                                               )}
                                             </div>
                                             <div
                                               onClick={(ev) => ev.stopPropagation()}
-                                              className="inline-flex rounded-full border border-black/[0.08] bg-white p-0.5 shadow-2xs"
+                                              className="inline-flex rounded-full border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-0.5 shadow-2xs"
                                             >
                                               {(
                                                 [
@@ -602,7 +602,7 @@ export default function AttendancePage() {
                                                   {
                                                     value: "ABSENT" as const,
                                                     label: "Absent",
-                                                    activeCls: "bg-[#FF3B30]/15 text-[#D70015]",
+                                                    activeCls: "bg-[var(--hinthar-red)]/15 text-[var(--hinthar-red)]",
                                                   },
                                                 ]
                                               ).map((opt) => {
@@ -643,7 +643,7 @@ export default function AttendancePage() {
                                                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition ${
                                                       active
                                                         ? opt.activeCls
-                                                        : "text-[#86868B] hover:text-[#1D1D1F]"
+                                                        : "text-[var(--hinthar-muted)] hover:text-[var(--hinthar-text)]"
                                                     }`}
                                                   >
                                                     {opt.label}
@@ -670,7 +670,7 @@ export default function AttendancePage() {
                                           )
                                         );
                                       }}
-                                      className="pt-1 text-xs font-semibold text-[#2E4777] hover:underline"
+                                      className="pt-1 text-xs font-semibold text-[var(--hinthar-navy)] hover:underline"
                                     >
                                       {s.skip ? "Restore this session" : "Cancel this session"}
                                     </button>
@@ -687,10 +687,10 @@ export default function AttendancePage() {
 
                 {monthBanner && (
                   <div
-                    className={`rounded-xl px-3.5 py-2.5 text-xs font-medium ${
+                    className={`rounded-none px-3.5 py-2.5 text-xs font-medium ${
                       monthBanner.ok
                         ? "bg-[#34C759]/15 text-[#248A3D]"
-                        : "bg-[#FF3B30]/15 text-[#D70015]"
+                        : "bg-[var(--hinthar-red)]/15 text-[var(--hinthar-red)]"
                     }`}
                   >
                     {monthBanner.text}
@@ -701,7 +701,7 @@ export default function AttendancePage() {
                   type="button"
                   disabled={monthLoading || monthDays.length === 0}
                   onClick={() => setMonthConfirmOpen(true)}
-                  className="w-full rounded-xl bg-[#2E4777] py-3 text-sm font-semibold text-white hover:bg-[#243960] disabled:opacity-50"
+                  className="w-full rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] py-3 text-sm font-semibold text-white hover:bg-[var(--hinthar-navy-hover)] disabled:opacity-50"
                 >
                   Save Whole Month
                 </button>
@@ -709,9 +709,9 @@ export default function AttendancePage() {
             )}
 
             {cohortTab === "live" && (
-              <div className="rounded-2xl border border-black/[0.07] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)] space-y-4">
+              <div className="rounded-none border border-black/[0.07] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_16px_rgba(0,0,0,0.03)] space-y-4">
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#86868B] mb-1">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--hinthar-muted)] mb-1">
                     Month
                   </label>
                   <select
@@ -720,7 +720,7 @@ export default function AttendancePage() {
                       setLiveMonth(e.target.value);
                       void loadLiveAttendance(selectedCohort.id, e.target.value);
                     }}
-                    className="rounded-xl border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#1D1D1F]"
+                    className="rounded-none border border-black/[0.1] bg-white px-3 py-2 text-sm text-[var(--hinthar-text)]"
                   >
                     <option value="ALL">Overall (All Time)</option>
                     {monthOptions.map((m) => (
@@ -732,14 +732,14 @@ export default function AttendancePage() {
                 </div>
 
                 {liveLoading ? (
-                  <p className="py-4 text-center text-xs text-[#86868B]">Loading…</p>
+                  <p className="py-4 text-center text-xs text-[var(--hinthar-muted)]">Loading…</p>
                 ) : !liveData || liveData.rows.length === 0 ? (
-                  <p className="py-4 text-center text-xs text-[#86868B]">
+                  <p className="py-4 text-center text-xs text-[var(--hinthar-muted)]">
                     No active students in this class.
                   </p>
                 ) : (
                   <>
-                    <div className="rounded-2xl bg-gradient-to-br from-[#2E4777] to-[#5856D6] p-5 text-center text-white shadow-sm">
+                    <div className="rounded-none bg-gradient-to-br from-[var(--hinthar-navy)] to-[#5856D6] p-5 text-center text-white shadow-sm">
                       <div className="text-3xl font-bold tabular-nums">
                         {liveData.avgPresentPct === null
                           ? "—"
@@ -759,7 +759,7 @@ export default function AttendancePage() {
                         return (
                           <div key={r.studentId} className="py-3">
                             <div className="mb-1.5 flex items-baseline justify-between">
-                              <span className="text-sm font-semibold text-[#1D1D1F]">{r.name}</span>
+                              <span className="text-sm font-semibold text-[var(--hinthar-text)]">{r.name}</span>
                               <span className={`text-sm font-bold ${cls.text}`}>
                                 {r.presentPct === null
                                   ? "No data"
@@ -774,7 +774,7 @@ export default function AttendancePage() {
                                 }}
                               />
                             </div>
-                            <div className="mt-1 text-[11px] text-[#86868B]">
+                            <div className="mt-1 text-[11px] text-[var(--hinthar-muted)]">
                               Total {r.total} · Present {r.present} · On Leave {r.leave ?? 0} · Absent {r.absent}
                             </div>
                           </div>
@@ -797,10 +797,10 @@ export default function AttendancePage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl border border-black/[0.08] bg-white p-5 shadow-2xl space-y-3"
+            className="w-full max-w-md rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-2xl space-y-3"
           >
-            <h3 className="text-base font-semibold text-[#1D1D1F]">Save this month?</h3>
-            <p className="text-xs text-[#86868B]">
+            <h3 className="text-base font-semibold text-[var(--hinthar-text)]">Save this month?</h3>
+            <p className="text-xs text-[var(--hinthar-muted)]">
               Class {selectedCohort.title} — {monthValue}: {monthStats.sessions} sessions,{" "}
               {monthStats.absences} absences
               {monthStats.cancelled ? `, ${monthStats.cancelled} cancelled` : ""}. Save?
@@ -809,14 +809,14 @@ export default function AttendancePage() {
               type="button"
               disabled={monthSaving}
               onClick={() => void handleMonthSave()}
-              className="w-full rounded-xl bg-[#2E4777] py-3 text-sm font-semibold text-white hover:bg-[#243960] disabled:opacity-50"
+              className="w-full rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] py-3 text-sm font-semibold text-white hover:bg-[var(--hinthar-navy-hover)] disabled:opacity-50"
             >
               {monthSaving ? "Saving…" : "Yes, Save"}
             </button>
             <button
               type="button"
               onClick={() => setMonthConfirmOpen(false)}
-              className="w-full py-2 text-xs font-medium text-[#86868B] hover:text-[#1D1D1F]"
+              className="w-full py-2 text-xs font-medium text-[var(--hinthar-muted)] hover:text-[var(--hinthar-text)]"
             >
               Go Back
             </button>

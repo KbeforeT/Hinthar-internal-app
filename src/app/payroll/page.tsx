@@ -185,13 +185,13 @@ export default function PayrollPage() {
       <div className="mb-4 flex justify-end">
         <Link
           href="/teaching-hours"
-          className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-[#2E4777] hover:bg-zinc-50"
+          className="rounded-none border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-[var(--hinthar-navy)] hover:bg-zinc-50"
         >
           View teaching hours &rarr;
         </Link>
       </div>
 
-      <section className="mb-5 space-y-4 rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm">
+      <section className="mb-5 space-y-4 rounded-none border border-zinc-200/80 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm">
         <div>
           <h3 className="text-sm font-semibold text-zinc-900">Teacher Rates &amp; Payroll</h3>
           <p className="text-xs text-zinc-500">
@@ -200,12 +200,12 @@ export default function PayrollPage() {
         </div>
 
         {error && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          <div className="rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-3 py-2 text-xs text-red-700">
             {error}
           </div>
         )}
         {banner && (
-          <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+          <div className="rounded-none border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-3 py-2 text-xs text-emerald-700">
             {banner}
           </div>
         )}
@@ -217,7 +217,7 @@ export default function PayrollPage() {
               required
               value={rateForm.teacherId}
               onChange={(e) => setRateForm((p) => ({ ...p, teacherId: e.target.value }))}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs"
+              className="w-full rounded-none border border-zinc-300 bg-white px-3 py-1.5 text-xs"
             >
               <option value="">-- Teacher --</option>
               {teachers.map((t) => (
@@ -233,7 +233,7 @@ export default function PayrollPage() {
               required
               value={rateForm.levelId}
               onChange={(e) => setRateForm((p) => ({ ...p, levelId: e.target.value }))}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs"
+              className="w-full rounded-none border border-zinc-300 bg-white px-3 py-1.5 text-xs"
             >
               <option value="">-- Level --</option>
               {levels.map((l) => (
@@ -251,13 +251,13 @@ export default function PayrollPage() {
               required
               value={rateForm.hourlyRate}
               onChange={(e) => setRateForm((p) => ({ ...p, hourlyRate: e.target.value }))}
-              className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-xs"
+              className="w-full rounded-none border border-zinc-300 px-3 py-1.5 text-xs"
             />
           </div>
           <button
             type="submit"
             disabled={busy}
-            className="rounded-lg bg-[#2E4777] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#243960] disabled:opacity-50"
+            className="rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--hinthar-navy-hover)] disabled:opacity-50"
           >
             Save Rate
           </button>
@@ -270,7 +270,7 @@ export default function PayrollPage() {
               required
               value={genForm.teacherId}
               onChange={(e) => setGenForm((p) => ({ ...p, teacherId: e.target.value }))}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs"
+              className="w-full rounded-none border border-zinc-300 bg-white px-3 py-1.5 text-xs"
             >
               <option value="">-- Teacher --</option>
               {teachers.map((t) => (
@@ -287,7 +287,7 @@ export default function PayrollPage() {
               required
               value={genForm.payPeriodStart}
               onChange={(e) => setGenForm((p) => ({ ...p, payPeriodStart: e.target.value }))}
-              className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-xs"
+              className="w-full rounded-none border border-zinc-300 px-3 py-1.5 text-xs"
             />
           </div>
           <div>
@@ -297,7 +297,7 @@ export default function PayrollPage() {
               required
               value={genForm.payPeriodEnd}
               onChange={(e) => setGenForm((p) => ({ ...p, payPeriodEnd: e.target.value }))}
-              className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-xs"
+              className="w-full rounded-none border border-zinc-300 px-3 py-1.5 text-xs"
             />
           </div>
           <div className="flex gap-2">
@@ -305,14 +305,14 @@ export default function PayrollPage() {
               type="button"
               disabled={busy}
               onClick={() => void handleConfirmHours()}
-              className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-100 disabled:opacity-50"
+              className="flex-1 rounded-none border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-100 disabled:opacity-50"
             >
               Confirm Hours
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="flex-1 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
+              className="flex-1 rounded-none bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
             >
               Generate Payroll
             </button>
@@ -320,7 +320,7 @@ export default function PayrollPage() {
         </form>
 
         <div className="grid gap-4 lg:grid-cols-2 pt-2">
-          <div className="overflow-hidden rounded-xl border border-zinc-200/80">
+          <div className="overflow-hidden rounded-none border border-zinc-200/80">
             <div className="border-b border-zinc-200 bg-zinc-50 px-3 py-2 text-[11px] font-semibold uppercase text-zinc-500">
               Active Rates ({rates.length})
             </div>
@@ -349,7 +349,7 @@ export default function PayrollPage() {
             </table>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-zinc-200/80">
+          <div className="overflow-hidden rounded-none border border-zinc-200/80">
             <div className="border-b border-zinc-200 bg-zinc-50 px-3 py-2 text-[11px] font-semibold uppercase text-zinc-500">
               Generated Payroll ({payrolls.length})
             </div>
@@ -387,7 +387,7 @@ export default function PayrollPage() {
                             type="button"
                             disabled={busy}
                             onClick={() => void handleMarkPaid(p.id)}
-                            className="rounded border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
+                            className="rounded border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-2 py-0.5 text-[10px] font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
                           >
                             Mark PAID
                           </button>

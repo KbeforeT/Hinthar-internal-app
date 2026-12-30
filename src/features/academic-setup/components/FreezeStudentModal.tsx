@@ -48,7 +48,7 @@ export function FreezeStudentModal({
             leftNote: form.leftNote.trim(),
           });
         }}
-        className="w-full max-w-md space-y-4 rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl"
+        className="w-full max-w-md space-y-4 rounded-none border border-zinc-200 bg-white p-6 shadow-2xl"
       >
         <div className="flex items-start justify-between border-b border-zinc-200 pb-3">
           <div>
@@ -76,7 +76,7 @@ export function FreezeStudentModal({
             required
             value={form.leftAt}
             onChange={(e) => setForm({ ...form, leftAt: e.target.value })}
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+            className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
           />
         </div>
 
@@ -88,7 +88,7 @@ export function FreezeStudentModal({
             value={form.leftReason}
             onChange={(e) => setForm({ ...form, leftReason: e.target.value })}
             placeholder="e.g. Family relocated to Mandalay"
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+            className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
           />
         </div>
 
@@ -100,7 +100,7 @@ export function FreezeStudentModal({
             value={form.leftNote}
             onChange={(e) => setForm({ ...form, leftNote: e.target.value })}
             placeholder="e.g. Transfer letter received"
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+            className="w-full rounded-none border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
           />
         </div>
 
@@ -108,14 +108,14 @@ export function FreezeStudentModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+            className="rounded-none border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving || reasonMissing}
-            className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
+            className="rounded-none bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
           >
             {saving ? "Saving..." : "Freeze (Mark as Left)"}
           </button>

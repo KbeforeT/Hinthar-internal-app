@@ -713,7 +713,7 @@ export default function SchedulePage() {
 
         {(error || syncError || toast) && (
           <div
-            className={`p-3 rounded-lg border text-xs flex justify-between items-center ${
+            className={`p-3 rounded-none border text-xs flex justify-between items-center ${
               error || syncError ? "bg-red-50 border-red-200 text-red-700" : "bg-emerald-50 border-emerald-200 text-emerald-800"
             }`}
           >
@@ -737,7 +737,7 @@ export default function SchedulePage() {
                   }}
                   aria-label="Back"
                   title="Back"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-white text-sm font-semibold text-zinc-900 hover:border-black hover:bg-zinc-100 transition"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-none border border-zinc-300 bg-white text-sm font-semibold text-zinc-900 hover:border-black hover:bg-zinc-100 transition"
                 >
                   &larr;
                 </button>
@@ -747,7 +747,7 @@ export default function SchedulePage() {
                 <>
                   <span className="text-zinc-400 text-xs">&rsaquo;</span>
                   {batchSeriesLabel && (
-                    <span className="rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-700">
+                    <span className="rounded-none bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-700">
                       {batchSeriesLabel}
                     </span>
                   )}
@@ -757,7 +757,7 @@ export default function SchedulePage() {
                         aria-label="Select Class"
                         value={selectedCohortId}
                         onChange={(e) => setSelectedCohortId(e.target.value)}
-                        className="border border-zinc-300 rounded-lg px-3 py-2 text-xs font-semibold bg-white text-zinc-900"
+                        className="border border-zinc-300 rounded-none px-3 py-2 text-xs font-semibold bg-white text-zinc-900"
                       >
                         {levelCohorts.map((coh) => (
                           <option key={coh.id} value={coh.id}>
@@ -768,7 +768,7 @@ export default function SchedulePage() {
                       <button
                         type="button"
                         onClick={() => openCreateForm({ cohort: activeCohort, lockTime: false })}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition"
+                        className="inline-flex items-center gap-1.5 rounded-none bg-zinc-900 px-3 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition"
                       >
                         <span>+ Add Slot</span>
                       </button>
@@ -779,7 +779,7 @@ export default function SchedulePage() {
             </div>
 
             {selectedYear && !yearPickerOpen && levelCohorts.length === 0 && (
-              <div className="rounded-xl border border-zinc-200 bg-white px-4 py-6 text-center text-xs text-zinc-500">
+              <div className="rounded-none border border-zinc-200 bg-white px-4 py-6 text-center text-xs text-zinc-500">
                 No classes assigned to <strong>{selectedYear}</strong> yet. Assign classes in Academic Calendar first.
               </div>
             )}
@@ -789,7 +789,7 @@ export default function SchedulePage() {
           {yearPickerOpen && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 max-w-3xl mx-auto pt-2">
               {academicYears.length === 0 ? (
-                <div className="col-span-full rounded-xl border border-zinc-200 bg-white p-8 text-center text-xs text-zinc-500">
+                <div className="col-span-full rounded-none border border-zinc-200 bg-white p-8 text-center text-xs text-zinc-500">
                   No Academic Calendar years found. Create one in Academic Calendar first.
                 </div>
               ) : (
@@ -828,11 +828,11 @@ export default function SchedulePage() {
         {/* STEP 2: Toolbar & Timetable (shown once a Year is selected and has cohorts) */}
         {selectedYear && levelCohorts.length > 0 && (
           <div className="space-y-3.5">
-            <div className={`border rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 ${cardBg}`}>
+            <div className={`border rounded-none p-2.5 flex flex-wrap items-center justify-between gap-2 ${cardBg}`}>
               <select
                 value={filterTeacher}
                 onChange={(e) => setFilterTeacher(e.target.value)}
-                className="border border-zinc-300 rounded-md px-2.5 py-1.5 text-xs bg-white text-zinc-900"
+                className="border border-zinc-300 rounded-none px-2.5 py-1.5 text-xs bg-white text-zinc-900"
               >
                 <option value="">All Teachers</option>
                 {teachers.map((t) => (
@@ -866,7 +866,7 @@ export default function SchedulePage() {
             </div>
 
                         {isExamLevel(activeLevel) && subjectOfferings.length > 0 && (
-              <div className={`border rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 ${cardBg}`}>
+              <div className={`border rounded-none p-3 flex flex-wrap items-center justify-between gap-2 ${cardBg}`}>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[11px] font-mono uppercase text-zinc-500">
                     Subject Rosters:
@@ -881,7 +881,7 @@ export default function SchedulePage() {
                           setStudentSearch("");
                           void openEditForm(repSlot);
                         }}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-zinc-300 bg-zinc-50 hover:border-zinc-900 text-xs font-semibold text-zinc-900 transition"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-none border border-zinc-300 bg-zinc-50 hover:border-zinc-900 text-xs font-semibold text-zinc-900 transition"
                       >
                         <span>{subj}</span>
                         <span className="px-1.5 py-0.2 rounded bg-zinc-900 text-white font-mono text-[10px]">
@@ -895,12 +895,12 @@ export default function SchedulePage() {
             )}
 
             {/* SCHEDULE VERSIONING TABS */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white px-3 py-2 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-none border border-zinc-200 bg-white px-3 py-2 shadow-sm">
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setScheduleView("current")}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`rounded-none px-3 py-1.5 text-xs font-semibold transition ${
                     scheduleView === "current"
                       ? "bg-zinc-900 text-white"
                       : "text-zinc-600 hover:bg-zinc-100"
@@ -911,7 +911,7 @@ export default function SchedulePage() {
                 <button
                   type="button"
                   onClick={() => setScheduleView("coming")}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`rounded-none px-3 py-1.5 text-xs font-semibold transition ${
                     scheduleView === "coming"
                       ? "bg-amber-600 text-white"
                       : "text-zinc-600 hover:bg-zinc-100"
@@ -922,7 +922,7 @@ export default function SchedulePage() {
                 <button
                   type="button"
                   onClick={() => setScheduleView("history")}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`rounded-none px-3 py-1.5 text-xs font-semibold transition ${
                     scheduleView === "history"
                       ? "bg-zinc-900 text-white"
                       : "text-zinc-600 hover:bg-zinc-100"
@@ -941,7 +941,7 @@ export default function SchedulePage() {
             {scheduleView === "current" && (
               <>
             {/* 7-DAY DYNAMIC TIMETABLE GRID */}
-            <div className="rounded-xl border border-zinc-200 bg-white text-zinc-900 shadow-sm overflow-hidden">
+            <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] text-zinc-900 shadow-sm overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 bg-zinc-50/70 px-4 py-3">
                 <div>
                   <div className="text-xs font-bold tracking-wide text-zinc-900 uppercase">
@@ -954,7 +954,7 @@ export default function SchedulePage() {
                 <button
                   type="button"
                   onClick={() => openCreateForm({ cohort: activeCohort, lockTime: false })}
-                  className="inline-flex items-center gap-1 rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-800 hover:border-zinc-900 transition"
+                  className="inline-flex items-center gap-1 rounded-none border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-800 hover:border-zinc-900 transition"
                 >
                   + Add Slot
                 </button>
@@ -999,7 +999,7 @@ export default function SchedulePage() {
                                 key={slot.id}
                                 type="button"
                                 onClick={() => void openEditForm(slot)}
-                                className={`w-full text-left rounded-lg border border-black/10 p-2 shadow-2xs cursor-pointer transition hover:opacity-90 ${colorCls}`}
+                                className={`w-full text-left rounded-none border border-black/10 p-2 shadow-2xs cursor-pointer transition hover:opacity-90 ${colorCls}`}
                               >
                                 <div className="text-[13px] font-bold leading-snug">
                                   {label}
@@ -1034,7 +1034,7 @@ export default function SchedulePage() {
                               lockTime: false,
                             })
                           }
-                          className="w-full rounded-md border border-dashed border-zinc-300 py-1.5 text-[11px] font-medium text-zinc-500 hover:border-zinc-900 hover:text-zinc-900 transition"
+                          className="w-full rounded-none border border-dashed border-zinc-300 py-1.5 text-[11px] font-medium text-zinc-500 hover:border-zinc-900 hover:text-zinc-900 transition"
                         >
                           + Add
                         </button>
@@ -1049,7 +1049,7 @@ export default function SchedulePage() {
 
             {scheduleView === "coming" && (
               <div className="space-y-4">
-                <div className="rounded-xl border border-amber-200 bg-white shadow-sm overflow-hidden">
+                <div className="rounded-none border border-amber-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] shadow-sm overflow-hidden">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 bg-amber-50/70 px-4 py-3">
                     <div>
                       <div className="text-xs font-bold tracking-wide text-amber-900 uppercase">
@@ -1096,7 +1096,7 @@ export default function SchedulePage() {
                                 type="button"
                                 disabled={busy}
                                 onClick={() => void handleDiscardPending(item.id)}
-                                className="rounded-md border border-zinc-300 px-3 py-1.5 text-[11px] font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50"
+                                className="rounded-none border border-zinc-300 px-3 py-1.5 text-[11px] font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50"
                               >
                                 Discard
                               </button>
@@ -1104,7 +1104,7 @@ export default function SchedulePage() {
                                 type="button"
                                 disabled={busy}
                                 onClick={() => void handleConfirmPending(item.id)}
-                                className="rounded-md bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                                className="rounded-none bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                               >
                                 {busy ? "Working..." : "Confirm"}
                               </button>
@@ -1117,7 +1117,7 @@ export default function SchedulePage() {
                 </div>
 
                 {/* COMING SCHEDULE 7-DAY PREVIEW */}
-                <div className="rounded-xl border border-zinc-200 bg-white text-zinc-900 shadow-sm overflow-hidden">
+                <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] text-zinc-900 shadow-sm overflow-hidden">
                   <div className="border-b border-zinc-200 bg-zinc-50/70 px-4 py-3">
                     <div className="text-xs font-bold tracking-wide text-zinc-900 uppercase">
                       Coming Schedule Preview &middot; {activeCohort ? activeCohort.title : "All"}
@@ -1147,7 +1147,7 @@ export default function SchedulePage() {
                                 return (
                                   <div
                                     key={slot.id}
-                                    className={`w-full rounded-lg border p-2.5 text-left ${subjectColor(subj)} ${
+                                    className={`w-full rounded-none border p-2.5 text-left ${subjectColor(subj)} ${
                                       isPendingItem ? "ring-2 ring-amber-500" : ""
                                     }`}
                                   >
@@ -1177,7 +1177,7 @@ export default function SchedulePage() {
             )}
 
             {scheduleView === "history" && (
-              <div className="rounded-xl border border-zinc-200 bg-white text-zinc-900 shadow-sm overflow-hidden">
+              <div className="rounded-none border border-zinc-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] text-zinc-900 shadow-sm overflow-hidden">
                 <div className="border-b border-zinc-200 bg-zinc-50/70 px-4 py-3">
                   <div className="text-xs font-bold tracking-wide text-zinc-900 uppercase">
                     Archived Schedule History &middot; {filteredArchived.length} Versions
@@ -1219,7 +1219,7 @@ export default function SchedulePage() {
                               type="button"
                               disabled={busy}
                               onClick={() => void handleRestoreArchived(item.id)}
-                              className="rounded-md border border-zinc-900 bg-zinc-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-zinc-800 disabled:opacity-50"
+                              className="rounded-none border border-zinc-900 bg-zinc-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-zinc-800 disabled:opacity-50"
                             >
                               {busy ? "Restoring..." : "Restore"}
                             </button>
@@ -1241,7 +1241,7 @@ export default function SchedulePage() {
           <div
             role="dialog"
             aria-modal="true"
-            className="w-full max-w-lg max-h-[90vh] bg-white text-zinc-900 rounded-xl shadow-2xl border border-zinc-200 flex flex-col justify-between overflow-y-auto"
+            className="w-full max-w-lg max-h-[90vh] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] text-zinc-900 rounded-none shadow-2xl border border-zinc-200 flex flex-col justify-between overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <form onSubmit={handleSaveForm} className="flex flex-col justify-between">
@@ -1274,7 +1274,7 @@ export default function SchedulePage() {
                           required
                           value={form.startTime}
                           onChange={(e) => setForm({ ...form, startTime: e.target.value })}
-                          className="w-full border border-zinc-300 rounded-md px-2.5 py-2 text-sm bg-white"
+                          className="w-full border border-zinc-300 rounded-none px-2.5 py-2 text-sm bg-white"
                         />
                       </div>
                       <div>
@@ -1284,7 +1284,7 @@ export default function SchedulePage() {
                           required
                           value={form.endTime}
                           onChange={(e) => setForm({ ...form, endTime: e.target.value })}
-                          className="w-full border border-zinc-300 rounded-md px-2.5 py-2 text-sm bg-white"
+                          className="w-full border border-zinc-300 rounded-none px-2.5 py-2 text-sm bg-white"
                         />
                       </div>
                     </div>
@@ -1312,7 +1312,7 @@ export default function SchedulePage() {
                         disabled={Boolean(editingSlot)}
                         value={form.cohortTitle}
                         onChange={(e) => setForm({ ...form, cohortTitle: e.target.value })}
-                        className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm disabled:bg-zinc-100"
+                        className="w-full border border-zinc-300 rounded-none px-3 py-2 text-sm disabled:bg-zinc-100"
                       />
                       <datalist id="drawer-cohort-options">
                         {levelCohorts.map((c) => (
@@ -1328,7 +1328,7 @@ export default function SchedulePage() {
                         list="drawer-subject-options"
                         value={form.subject}
                         onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                        className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm"
+                        className="w-full border border-zinc-300 rounded-none px-3 py-2 text-sm"
                       />
                       <datalist id="drawer-subject-options">
                         {courses
@@ -1346,7 +1346,7 @@ export default function SchedulePage() {
                         list="drawer-teacher-options"
                         value={form.teacherName}
                         onChange={(e) => setForm({ ...form, teacherName: e.target.value })}
-                        className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm"
+                        className="w-full border border-zinc-300 rounded-none px-3 py-2 text-sm"
                       />
                       <datalist id="drawer-teacher-options">
                         {teachers.map((t) => (
@@ -1356,7 +1356,7 @@ export default function SchedulePage() {
                     </div>
 
                                         {lockedSlotTime ? (
-                      <div className="px-3 py-2 rounded-md bg-zinc-100 border border-zinc-200 text-xs font-medium text-zinc-700">
+                      <div className="px-3 py-2 rounded-none bg-zinc-100 border border-zinc-200 text-xs font-medium text-zinc-700">
                         Selected Slot: {DAYS.find((d) => d.num === form.dayOfWeek)?.label} · {format12h(form.startTime)} - {format12h(form.endTime)}
                       </div>
                     ) : (
@@ -1366,7 +1366,7 @@ export default function SchedulePage() {
                           <select
                             value={form.dayOfWeek}
                             onChange={(e) => setForm({ ...form, dayOfWeek: Number(e.target.value) })}
-                            className="w-full border border-zinc-300 rounded-md px-2.5 py-2 text-sm bg-white"
+                            className="w-full border border-zinc-300 rounded-none px-2.5 py-2 text-sm bg-white"
                           >
                             {DAYS.map((d) => (
                               <option key={d.num} value={d.num}>{d.label}</option>
@@ -1380,7 +1380,7 @@ export default function SchedulePage() {
                             required
                             value={form.startTime}
                             onChange={(e) => setForm({ ...form, startTime: e.target.value })}
-                            className="w-full border border-zinc-300 rounded-md px-2 py-2 text-sm bg-white"
+                            className="w-full border border-zinc-300 rounded-none px-2 py-2 text-sm bg-white"
                           />
                         </div>
                         <div>
@@ -1390,7 +1390,7 @@ export default function SchedulePage() {
                             required
                             value={form.endTime}
                             onChange={(e) => setForm({ ...form, endTime: e.target.value })}
-                            className="w-full border border-zinc-300 rounded-md px-2 py-2 text-sm bg-white"
+                            className="w-full border border-zinc-300 rounded-none px-2 py-2 text-sm bg-white"
                           />
                         </div>
                       </div>
@@ -1401,7 +1401,7 @@ export default function SchedulePage() {
                       <input
                         value={form.room}
                         onChange={(e) => setForm({ ...form, room: e.target.value })}
-                        className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm"
+                        className="w-full border border-zinc-300 rounded-none px-3 py-2 text-sm"
                       />
                     </div>
 
@@ -1452,9 +1452,9 @@ export default function SchedulePage() {
                         type="text"
                         value={studentSearch}
                         onChange={(e) => setStudentSearch(e.target.value)}
-                        className="w-full border border-zinc-300 rounded-md px-2.5 py-1.5 text-xs mb-1.5 bg-white"
+                        className="w-full border border-zinc-300 rounded-none px-2.5 py-1.5 text-xs mb-1.5 bg-white"
                       />
-                      <div className="max-h-36 overflow-y-auto border border-zinc-200 rounded-md p-2 space-y-1 bg-zinc-50">
+                      <div className="max-h-36 overflow-y-auto border border-zinc-200 rounded-none p-2 space-y-1 bg-zinc-50">
                         {visibleStudents
                           .filter((st) => {
                             if (majorFilter !== "ALL" && (st.major?.title || "") !== majorFilter) return false;
@@ -1502,7 +1502,7 @@ export default function SchedulePage() {
                     <select
                       value={subTeacherId}
                       onChange={(e) => setSubTeacherId(e.target.value)}
-                      className="w-full border border-zinc-300 rounded-md px-3 py-1.5 text-xs bg-white"
+                      className="w-full border border-zinc-300 rounded-none px-3 py-1.5 text-xs bg-white"
                     >
                       <option value="">-- Pick Substitute Teacher --</option>
                       {teachers
@@ -1516,7 +1516,7 @@ export default function SchedulePage() {
                       <select
                         value={subScope}
                         onChange={(e) => setSubScope(e.target.value as "NEXT_7" | "ALL_UPCOMING" | "SINGLE")}
-                        className="flex-1 border border-zinc-300 rounded-md px-2.5 py-1.5 text-xs bg-white"
+                        className="flex-1 border border-zinc-300 rounded-none px-2.5 py-1.5 text-xs bg-white"
                       >
                         <option value="NEXT_7">Next 7 days</option>
                         <option value="ALL_UPCOMING">All upcoming</option>
@@ -1527,7 +1527,7 @@ export default function SchedulePage() {
                         type="button"
                         disabled={busySub || !subTeacherId || targetSessions.length === 0}
                         onClick={() => void handleApplySubstitute(false)}
-                        className="px-3 py-1.5 rounded-md bg-amber-600 text-white text-xs font-semibold disabled:opacity-40"
+                        className="px-3 py-1.5 rounded-none bg-amber-600 text-white text-xs font-semibold disabled:opacity-40"
                       >
                         Apply ({targetSessions.length})
                       </button>
@@ -1535,7 +1535,7 @@ export default function SchedulePage() {
                         type="button"
                         disabled={busySub || targetSessions.length === 0}
                         onClick={() => void handleApplySubstitute(true)}
-                        className="px-2.5 py-1.5 rounded-md border border-zinc-300 bg-white text-xs disabled:opacity-40"
+                        className="px-2.5 py-1.5 rounded-none border border-zinc-300 bg-white text-xs disabled:opacity-40"
                       >
                         Revert
                       </button>
@@ -1545,7 +1545,7 @@ export default function SchedulePage() {
                       <select
                         value={singleSessionId}
                         onChange={(e) => setSingleSessionId(e.target.value)}
-                        className="w-full border border-zinc-300 rounded-md px-2.5 py-1.5 text-xs bg-white"
+                        className="w-full border border-zinc-300 rounded-none px-2.5 py-1.5 text-xs bg-white"
                       >
                         <option value="">-- Pick Date --</option>
                         {slotSessions.map((s) => (
@@ -1581,13 +1581,13 @@ export default function SchedulePage() {
                 )}
               </div>
 
-              <div className="shrink-0 px-4 py-3 border-t border-black/[0.08] bg-[#F5F5F7]/80 flex items-center justify-between gap-2">
+              <div className="shrink-0 px-4 py-3 border-t border-black/[0.08] bg-[var(--hinthar-navy-light)]/80 flex items-center justify-between gap-2">
                 {editingCol ? (
                   <button
                     type="button"
                     disabled={cohortSchedules.some((s) => s.startTime === editingCol.start)}
                     onClick={() => handleDeleteColumn(editingCol)}
-                    className="h-9 px-3 rounded-xl border border-red-200 bg-white text-red-600 text-xs font-semibold hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap transition"
+                    className="h-9 px-3 rounded-none border border-red-200 bg-white text-red-600 text-xs font-semibold hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap transition"
                   >
                     Delete Column
                   </button>
@@ -1597,20 +1597,20 @@ export default function SchedulePage() {
                       type="button"
                       disabled={saving}
                       onClick={() => setFooterMenu((m) => (m === "delete" ? null : "delete"))}
-                      className="inline-flex h-9 items-center gap-1.5 px-3 rounded-xl border border-red-200 bg-white text-red-600 text-xs font-semibold hover:bg-red-50 disabled:opacity-50 whitespace-nowrap transition"
+                      className="inline-flex h-9 items-center gap-1.5 px-3 rounded-none border border-red-200 bg-white text-red-600 text-xs font-semibold hover:bg-red-50 disabled:opacity-50 whitespace-nowrap transition"
                     >
                       <span>Delete</span>
                       <span aria-hidden="true" className="text-[10px]">&#9662;</span>
                     </button>
                     {footerMenu === "delete" && (
-                      <div className="absolute bottom-full left-0 mb-2 w-48 rounded-xl border border-black/[0.08] bg-white p-1 shadow-lg z-20">
+                      <div className="absolute bottom-full left-0 mb-2 w-48 rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-1 shadow-lg z-20">
                         <button
                           type="button"
                           onClick={() => {
                             setFooterMenu(null);
                             void handleDeleteSlot(editingSlot.id);
                           }}
-                          className="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 transition"
+                          className="w-full text-left px-3 py-2 rounded-none text-xs font-semibold text-red-600 hover:bg-red-50 transition"
                         >
                           Delete now
                         </button>
@@ -1621,7 +1621,7 @@ export default function SchedulePage() {
                             setFooterMenu(null);
                             void handleStageDelete(editingSlot.id);
                           }}
-                          className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-amber-800 hover:bg-amber-50 disabled:opacity-50 transition"
+                          className="w-full text-left px-3 py-2 rounded-none text-xs font-medium text-amber-800 hover:bg-amber-50 disabled:opacity-50 transition"
                         >
                           Stage delete (Coming)
                         </button>
@@ -1639,7 +1639,7 @@ export default function SchedulePage() {
                       setFooterMenu(null);
                       setDrawerOpen(false);
                     }}
-                    className="h-9 px-3.5 rounded-xl border border-black/[0.1] bg-white text-[#1D1D1F] text-xs font-medium hover:bg-black/[0.03] whitespace-nowrap transition"
+                    className="h-9 px-3.5 rounded-none border border-black/[0.1] bg-white text-[var(--hinthar-text)] text-xs font-medium hover:bg-black/[0.03] whitespace-nowrap transition"
                   >
                     Cancel
                   </button>
@@ -1649,7 +1649,7 @@ export default function SchedulePage() {
                       type="submit"
                       disabled={saving}
                       onClick={() => setFooterMenu(null)}
-                      className="h-9 px-4 rounded-xl bg-[#2E4777] text-white text-xs font-semibold hover:bg-[#243960] disabled:opacity-50 whitespace-nowrap transition"
+                      className="h-9 px-4 rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] text-white text-xs font-semibold hover:bg-[var(--hinthar-navy-hover)] disabled:opacity-50 whitespace-nowrap transition"
                     >
                       {saving ? "Saving..." : "Update Time"}
                     </button>
@@ -1659,7 +1659,7 @@ export default function SchedulePage() {
                         type="submit"
                         disabled={saving}
                         onClick={() => setFooterMenu(null)}
-                        className="h-9 px-4 rounded-l-xl bg-[#2E4777] text-white text-xs font-semibold hover:bg-[#243960] disabled:opacity-50 whitespace-nowrap transition"
+                        className="h-9 px-4 rounded-l-xl bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] text-white text-xs font-semibold hover:bg-[var(--hinthar-navy-hover)] disabled:opacity-50 whitespace-nowrap transition"
                       >
                         {saving ? "Saving..." : "Save"}
                       </button>
@@ -1668,17 +1668,17 @@ export default function SchedulePage() {
                         disabled={saving}
                         aria-label="More save options"
                         onClick={() => setFooterMenu((m) => (m === "save" ? null : "save"))}
-                        className="h-9 px-2 rounded-r-xl bg-[#2E4777] text-white border-l border-white/25 hover:bg-[#243960] disabled:opacity-50 transition"
+                        className="h-9 px-2 rounded-r-xl bg-[var(--hinthar-navy)] text-white border-l border-white/25 hover:bg-[var(--hinthar-navy-hover)] disabled:opacity-50 transition"
                       >
                         <span aria-hidden="true" className="text-[10px]">&#9662;</span>
                       </button>
                       {footerMenu === "save" && (
-                        <div className="absolute bottom-full right-0 mb-2 w-52 rounded-xl border border-black/[0.08] bg-white p-1 shadow-lg z-20">
+                        <div className="absolute bottom-full right-0 mb-2 w-52 rounded-none border border-black/[0.08] bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-1 shadow-lg z-20">
                           <button
                             type="submit"
                             disabled={saving}
                             onClick={() => setFooterMenu(null)}
-                            className="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7] disabled:opacity-50 transition"
+                            className="w-full text-left px-3 py-2 rounded-none text-xs font-semibold text-[var(--hinthar-text)] hover:bg-[var(--hinthar-navy-light)] disabled:opacity-50 transition"
                           >
                             Apply now
                           </button>
@@ -1689,7 +1689,7 @@ export default function SchedulePage() {
                               setFooterMenu(null);
                               void handleStagePending();
                             }}
-                            className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-amber-800 hover:bg-amber-50 disabled:opacity-50 transition"
+                            className="w-full text-left px-3 py-2 rounded-none text-xs font-medium text-amber-800 hover:bg-amber-50 disabled:opacity-50 transition"
                           >
                             Save as Coming (Pending)
                           </button>

@@ -15,13 +15,13 @@ const ALLOWED_ROLES = new Set(["SUPER_ADMIN", "ADMIN", "STUDENT_SERVICE_ADMIN"])
 const SEVERITY_BADGE: Record<NoticeSeverity, string> = {
   INFO: "bg-sky-50 text-sky-700 border-sky-200",
   WARNING: "bg-amber-50 text-amber-700 border-amber-200",
-  URGENT: "bg-red-50 text-red-700 border-red-200",
+  URGENT: "bg-[var(--hinthar-red-light)] text-[var(--hinthar-red)] border-red-200",
 };
 
 const STATUS_BADGE: Record<StudentNoticeStatus, string> = {
   SENT: "bg-blue-50 text-blue-700 border-blue-200",
   ACKNOWLEDGED: "bg-amber-50 text-amber-700 border-amber-200",
-  RESOLVED: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  RESOLVED: "bg-[var(--hinthar-green-light)] text-[var(--hinthar-green)] border-emerald-200",
 };
 
 export function StudentNoticePanel({
@@ -117,7 +117,7 @@ export function StudentNoticePanel({
   };
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-none border border-slate-200 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold text-slate-900">
@@ -131,30 +131,30 @@ export function StudentNoticePanel({
         <button
           type="button"
           onClick={() => setOpenForm((v) => !v)}
-          className="rounded-xl bg-blue-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
+          className="rounded-none bg-blue-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
         >
           {openForm ? "Cancel" : "+ Send Notice"}
         </button>
       </div>
 
       {feedback && (
-        <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+        <div className="mt-3 rounded-none border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-3 py-2 text-xs text-emerald-700">
           {feedback}
         </div>
       )}
       {error && (
-        <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+        <div className="mt-3 rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-3 py-2 text-xs text-red-700">
           {error}
         </div>
       )}
 
       {openForm && (
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <form onSubmit={handleSubmit} className="mt-4 space-y-3 rounded-none border border-slate-200 bg-slate-50 p-4">
           <div className="grid grid-cols-2 gap-3">
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as StudentNoticeCategory)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+              className="rounded-none border border-slate-200 bg-white px-3 py-2 text-xs"
             >
               <option value="ATTENDANCE_WARNING">Attendance Warning</option>
               <option value="BEHAVIOR">Behavior</option>
@@ -164,7 +164,7 @@ export function StudentNoticePanel({
             <select
               value={severity}
               onChange={(e) => setSeverity(e.target.value as NoticeSeverity)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+              className="rounded-none border border-slate-200 bg-white px-3 py-2 text-xs"
             >
               <option value="INFO">Info</option>
               <option value="WARNING">Warning</option>
@@ -177,7 +177,7 @@ export function StudentNoticePanel({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Notice title..."
-            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+            className="w-full rounded-none border border-slate-200 bg-white px-3 py-2 text-sm"
           />
           <textarea
             required
@@ -185,13 +185,13 @@ export function StudentNoticePanel({
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Write the warning or important information..."
-            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+            className="w-full rounded-none border border-slate-200 bg-white px-3 py-2 text-sm"
           />
           <div className="flex justify-end">
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-blue-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              className="rounded-none bg-blue-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
             >
               {saving ? "Saving..." : "Save Notice (Student + Parent)"}
             </button>
@@ -204,7 +204,7 @@ export function StudentNoticePanel({
           <p className="text-xs text-slate-500">No notices sent to this student yet.</p>
         ) : (
           notices.map((n) => (
-            <div key={n.id} className="rounded-xl border border-slate-200 p-3">
+            <div key={n.id} className="rounded-none border border-slate-200 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${SEVERITY_BADGE[n.severity]}`}>
@@ -219,7 +219,7 @@ export function StudentNoticePanel({
                   <button
                     type="button"
                     onClick={() => updateStatus(n.id, "RESOLVED")}
-                    className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100"
+                    className="rounded-none border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-2 py-0.5 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100"
                   >
                     Mark Resolved
                   </button>

@@ -139,7 +139,7 @@ export function AcademicYearArchivePanel({
   }
 
   return (
-    <section className="mt-6 rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm">
+    <section className="mt-6 rounded-none border border-zinc-200/80 bg-white border-t-[3px] border-t-[var(--hinthar-gold)] p-5 shadow-sm">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-100 pb-3">
         <div>
           <div className="flex items-center gap-2">
@@ -148,7 +148,7 @@ export function AcademicYearArchivePanel({
             </h3>
             <span
               className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                isClosed ? "bg-zinc-100 text-zinc-700" : "bg-emerald-50 text-emerald-700"
+                isClosed ? "bg-zinc-100 text-zinc-700" : "bg-[var(--hinthar-green-light)] text-[var(--hinthar-green)]"
               }`}
             >
               {isClosed ? "CLOSED (READ-ONLY)" : "ACTIVE / OPEN"}
@@ -165,7 +165,7 @@ export function AcademicYearArchivePanel({
             type="button"
             onClick={handleLoad}
             disabled={loading}
-            className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-50"
+            className="rounded-none border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-50"
           >
             {loading ? "Loading..." : "Load Archive"}
           </button>
@@ -173,7 +173,7 @@ export function AcademicYearArchivePanel({
             type="button"
             onClick={() => handleExport("pdf")}
             disabled={Boolean(exporting)}
-            className="rounded-lg bg-[#2E4777] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#243960] disabled:opacity-50"
+            className="rounded-none bg-[var(--hinthar-navy)] border border-[var(--hinthar-gold)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--hinthar-navy-hover)] disabled:opacity-50"
           >
             {exporting === "pdf" ? "Exporting..." : "Export Year PDF"}
           </button>
@@ -181,7 +181,7 @@ export function AcademicYearArchivePanel({
             type="button"
             onClick={() => handleExport("csv")}
             disabled={Boolean(exporting)}
-            className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50"
+            className="rounded-none border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50"
           >
             {exporting === "csv" ? "..." : "Year CSV"}
           </button>
@@ -190,7 +190,7 @@ export function AcademicYearArchivePanel({
             onClick={handleFreezeSnapshot}
             disabled={Boolean(exporting)}
             title="Store an immutable SHA-256 hashed snapshot in PostgreSQL"
-            className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+            className="rounded-none border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
           >
             {exporting === "snapshot" ? "Saving..." : "Freeze Snapshot"}
           </button>
@@ -198,13 +198,13 @@ export function AcademicYearArchivePanel({
       </div>
 
       {snapshotMsg && (
-        <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+        <div className="mt-3 rounded-none border border-[var(--hinthar-green)] bg-[var(--hinthar-green-light)] px-3 py-2 text-xs text-emerald-800">
           {snapshotMsg}
         </div>
       )}
 
       {error && (
-        <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+        <div className="mt-3 rounded-none border border-[var(--hinthar-red)] bg-[var(--hinthar-red-light)] px-3 py-2 text-xs text-red-700">
           {error}
         </div>
       )}
@@ -235,7 +235,7 @@ export function AcademicYearArchivePanel({
           </div>
 
           {archive.finance && (
-            <div className="grid grid-cols-1 gap-3 rounded-xl border border-emerald-100 bg-emerald-50/40 p-3 sm:grid-cols-3 text-xs">
+            <div className="grid grid-cols-1 gap-3 rounded-none border border-emerald-100 bg-emerald-50/40 p-3 sm:grid-cols-3 text-xs">
               <div>
                 <p className="text-[11px] font-medium text-emerald-700">Invoiced</p>
                 <p className="font-semibold text-zinc-900">
@@ -258,7 +258,7 @@ export function AcademicYearArchivePanel({
           )}
 
           {archive.teachers.length > 0 && (
-            <div className="overflow-x-auto rounded-xl border border-zinc-200/80">
+            <div className="overflow-x-auto rounded-none border border-zinc-200/80">
               <table className="min-w-full divide-y divide-zinc-200 text-left text-xs">
                 <thead className="bg-zinc-50 text-zinc-600">
                   <tr>
@@ -295,7 +295,7 @@ export function AcademicYearArchivePanel({
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/50 px-3 py-2.5">
+    <div className="rounded-none border border-zinc-200/80 bg-zinc-50/50 px-3 py-2.5">
       <p className="text-[11px] text-zinc-500">{label}</p>
       <p className="mt-0.5 text-lg font-semibold text-zinc-900">{value}</p>
       {hint && <p className="text-[10px] text-zinc-500">{hint}</p>}
