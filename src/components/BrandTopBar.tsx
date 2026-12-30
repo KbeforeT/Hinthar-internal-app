@@ -14,20 +14,20 @@ export function BrandTopBar({
   href?: string;
 }) {
   return (
-    <header className="print:hidden sticky top-0 z-50 w-full bg-[var(--hinthar-navy)] text-white border-b-[3px] border-[var(--hinthar-gold)] shadow-[0_4px_14px_rgba(20,40,90,0.18)]">
-      <div className="mx-auto flex min-h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 py-2">
-        <div className="flex items-center gap-3 min-w-0">
+    <header className="print:hidden sticky top-0 z-50 w-full bg-[linear-gradient(180deg,#FFFFFF_0%,var(--hinthar-pearl)_100%)] text-[var(--hinthar-navy)] border-b-[3px] border-[var(--hinthar-gold)] shadow-[0_4px_14px_rgba(20,40,90,0.10)]">
+      <div className="mx-auto flex min-h-[60px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 py-2">
+        <div className="flex items-center gap-3.5 min-w-0">
           {leftSlot}
           <Link href={href} className="flex items-center gap-3 min-w-0 group">
             <Image
               src="/hinthar-logo.webp"
               alt="Hinthar Education Logo"
-              width={36}
-              height={36}
+              width={44}
+              height={44}
               priority
-              className="h-9 w-9 shrink-0 object-contain bg-white/95 p-0.5 border border-[var(--hinthar-gold)] select-none"
+              className="h-11 w-11 shrink-0 object-contain drop-shadow-[0_2px_6px_rgba(20,40,90,0.16)] select-none"
             />
-            <span className="text-sm sm:text-base font-bold tracking-wide text-white truncate">
+            <span className="text-base sm:text-lg font-bold tracking-wide text-[var(--hinthar-navy)] truncate">
               Hinthar Education
             </span>
           </Link>

@@ -124,11 +124,11 @@ export default function AdminLoginPage() {
             <Image
               src="/hinthar-logo.webp"
               alt="Hinthar Education Logo"
-              width={88}
-              height={88}
+              width={96}
+              height={96}
               unoptimized
               priority
-              className="h-20 w-20 object-contain select-none border border-[var(--hinthar-gold)] p-1 bg-white"
+              className="h-24 w-24 object-contain drop-shadow-[0_4px_10px_rgba(20,40,90,0.14)] select-none"
             />
             <h1 className="mt-3 text-center text-lg font-bold tracking-wide text-[var(--hinthar-navy)] select-none">
               Hinthar Education

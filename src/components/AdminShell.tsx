@@ -265,18 +265,18 @@ export function AdminShell({
             onClick={() => setSidebarOpen((v) => !v)}
             title={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
             aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-none border border-[var(--hinthar-gold)] bg-[var(--hinthar-navy-hover)] text-white hover:bg-[var(--hinthar-gold)] hover:text-[var(--hinthar-navy)] transition"
+            className="hinthar-btn-secondary inline-flex h-8 w-8 shrink-0 items-center justify-center transition"
           >
             <SidebarToggleIcon />
           </button>
         }
         rightSlot={
           user?.email ? (
-            <div className="hidden sm:flex items-center gap-2 text-xs">
-              <span className="border border-[var(--hinthar-gold)]/70 bg-[var(--hinthar-navy-hover)] px-2.5 py-1 text-[11px] font-bold text-[var(--hinthar-gold-light)]">
+            <div className="hidden sm:flex items-center gap-2.5 text-xs">
+              <span className="border border-[var(--hinthar-gold)] bg-[var(--hinthar-gold-light)] px-2.5 py-1 text-[11px] font-bold text-[var(--hinthar-navy)]">
                 {role || "STAFF"}
               </span>
-              <span className="text-white/90 font-normal truncate max-w-[200px]">{user.email}</span>
+              <span className="text-[var(--hinthar-navy)] font-normal truncate max-w-[200px]">{user.email}</span>
             </div>
           ) : null
         }
@@ -284,7 +284,7 @@ export function AdminShell({
 
       <div className="flex flex-1 min-h-0">
         {sidebarOpen && (
-          <aside className="print:hidden fixed inset-y-0 top-[59px] left-0 z-40 w-64 shrink-0 bg-white text-[var(--hinthar-text)] p-4 flex flex-col justify-between border-r-2 border-[var(--hinthar-gold)]/60 shadow-[4px_0_18px_rgba(20,40,90,0.06)] overflow-y-auto md:sticky md:top-[59px] md:h-[calc(100dvh-59px)]">
+          <aside className="print:hidden fixed inset-y-0 top-[63px] left-0 z-40 w-64 shrink-0 bg-white text-[var(--hinthar-text)] p-4 flex flex-col justify-between border-r-2 border-[var(--hinthar-gold)]/60 shadow-[4px_0_18px_rgba(20,40,90,0.06)] overflow-y-auto md:sticky md:top-[63px] md:h-[calc(100dvh-63px)]">
             <div className="space-y-5">
               <nav className="space-y-1.5">
                 {groupedModules.map((group) => {

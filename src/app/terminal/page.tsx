@@ -170,7 +170,7 @@ export default function TerminalPage() {
             }}
             aria-label="Back to Gate Check-In"
             title="Back to Gate Check-In (Password required)"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center border border-[var(--hinthar-gold)] bg-[var(--hinthar-navy-hover)] text-white hover:bg-[var(--hinthar-gold)] hover:text-[var(--hinthar-navy)]"
+            className="hinthar-btn-secondary inline-flex h-8 w-8 shrink-0 items-center justify-center"
           >
             <ArrowLeft className="size-3.5" />
           </button>
