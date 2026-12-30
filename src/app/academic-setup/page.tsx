@@ -337,18 +337,23 @@ export default function AcademicSetupPage() {
   }
 
   useEffect(() => {
+    let syncTimer: ReturnType<typeof setTimeout> | null = null;
     const timer = setTimeout(() => {
       void loadAll();
     }, 0);
     const onSync = (e: Event) => {
       const entity = (e as CustomEvent<{ entity?: string }>).detail?.entity || "";
       if (["students", "classes", "majors", "courses", "parents", "levels"].includes(entity)) {
-        void loadAll();
+        if (syncTimer) clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => {
+          void loadAll();
+        }, 350);
       }
     };
     window.addEventListener("hinthar:sync", onSync);
     return () => {
       clearTimeout(timer);
+      if (syncTimer) clearTimeout(syncTimer);
       window.removeEventListener("hinthar:sync", onSync);
     };
   }, []);
@@ -2111,7 +2116,8 @@ export default function AcademicSetupPage() {
      title={bulkImportTarget.title}
      onClose={() => setBulkImportTarget(null)}
      onImported={() => {
-       window.location.reload();
+       setBulkImportTarget(null);
+       void loadAll();
      }}
    />
  )}

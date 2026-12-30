@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { BrandTopBar } from "@/components/BrandTopBar";
 import { useScheduleStore } from "@/components/ScheduleStoreProvider";
 import { useAttendanceStore } from "@/components/AttendanceStoreProvider";
@@ -177,7 +177,6 @@ export function AdminShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
   const { flushToBackend: flushSchedule } = useScheduleStore();
   const { flushAttendance } = useAttendanceStore();
   const { flushQueue } = useBrowserSyncStore();
@@ -301,16 +300,14 @@ export function AdminShell({
                   };
 
                   const isCheckInPath = ["/student-service/check-in", "/check-in", "/terminal", "/pending"].includes(pathname);
-                  const navigateWithFlush = async (e: React.MouseEvent, targetHref: string) => {
+                  const navigateWithFlush = (targetHref: string) => {
                     setSidebarOpen(false);
                     if (targetHref !== pathname) {
-                      e.preventDefault();
-                      await Promise.all([
+                      void Promise.all([
                         flushSchedule(),
                         flushAttendance("all"),
                         flushQueue(),
                       ]);
-                      router.push(targetHref);
                     }
                   };
 
@@ -326,7 +323,7 @@ export function AdminShell({
                             <Link
                               key={item.href}
                               href={item.href}
-                              onClick={(e) => void navigateWithFlush(e, item.href)}
+                              onClick={() => navigateWithFlush(item.href)}
                               className={`flex items-center gap-2.5 px-3 py-2 rounded-none text-[13px] transition border ${
                                 isActive
                                   ? "bg-[var(--hinthar-navy)] text-white font-bold border-[var(--hinthar-gold)] shadow-xs"
@@ -374,7 +371,7 @@ export function AdminShell({
                     <Link
                       key={group.key}
                       href={appHref}
-                      onClick={(e) => void navigateWithFlush(e, appHref)}
+                      onClick={() => navigateWithFlush(appHref)}
                       className={`flex items-center gap-2.5 px-3 py-2.5 rounded-none text-[13px] transition border ${
                         isGroupActive
                           ? "bg-[var(--hinthar-navy)] text-white font-bold border-[var(--hinthar-gold)] shadow-xs"

@@ -131,8 +131,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [user, isBypassedRoute, pathname, router]);
 
+  const userId = user?.id;
   useEffect(() => {
-    if (!user || isBypassedRoute) return;
+    if (!userId || isBypassedRoute) return;
     const source = new EventSource("/api/events/stream");
     const pendingTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -160,7 +161,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       pendingTimers.clear();
       source.close();
     };
-  }, [user, isBypassedRoute, pathname]);
+  }, [userId, isBypassedRoute]);
 
   const completeSession = useCallback(
     (data: { user?: AuthUser }) => {
@@ -253,7 +254,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return (
     <AuthContext.Provider value={{ user, loading: effectiveLoading, login, verifyOtp, resendOtp, logout }}>
       {isBlocked ? (
-        <div className="min-h-screen bg-zinc-50 flex items-center justify-center p-6 font-mono text-xs text-zinc-500">
+        <div className="min-h-screen flex items-center justify-center p-6 text-xs font-bold text-[var(--hinthar-navy)]">
           Checking authentication...
         </div>
       ) : (

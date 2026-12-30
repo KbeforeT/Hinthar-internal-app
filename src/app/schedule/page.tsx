@@ -1713,7 +1713,8 @@ export default function SchedulePage() {
         onClose={() => setImportModalOpen(false)}
         onImported={(_batchId, summary) => {
           setToast(`Imported ${summary.create} slot(s).`);
-          window.location.reload();
+          setImportModalOpen(false);
+          void ensureLoaded(true);
         }}
       />
     </AdminShell>
